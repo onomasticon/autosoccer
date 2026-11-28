@@ -9,10 +9,12 @@
  *   bun run leagues reject --league founders --founder <model> --reason "…" --confirm founders
  *   bun run leagues founding-round --league founders [--at <ISO>] --confirm founders
  *   bun run leagues refound --league founders (--founder <model> | --all) --reason "…" --confirm founders
+ *   bun run leagues invite --league founders --model <model> [--replace <model>] --confirm founders
  */
 import type { FoundingCharter } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
-import { type Founder, foundClub } from "./service.ts";
+import { modelBySlug } from "../models/registry.ts";
+import { type Founder, foundClub, inviteFounders } from "./service.ts";
 
 interface DraftLeague {
   id: string;
@@ -117,8 +119,14 @@ export async function approve(db: Db, slug: string, who: string): Promise<string
  * The next founding round that hasn't run: opened at `at` (default now). If every scheduled round has
  * run, a new one is added. Founders that ran out of rounds (awaiting) are invited again.
  */
-async function nextFoundingRound(t: Db, leagueId: string, at: Date): Promise<{ round: number; opensAt: Date }> {
-  await t`update founders set status = 'invited' where league_id = ${leagueId} and status = 'awaiting'`;
+async function nextFoundingRound(
+  t: Db,
+  leagueId: string,
+  at: Date,
+  opts: { reinvite?: boolean } = {},
+): Promise<{ round: number; opensAt: Date }> {
+  if (opts.reinvite !== false)
+    await t`update founders set status = 'invited' where league_id = ${leagueId} and status = 'awaiting'`;
   const [pending] = await t<{ round: number; opens_at: Date }[]>`
     select round, opens_at from league_phases where league_id = ${leagueId} and kind = 'founding' and status = 'pending'
     order by round limit 1`;
@@ -199,5 +207,30 @@ export async function refound(db: Db, slug: string, who: string[] | "all", reaso
     await t`select set_config('autosoccer.refound', 'off', true)`;
     const next = await nextFoundingRound(t, l.id, now);
     return { names, next };
+  });
+}
+
+/**
+ * Invites another founder model (e.g. the registry's reserve) before season 1 exists, optionally
+ * withdrawing one that hasn't founded a club, so the league keeps an even number of clubs. The new
+ * founder answers in a founding round opened now.
+ */
+export async function inviteFounder(db: Db, slug: string, model: string, replace?: string, now = new Date()) {
+  if (!modelBySlug(model)) throw new Error(`not in the model registry: ${model}`);
+  return db.begin(async (tx) => {
+    const t = tx as unknown as Db;
+    const l = await draftLeague(t, slug);
+    if (l.inaugural_season_id) throw new Error("season 1 exists: founding is over");
+    if (replace) {
+      const old = await founderOf(t, l.id, replace);
+      if (old.status === "founded" || old.status === "proposed")
+        throw new Error(`${old.model} has a club or a proposal: it can't be withdrawn`);
+      await t`update founders set status = 'withdrawn' where id = ${old.id}`;
+    }
+    await inviteFounders(t, l.id, [model]);
+    const settings = l.inaugural as { models?: string[] };
+    const models = [...new Set([...(settings.models ?? []), model])].filter((m) => m !== replace);
+    await t`update leagues set inaugural = ${t.json({ ...settings, models } as never)} where id = ${l.id}`;
+    return nextFoundingRound(t, l.id, now, { reinvite: false });
   });
 }

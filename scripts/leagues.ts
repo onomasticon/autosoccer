@@ -26,6 +26,7 @@
  *   bun run leagues reject --league founders --founder <model> --reason "…" --confirm founders
  *   bun run leagues founding-round --league founders [--at <ISO>] --confirm founders   # open the next round now
  *   bun run leagues refound --league founders (--founder <model> | --all) --reason "…" --confirm founders
+ *   bun run leagues invite --league founders --model <model> [--replace <model>] --confirm founders
  *   bun run leagues activate --league founders [--confirm founders]
  *   bun run leagues set-default --league founders [--confirm founders]
  *
@@ -37,6 +38,7 @@ import { loadConfig } from "../apps/server/src/config.ts";
 import { inauguralReadiness, LAUNCH_CAPS, startInaugural } from "../apps/server/src/modules/founding/inaugural.ts";
 import {
   approve,
+  inviteFounder,
   namesReport,
   openFoundingRound,
   refound,
@@ -136,7 +138,7 @@ try {
       const r = await startInaugural(db, slug, input);
       console.log(`  scheduled: ${r.founders.length} founders invited; the scheduler runs each step at its time`);
     }
-  } else if (["names", "approve", "reject", "founding-round", "refound"].includes(cmd)) {
+  } else if (["names", "approve", "reject", "founding-round", "refound", "invite"].includes(cmd)) {
     const slug = opt("league") ?? "";
     const confirmed = opt("confirm") === slug;
     const needConfirm = () => {
@@ -177,6 +179,15 @@ try {
       const r = await reject(db, slug, opt("founder") ?? "", opt("reason") ?? "");
       console.log(
         `  rejected ${r.name}; it tries again in founding round ${r.next.round} at ${r.next.opensAt.toISOString()}`,
+      );
+    } else if (cmd === "invite") {
+      needConfirm();
+      const model = opt("model") ?? "";
+      const missing = missingKeys([modelBySlug(model)].filter((m) => !!m));
+      if (missing.length && process.env.LLM_PROVIDER !== "offline") throw new Error(`${missing[0]!.key} is not set`);
+      const r = await inviteFounder(db, slug, model, opt("replace"));
+      console.log(
+        `  invited ${model}${opt("replace") ? ` (${opt("replace")} withdrawn)` : ""}; founding round ${r.round} opens at ${r.opensAt.toISOString()}`,
       );
     } else if (cmd === "founding-round") {
       needConfirm();

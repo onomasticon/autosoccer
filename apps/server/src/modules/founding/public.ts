@@ -12,7 +12,7 @@ export async function leagueFounding(db: Db, leagueId: string): Promise<LeagueFo
   const founders = await db<
     {
       model: string;
-      status: "invited" | "proposed" | "founded" | "awaiting";
+      status: "invited" | "proposed" | "founded" | "awaiting" | "withdrawn";
       rounds: number;
       team_id: string | null;
       live: boolean | null;

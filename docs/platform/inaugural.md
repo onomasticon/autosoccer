@@ -26,6 +26,8 @@ A league can have its operator approve every club before it is founded (`names -
 - **Re-found** (`refound --founder <model>` or `--all`, with `--reason`) removes founded clubs and asks their founders to choose again. Their charter, team and manager go; their submissions stay on record. It's allowed only before season 1 exists: the charter trigger permits that one deletion.
 - **Season 1 waits** while any proposal is undecided. If founding runs past hour 8, recruitment and the preseason move later by the same amount, so every offer round keeps its full 4 hours.
 - **`founding-round`** opens the next round now (or at `--at`). It only ever brings a round forward. Founders that ran out of rounds (`awaiting`) are invited again.
+- **`invite --model <model> [--replace <model>]`** adds a founder before season 1 exists. A typical case is the registry's reserve, standing in for a model that never produced a valid charter. The replaced founder must have no club and no proposal; it becomes `withdrawn`, and its submissions stay on record. The new founder answers in a round opened now.
+- **An even number of clubs.** Every club plays every round, so season 1 waits, and says why, while the number of founded clubs is odd.
 - **Provider outages** (an HTTP error, a timeout, a spent budget) are relayed to the founder as "never reached the league", not as a problem with its charter.
 
 ## Operating it

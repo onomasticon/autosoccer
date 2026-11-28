@@ -6,7 +6,16 @@ import { seedTeams } from "../league/service.ts";
 import { REGISTRY } from "../models/registry.ts";
 import { startInaugural, tickInaugural } from "./inaugural.ts";
 import { offlineFounder } from "./offline.ts";
-import { approve, namesReport, openFoundingRound, REJECT_GRACE_MINUTES, refound, reject, setReview } from "./review.ts";
+import {
+  approve,
+  inviteFounder,
+  namesReport,
+  openFoundingRound,
+  REJECT_GRACE_MINUTES,
+  refound,
+  reject,
+  setReview,
+} from "./review.ts";
 import { FOUNDING_MAX_OUTPUT_TOKENS, feedbackFor, runFoundingRound } from "./service.ts";
 
 const MODELS = REGISTRY.filter((m) => m.status !== "reserve")
@@ -147,6 +156,37 @@ describe("founding/2: the operator curates club identities", () => {
     const later = await openFoundingRound(t.db, "founders", new Date("2027-01-05T15:00:00Z"));
     expect(later).toEqual({ round: r.round, opensAt: at });
   });
+
+  it("invites a reserve in place of a founder with no club, and waits for an even number of clubs", async () => {
+    for (const m of P) await approve(t.db, "founders", m).catch(() => {});
+    const spare = REGISTRY.find((m) => m.status === "reserve")!.slug;
+    const [left] = await t.db<{ model: string }[]>`
+      select model from founders where league_id = ${leagueId} and status <> 'founded' order by model limit 1`;
+    if (left) {
+      // A founder without a club is withdrawn and the reserve takes its place.
+      await inviteFounder(t.db, "founders", spare, left.model, new Date("2027-01-05T12:40:00Z"));
+      const [w] = await t.db`select status from founders where model = ${left.model}`;
+      expect(w!.status).toBe("withdrawn");
+    } else {
+      await inviteFounder(t.db, "founders", spare, undefined, new Date("2027-01-05T12:40:00Z"));
+    }
+    const [f] = await t.db`select status from founders where model = ${spare}`;
+    expect(f!.status).toBe("invited");
+    const { llm } = recording();
+    for (let r = 0; r < 3; r++) {
+      const out = await runFoundingRound(t.db, leagueId, () => llm, { review: true });
+      if (out.proposed.length) break;
+    }
+    await approve(t.db, "founders", spare);
+    await t.db`update league_phases set status = 'settled', settled_at = now() where league_id = ${leagueId} and kind = 'founding' and status = 'pending'`;
+    const [n] = await t.db<{ n: number }[]>`
+      select count(*)::int as n from founders where league_id = ${leagueId} and status = 'founded'`;
+    const ticks = await tickInaugural(t.db, { now: new Date("2027-01-05T13:00:00Z") });
+    if (n!.n % 2) expect(ticks[0]!.detail).toMatch(/need an even number/);
+    else expect(ticks[0]!.state).not.toBe("waiting");
+    // A founder with a club can't be withdrawn.
+    await expect(inviteFounder(t.db, "founders", spare, P[0]!)).rejects.toThrow();
+  }, 120_000);
 
   it("doesn't relay a provider outage to the founder as a problem with its charter", () => {
     expect(
