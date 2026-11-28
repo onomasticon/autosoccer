@@ -81,6 +81,8 @@ export interface InauguralSettings {
    * signed, so there is nothing to renew; later seasons keep the full window.
    */
   firstPreseasonHours?: number;
+  /** founding/2: the operator approves every club identity before it is founded (review.ts). */
+  review?: boolean;
 }
 
 interface League {
@@ -171,8 +173,13 @@ async function tickLeague(db: Db, l: League, now: Date): Promise<InauguralTick> 
     });
     return tick("founding", `founding round ${p.round} in progress`);
   }
-  // 2. The season, for the clubs that were founded.
-  const seasonId = l.inaugural_season_id ?? (await createInauguralSeason(db, l));
+  // 2. The season, for the clubs that were founded, once the operator has decided every proposal.
+  if (!l.inaugural_season_id) {
+    const [proposed] = await db<{ n: number }[]>`
+      select count(*)::int as n from founders where league_id = ${l.id} and status = 'proposed'`;
+    if (proposed!.n) return tick("founding", `${proposed!.n} club identities wait for the operator's approval`);
+  }
+  const seasonId = l.inaugural_season_id ?? (await createInauguralSeason(db, l, now));
   if (!seasonId) return tick("waiting", "fewer than two clubs were founded: an operator has to decide");
   // 3. Recruitment rounds are market windows (tickMarketWindows moves them along, in a draft league too).
   const [open] = await db<{ round: number }[]>`
@@ -195,8 +202,12 @@ async function settlePhase(db: Db, leagueId: string, kind: string, round: number
 }
 
 /** Season 1 for the founded clubs, their opening balances, the talent pool and the recruitment rounds. */
-async function createInauguralSeason(db: Db, l: League): Promise<string | null> {
+async function createInauguralSeason(db: Db, l: League, now: Date): Promise<string | null> {
   const s = l.inaugural!;
+  // Founding that ran late (operator review, extra rounds) moves recruitment and the season along with
+  // it, so every offer round still gets its full time.
+  const late = Math.ceil(Math.max(0, now.getTime() - at(s, RECRUITMENT_OPENS).getTime()) / 60_000) * 60_000;
+  const shifted = (hours: number) => new Date(at(s, hours).getTime() + late);
   const clubs = await db<{ slug: string; id: string }[]>`
     select t.slug, t.id from founders f join teams t on t.id = f.team_id
     where f.league_id = ${l.id} and f.status = 'founded' order by t.slug`;
@@ -207,7 +218,7 @@ async function createInauguralSeason(db: Db, l: League): Promise<string | null> 
     name: "Season 1",
     seed: s.seed,
     teamSlugs: clubs.map((c) => c.slug),
-    opens: at(s, INAUGURAL_HOURS),
+    opens: shifted(INAUGURAL_HOURS),
     budgetPerTeamMicroUsd: s.budgetPerTeamMicroUsd,
     editorialBudgetMicroUsd: s.editorialBudgetMicroUsd,
     calendar: s.firstPreseasonHours ? { ...s.calendar, preseasonHours: s.firstPreseasonHours } : s.calendar,
@@ -233,7 +244,7 @@ async function createInauguralSeason(db: Db, l: League): Promise<string | null> 
           ${t.json({ pool: p.id, potential: p.potential, age: p.age })})`;
     }
     for (let r = 1; r <= INAUGURAL.recruitmentRounds; r++) {
-      const opens = at(s, RECRUITMENT_OPENS + (r - 1) * INAUGURAL.recruitmentRoundHours);
+      const opens = shifted(RECRUITMENT_OPENS + (r - 1) * INAUGURAL.recruitmentRoundHours);
       await openMarketWindow(
         t,
         seasonId,
@@ -393,7 +404,10 @@ export function foundingJobHandlers(deps: {
       const [p] =
         await deps.db`select status from league_phases where league_id = ${leagueId} and kind = 'founding' and round = ${round}`;
       if (!p || p.status === "settled") return { result: { status: "already-done" } };
-      const r = await runFoundingRound(deps.db, leagueId, (f) => deps.llmFor(f.model));
+      const [l] = await deps.db<League[]>`select * from leagues where id = ${leagueId}`;
+      const r = await runFoundingRound(deps.db, leagueId, (f) => deps.llmFor(f.model), {
+        review: !!l?.inaugural?.review,
+      });
       await settlePhase(deps.db, leagueId, "founding", round, { ...r });
       return { result: { ...r } };
     },
