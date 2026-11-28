@@ -7,7 +7,7 @@ import { REGISTRY } from "../models/registry.ts";
 import { startInaugural, tickInaugural } from "./inaugural.ts";
 import { offlineFounder } from "./offline.ts";
 import { approve, namesReport, openFoundingRound, REJECT_GRACE_MINUTES, refound, reject, setReview } from "./review.ts";
-import { feedbackFor, runFoundingRound } from "./service.ts";
+import { FOUNDING_MAX_OUTPUT_TOKENS, feedbackFor, runFoundingRound } from "./service.ts";
 
 const MODELS = REGISTRY.filter((m) => m.status !== "reserve")
   .slice(0, 4)
@@ -16,11 +16,14 @@ const MODELS = REGISTRY.filter((m) => m.status !== "reserve")
 /** The offline founder, recording what each founder was told. */
 function recording() {
   const base = offlineFounder();
-  const seen: Array<{ founder: string; round: number; feedback: string[] }> = [];
+  const seen: Array<{ founder: string; round: number; feedback: string[]; maxTokens?: number }> = [];
   const llm: LlmClient = {
     ...base,
     complete: (req) => {
-      seen.push(req.context as never);
+      seen.push({
+        ...(req.context as { founder: string; round: number; feedback: string[] }),
+        maxTokens: req.maxTokens,
+      });
       return base.complete(req);
     },
   };
@@ -62,6 +65,8 @@ describe("founding/2: the operator curates club identities", () => {
     }
     expect(await count("teams")).toBe(teams);
     expect(seen.length).toBeGreaterThanOrEqual(4);
+    // Room for models that think at length before answering (GLM 5.3 was cut off at 3,000).
+    expect(seen.every((s) => s.maxTokens === FOUNDING_MAX_OUTPUT_TOKENS)).toBe(true);
     const names = await namesReport(t.db, "founders");
     expect(names.review).toBe(true);
     P = names.proposals.map((p) => p.model);

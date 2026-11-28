@@ -27,6 +27,11 @@ export const FOUNDING_RULE = "founding/1";
 /** founding/1 plus the operator's approval of every identity. */
 export const FOUNDING_REVIEW_RULE = "founding/2";
 export const MAX_ROUNDS = 3;
+/**
+ * Answer room for a founding charter. Models that think at length before answering (GLM 5.3) were cut
+ * off at 3,000 tokens in the pilot and again at launch; a charter itself is well under 1,000.
+ */
+export const FOUNDING_MAX_OUTPUT_TOKENS = 12_000;
 
 export const FOUNDING_SYSTEM = [
   "You are founding a new club in a fictional 7-a-side football league, and you will run it: owner,",
@@ -156,7 +161,7 @@ export async function runFoundingRound(
             feedback: feedback.get(f.id) ?? [],
             taken: [...taken.names],
           },
-          maxTokens: 3000,
+          maxTokens: FOUNDING_MAX_OUTPUT_TOKENS,
         });
         return { f, llm, charter: r.output as FoundingCharter, usage: r, error: null as string | null };
       } catch (e) {
