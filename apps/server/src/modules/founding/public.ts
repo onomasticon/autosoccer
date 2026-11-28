@@ -12,14 +12,21 @@ export async function leagueFounding(db: Db, leagueId: string): Promise<LeagueFo
   const founders = await db<
     {
       model: string;
-      status: "invited" | "proposed" | "founded" | "awaiting" | "withdrawn";
+      status: "invited" | "proposed" | "founded" | "awaiting" | "withdrawn" | "handed_over";
       rounds: number;
       team_id: string | null;
       live: boolean | null;
+      handed_to: string | null;
+      took_over_from: string | null;
+      handover_at: Date | null;
     }[]
   >`
-    select f.model, f.status, f.rounds, f.team_id, (c.provenance->>'live')::boolean as live
+    select f.model, f.status, f.rounds, coalesce(f.team_id, c.team_id) as team_id,
+      (c.provenance->>'live')::boolean as live,
+      n.model as handed_to, p.model as took_over_from, coalesce(f.handed_over_at, p.handed_over_at) as handover_at
     from founders f left join club_charters c on c.founder_id = f.id
+      left join founders n on n.took_over_from = f.id
+      left join founders p on p.id = f.took_over_from
     where f.league_id = ${leagueId} order by f.status = 'founded' desc, f.model`;
   const asKnown = l.inaugural_season_id ? await seasonTeams(db, l.inaugural_season_id) : new Map<string, Team>();
   const team = async (id: string | null): Promise<Team | null> => {
@@ -56,6 +63,7 @@ export async function leagueFounding(db: Db, leagueId: string): Promise<LeagueFo
           rounds: f.rounds,
           team: await team(f.team_id),
           live: f.live,
+          handover: f.handover_at ? { from: f.took_over_from, to: f.handed_to, at: f.handover_at.toISOString() } : null,
         };
       }),
     ),

@@ -27,6 +27,9 @@
  *   bun run leagues founding-round --league founders [--at <ISO>] --confirm founders   # open the next round now
  *   bun run leagues refound --league founders (--founder <model> | --all) --reason "…" --confirm founders
  *   bun run leagues invite --league founders --model <model> [--replace <model>] --confirm founders
+ *   bun run leagues handover --league founders --from <model> --to <model> --reason "…" [--midseason] [--confirm founders]
+ *       # hands a founded club to another (qualified) model: club, squad, records and charter stay
+ *       # (founding/handover.ts); refused once the club has played in an unfinished season unless --midseason
  *
  *   bun run leagues pace --league founders --season founders-season-1 (--asap-gap 20 | --calendar) --confirm founders
  *       # as soon as ready (league/pace.ts): each round starts 20 minutes after the previous one's last
@@ -39,6 +42,7 @@
  */
 import { createDb } from "@autosoccer/db";
 import { loadConfig } from "../apps/server/src/config.ts";
+import { handover } from "../apps/server/src/modules/founding/handover.ts";
 import { inauguralReadiness, LAUNCH_CAPS, startInaugural } from "../apps/server/src/modules/founding/inaugural.ts";
 import {
   approve,
@@ -142,7 +146,7 @@ try {
       const r = await startInaugural(db, slug, input);
       console.log(`  scheduled: ${r.founders.length} founders invited; the scheduler runs each step at its time`);
     }
-  } else if (["names", "approve", "reject", "founding-round", "refound", "invite"].includes(cmd)) {
+  } else if (["names", "approve", "reject", "founding-round", "refound", "invite", "handover"].includes(cmd)) {
     const slug = opt("league") ?? "";
     const confirmed = opt("confirm") === slug;
     const needConfirm = () => {
@@ -193,6 +197,25 @@ try {
       console.log(
         `  invited ${model}${opt("replace") ? ` (${opt("replace")} withdrawn)` : ""}; founding round ${r.round} opens at ${r.opensAt.toISOString()}`,
       );
+    } else if (cmd === "handover") {
+      const to = opt("to") ?? "";
+      const spec = modelBySlug(to);
+      const missing = missingKeys(spec ? [spec] : []);
+      if (confirmed && missing.length && process.env.LLM_PROVIDER !== "offline")
+        throw new Error(`${missing[0]!.key} is not set`);
+      const r = await handover(db, {
+        league: slug,
+        from: opt("from") ?? "",
+        to,
+        reason: opt("reason") ?? "",
+        midseason: process.argv.includes("--midseason"),
+        dryRun: !confirmed,
+      });
+      console.log(
+        `  ${r.applied ? "handed" : "would hand"} ${r.team.name} (${r.team.slug}) from ${r.from} to ${r.to}` +
+          (r.playedThisSeason ? `, ${r.playedThisSeason} matches into the season (--midseason)` : ""),
+      );
+      if (!r.applied) console.log(`  dry run: re-run with --confirm ${slug} to apply`);
     } else if (cmd === "founding-round") {
       needConfirm();
       const r = await openFoundingRound(db, slug, opt("at") ? new Date(opt("at")!) : new Date());

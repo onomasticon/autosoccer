@@ -45,7 +45,7 @@ export interface Founder {
   id: string;
   slug: string;
   model: string;
-  status: "invited" | "proposed" | "founded" | "awaiting" | "withdrawn";
+  status: "invited" | "proposed" | "founded" | "awaiting" | "withdrawn" | "handed_over";
   rounds: number;
   team_id: string | null;
 }
