@@ -178,6 +178,14 @@ async function tickLeague(db: Db, l: League, now: Date): Promise<InauguralTick> 
     const [proposed] = await db<{ n: number }[]>`
       select count(*)::int as n from founders where league_id = ${l.id} and status = 'proposed'`;
     if (proposed!.n) return tick("founding", `${proposed!.n} club identities wait for the operator's approval`);
+    // Every club plays every round, so the fixtures need an even number of clubs.
+    const [founded] = await db<{ n: number }[]>`
+      select count(*)::int as n from founders where league_id = ${l.id} and status = 'founded'`;
+    if (founded!.n >= 2 && founded!.n % 2)
+      return tick(
+        "waiting",
+        `${founded!.n} clubs: the fixtures need an even number (invite or re-found a founder: leagues invite)`,
+      );
   }
   const seasonId = l.inaugural_season_id ?? (await createInauguralSeason(db, l, now));
   if (!seasonId) return tick("waiting", "fewer than two clubs were founded: an operator has to decide");

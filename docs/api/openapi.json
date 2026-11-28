@@ -2590,7 +2590,8 @@
                             "invited",
                             "proposed",
                             "founded",
-                            "awaiting"
+                            "awaiting",
+                            "withdrawn"
                           ]
                         },
                         "rounds": {
