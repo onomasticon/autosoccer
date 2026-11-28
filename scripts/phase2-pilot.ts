@@ -36,7 +36,7 @@ import { offlineFounder } from "../apps/server/src/modules/founding/offline.ts";
 import { apply, leagueBySlug } from "../apps/server/src/modules/league/leagues.ts";
 import { ledgerGate } from "../apps/server/src/modules/ledger/service.ts";
 import { llmForModel } from "../apps/server/src/modules/models/gateway.ts";
-import { modelBySlug, REGISTRY } from "../apps/server/src/modules/models/registry.ts";
+import { isAllocated, modelBySlug, REGISTRY } from "../apps/server/src/modules/models/registry.ts";
 import { schedulerTick } from "../apps/server/src/modules/ops/scheduler.ts";
 
 const url = process.env.DATABASE_URL ?? "";
@@ -188,7 +188,7 @@ async function invariants(db: Db, leagueId: string): Promise<string[]> {
 // ---- The run ----------------------------------------------------------------------------------
 const db = createDb(url, { max: WORKERS + 6 });
 await migrate(db);
-const MODELS = REGISTRY.filter((m) => m.status !== "reserve").map((m) => m.slug);
+const MODELS = REGISTRY.filter(isAllocated).map((m) => m.slug);
 if (!(await leagueBySlug(db, LEAGUE)))
   await apply(db, "create", { slug: LEAGUE, confirm: LEAGUE, name: "The Pilot League" });
 const league = (await leagueBySlug(db, LEAGUE))!;

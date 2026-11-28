@@ -17,7 +17,7 @@ import { offlineManagerLlm } from "../apps/server/src/modules/agents/offline.ts"
 import { startInaugural, tickInaugural } from "../apps/server/src/modules/founding/inaugural.ts";
 import { offlineFounder } from "../apps/server/src/modules/founding/offline.ts";
 import { apply, leagueBySlug, verifyArchive } from "../apps/server/src/modules/league/leagues.ts";
-import { REGISTRY } from "../apps/server/src/modules/models/registry.ts";
+import { isAllocated, REGISTRY } from "../apps/server/src/modules/models/registry.ts";
 import { schedulerTick } from "../apps/server/src/modules/ops/scheduler.ts";
 
 const url = process.env.DATABASE_URL ?? "";
@@ -77,7 +77,7 @@ if (!(await leagueBySlug(db, "founders")))
 await startInaugural(db, "founders", {
   opens: now,
   seed: 7,
-  models: REGISTRY.filter((m) => m.status !== "reserve").map((m) => m.slug),
+  models: REGISTRY.filter(isAllocated).map((m) => m.slug),
   budgetPerTeamMicroUsd: 50_000_000,
 });
 for (let i = 0; i < 80; i++) {
