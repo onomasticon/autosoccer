@@ -82,3 +82,13 @@ Twelve manager decisions were made (3 steps × 4 clubs), no transfer/1 window wa
 - the cycle length computed for several opening hours;
 - slot rollover across a day or month boundary;
 - the opportunity counts, with every deadline after its opening and no pre-match opportunity before the previous round ends.
+
+## As soon as ready (one season, operator choice)
+
+`bun run leagues pace --league <slug> --season <season> --asap-gap <minutes> --confirm <slug>` runs one season as soon as ready, instead of on the matchday slots. It was first used for the Founders League's inaugural season, on 2026-11-28. Nothing is skipped; each step simply starts when the one before has finished. The code is in `league/pace.ts`.
+
+- **Rounds.** A round kicks off `gap` minutes after the previous round's last match. Its fixtures, and every later one, move earlier together, so the published fixture list stays true. Pre-match decisions still run before a round's matches are released.
+- **Windows.** The preseason and midseason windows open as soon as their round is next, with their full length. Like every window, they settle early once every club has answered.
+- **Recruitment.** Each inaugural recruitment round opens as soon as the previous one has settled.
+- **Spend.** The season's spend caps are unchanged, but the money is spent in days, not weeks. Allow for providers' daily limits.
+- **Back to the calendar.** `--calendar` restores calendar pace for the rest of the season. Later seasons always use calendar pace.

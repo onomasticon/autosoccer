@@ -26,6 +26,7 @@ import { createPhase2Season } from "../contracts/scheduler.ts";
 import { minWage, openMarketWindow, signContract } from "../contracts/service.ts";
 import { seasonRules } from "../finance/settle.ts";
 import type { CalendarConfig } from "../league/calendar.ts";
+import { bringRecruitmentForward } from "../league/pace.ts";
 import { seasonTeamSize } from "../league/read.ts";
 import { type PlayerRow, toPlayer } from "../mappers.ts";
 import { defaultLineup } from "../matches/lineup.ts";
@@ -192,7 +193,11 @@ async function tickLeague(db: Db, l: League, now: Date): Promise<InauguralTick> 
   // 3. Recruitment rounds are market windows (tickMarketWindows moves them along, in a draft league too).
   const [open] = await db<{ round: number }[]>`
     select round from market_windows where season_id = ${seasonId} and kind = 'recruitment' and phase <> 'closed' order by round limit 1`;
-  if (open) return tick("recruitment", `recruitment round ${open.round} of ${INAUGURAL.recruitmentRounds}`);
+  if (open) {
+    // A season run as soon as ready: the next offer round opens once the one before it has settled.
+    await bringRecruitmentForward(db, seasonId, now);
+    return tick("recruitment", `recruitment round ${open.round} of ${INAUGURAL.recruitmentRounds}`);
+  }
   // 4. The safety net, once every offer round has settled.
   const [net] =
     await db`select 1 from league_phases where league_id = ${l.id} and kind = 'safety_net' and status = 'pending'`;
