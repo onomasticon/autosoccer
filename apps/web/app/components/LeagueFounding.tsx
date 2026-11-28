@@ -6,6 +6,7 @@ const STATUS = {
   founded: "Founded a club",
   awaiting: "No accepted charter after three rounds",
   invited: "Still founding",
+  proposed: "Club proposed, awaiting the league's approval",
 } as const;
 
 /**

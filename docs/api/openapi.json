@@ -2588,6 +2588,7 @@
                           "type": "string",
                           "enum": [
                             "invited",
+                            "proposed",
                             "founded",
                             "awaiting"
                           ]

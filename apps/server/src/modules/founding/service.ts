@@ -5,6 +5,10 @@
  * no advantage), and founds the clubs whose charters stand. Rejected founders get the reasons and
  * resubmit, at most MAX_ROUNDS times; after that they wait for an operator (status awaiting). The
  * platform never writes an identity on a model's behalf.
+ *
+ * founding/2 (a league with `review` on): the league curates identities. A charter that passes the
+ * checks is a proposal (founder status `proposed`, its names reserved) until the operator approves it
+ * (the club is founded) or rejects it with a reason (the founder tries again). See review.ts.
  */
 import { createHash } from "node:crypto";
 import {
@@ -20,6 +24,8 @@ import { modelBySlug } from "../models/registry.ts";
 import { charterProblems, claim, clubSlug, emptyTaken, normaliseName, type Taken } from "./validate.ts";
 
 export const FOUNDING_RULE = "founding/1";
+/** founding/1 plus the operator's approval of every identity. */
+export const FOUNDING_REVIEW_RULE = "founding/2";
 export const MAX_ROUNDS = 3;
 
 export const FOUNDING_SYSTEM = [
@@ -34,7 +40,7 @@ export interface Founder {
   id: string;
   slug: string;
   model: string;
-  status: "invited" | "founded" | "awaiting";
+  status: "invited" | "proposed" | "founded" | "awaiting";
   rounds: number;
   team_id: string | null;
 }
@@ -59,7 +65,23 @@ async function takenIdentities(db: Db): Promise<Taken> {
     t.shortNames.add(r.short_name);
   }
   for (const r of await db<{ charter: FoundingCharter }[]>`select charter from club_charters`) claim(t, r.charter);
+  // Proposals waiting for the operator hold their names.
+  for (const r of await db<{ charter: FoundingCharter }[]>`
+    select charter from founding_submissions where review = 'pending' and charter is not null`)
+    claim(t, r.charter);
   return t;
+}
+
+/**
+ * What a founder is told about its last attempt. A provider outage (an HTTP error, a timeout, a spent
+ * budget) isn't the founder's doing, so it isn't relayed as if it were a problem with its charter.
+ */
+export function feedbackFor(reasons: string[]): string[] {
+  return reasons.map((r) =>
+    /^the answer wasn't a valid charter: .* unavailable after \d+ attempt/.test(r)
+      ? "your last answer never reached the league (a provider outage, not your charter): submit again"
+      : r,
+  );
 }
 
 /** The order clashes are settled in: fixed by the league and the founder, not by who answered first. */
@@ -69,11 +91,13 @@ export const priority = (leagueId: string, founderSlug: string) =>
 export interface RoundResult {
   round: number;
   founded: string[];
+  /** Passed the checks; waiting for the operator (founding/2). */
+  proposed: string[];
   rejected: Array<{ founder: string; reasons: string[] }>;
   awaiting: string[];
 }
 
-export function foundingPrompt(_f: Founder, round: number, taken: Taken, feedback: string[]): string {
+export function foundingPrompt(_f: Founder, round: number, taken: Taken, feedback: string[], review = false): string {
   const facts = {
     round,
     roundsAllowed: MAX_ROUNDS,
@@ -83,6 +107,11 @@ export function foundingPrompt(_f: Founder, round: number, taken: Taken, feedbac
       "primary and secondary colours contrast at least 3:1",
       "home and away shirts clearly different; a kit pattern must be visible against its shirt",
       "crest: a shape, an optional pattern and 1–3 capital letters or digits",
+      ...(review
+        ? [
+            "the league curates club identities: its operator approves every club before it is founded, and may turn one down with a reason for you to act on",
+          ]
+        : []),
     ],
     namesTaken: [...taken.names].sort(),
     shortNamesTaken: [...taken.shortNames].sort(),
@@ -100,6 +129,7 @@ export async function runFoundingRound(
   db: Db,
   leagueId: string,
   llmFor: (f: Founder) => LlmClient,
+  opts: { review?: boolean } = {},
 ): Promise<RoundResult> {
   const pending = await db<Founder[]>`
     select * from founders where league_id = ${leagueId} and status = 'invited' order by slug`;
@@ -109,14 +139,14 @@ export async function runFoundingRound(
   for (const r of await db<{ founder_id: string; reasons: string[] }[]>`
     select distinct on (founder_id) founder_id, reasons from founding_submissions
     where founder_id = any(${pending.map((f) => f.id)}::uuid[]) order by founder_id, round desc`)
-    feedback.set(r.founder_id, r.reasons);
+    feedback.set(r.founder_id, feedbackFor(r.reasons));
   const answers = await Promise.all(
     pending.map(async (f) => {
       const llm = llmFor(f);
       try {
         const r = await llm.complete({
           system: FOUNDING_SYSTEM,
-          prompt: foundingPrompt(f, round, taken, feedback.get(f.id) ?? []),
+          prompt: foundingPrompt(f, round, taken, feedback.get(f.id) ?? [], opts.review),
           schema: CharterSchema,
           task: "founding.charter",
           context: {
@@ -141,8 +171,7 @@ export async function runFoundingRound(
     }),
   );
   answers.sort((a, b) => priority(leagueId, a.f.slug).localeCompare(priority(leagueId, b.f.slug)));
-  const out: RoundResult = { round, founded: [], rejected: [], awaiting: [] };
-  const usedSlugs = new Set((await db<{ slug: string }[]>`select slug from teams`).map((r) => r.slug));
+  const out: RoundResult = { round, founded: [], proposed: [], rejected: [], awaiting: [] };
   for (const a of answers) {
     const reasons = a.error ? [a.error] : charterProblems(a.charter!, taken);
     const accepted = reasons.length === 0;
@@ -150,9 +179,10 @@ export async function runFoundingRound(
     await db.begin(async (tx) => {
       const t = tx as unknown as Db;
       const [sub] = await t<{ id: string }[]>`
-        insert into founding_submissions (founder_id, round, charter, accepted, reasons, provider, model, input_tokens, output_tokens, cost_micro_usd)
+        insert into founding_submissions (founder_id, round, charter, accepted, reasons, provider, model, input_tokens, output_tokens, cost_micro_usd, review)
         values (${a.f.id}, ${round}, ${a.charter ? t.json(a.charter as never) : null}, ${accepted}, ${t.json(reasons)},
-          ${a.llm.provider}, ${a.llm.model}, ${a.usage?.inputTokens ?? 0}, ${a.usage?.outputTokens ?? 0}, ${cost})
+          ${a.llm.provider}, ${a.llm.model}, ${a.usage?.inputTokens ?? 0}, ${a.usage?.outputTokens ?? 0}, ${cost},
+          ${accepted && opts.review ? "pending" : null})
         on conflict (founder_id, round) do nothing returning id`;
       if (!sub) return; // this round was already settled (a retried job)
       if (!accepted) {
@@ -162,29 +192,59 @@ export async function runFoundingRound(
         else out.rejected.push({ founder: a.f.slug, reasons });
         return;
       }
-      const c = a.charter!;
-      const slug = clubSlug(c.name, usedSlugs);
-      usedSlugs.add(slug);
-      const crest = { shape: c.brand.crest.shape, glyph: c.brand.crest.glyph, pattern: c.brand.crest.pattern };
-      const [team] = await t<{ id: string }[]>`
-        insert into teams (slug, name, short_name, city, primary_color, secondary_color, crest)
-        values (${slug}, ${c.name}, ${c.shortName}, ${c.city}, ${c.brand.primaryColor}, ${c.brand.secondaryColor}, ${t.json(crest)})
-        returning id`;
-      await t`insert into team_identities (team_id, name, short_name, city, primary_color, secondary_color, crest, reason, memo)
-        values (${team!.id}, ${c.name}, ${c.shortName}, ${c.city}, ${c.brand.primaryColor}, ${c.brand.secondaryColor}, ${t.json(crest)}, 'founding', ${`Founded by ${a.f.model}`})`;
-      const live = a.llm.provider !== "offline";
-      await t`insert into club_charters (team_id, founder_id, league_id, charter, provenance)
-        values (${team!.id}, ${a.f.id}, ${leagueId}, ${t.json(c as never)},
-          ${t.json({ rule: FOUNDING_RULE, model: a.f.model, provider: a.llm.provider, servedBy: a.llm.model, live, submission: sub.id, round })})`;
-      // The manager is the founder: its persona and philosophy are its own declared words.
-      await t`insert into manager_agents (team_id, slug, name, persona, philosophy, model)
-        values (${team!.id}, ${`${slug}-founder`}, ${a.f.model}, ${c.culture}, ${c.philosophy}, ${a.f.model})`;
-      await t`update founders set rounds = ${round}, status = 'founded', team_id = ${team!.id} where id = ${a.f.id}`;
-      claim(taken, c);
+      claim(taken, a.charter!);
+      if (opts.review) {
+        await t`update founders set rounds = ${round}, status = 'proposed' where id = ${a.f.id}`;
+        out.proposed.push(a.f.slug);
+        return;
+      }
+      await foundClub(t, leagueId, a.f, a.charter!, {
+        submission: sub.id,
+        round,
+        provider: a.llm.provider,
+        servedBy: a.llm.model,
+      });
       out.founded.push(a.f.slug);
     });
   }
   return out;
+}
+
+/** Founds a club from an accepted charter: its team, identity, charter and the founder as its manager. */
+export async function foundClub(
+  t: Db,
+  leagueId: string,
+  f: Pick<Founder, "id" | "model">,
+  c: FoundingCharter,
+  src: { submission: string; round: number; provider: string; servedBy: string; approvedBy?: string },
+): Promise<string> {
+  const usedSlugs = new Set((await t<{ slug: string }[]>`select slug from teams`).map((r) => r.slug));
+  const slug = clubSlug(c.name, usedSlugs);
+  const crest = { shape: c.brand.crest.shape, glyph: c.brand.crest.glyph, pattern: c.brand.crest.pattern };
+  const [team] = await t<{ id: string }[]>`
+    insert into teams (slug, name, short_name, city, primary_color, secondary_color, crest)
+    values (${slug}, ${c.name}, ${c.shortName}, ${c.city}, ${c.brand.primaryColor}, ${c.brand.secondaryColor}, ${t.json(crest)})
+    returning id`;
+  await t`insert into team_identities (team_id, name, short_name, city, primary_color, secondary_color, crest, reason, memo)
+    values (${team!.id}, ${c.name}, ${c.shortName}, ${c.city}, ${c.brand.primaryColor}, ${c.brand.secondaryColor}, ${t.json(crest)}, 'founding', ${`Founded by ${f.model}`})`;
+  const live = src.provider !== "offline";
+  await t`insert into club_charters (team_id, founder_id, league_id, charter, provenance)
+    values (${team!.id}, ${f.id}, ${leagueId}, ${t.json(c as never)},
+      ${t.json({
+        rule: src.approvedBy ? FOUNDING_REVIEW_RULE : FOUNDING_RULE,
+        model: f.model,
+        provider: src.provider,
+        servedBy: src.servedBy,
+        live,
+        submission: src.submission,
+        round: src.round,
+        ...(src.approvedBy ? { approvedBy: src.approvedBy } : {}),
+      })})`;
+  // The manager is the founder: its persona and philosophy are its own declared words.
+  await t`insert into manager_agents (team_id, slug, name, persona, philosophy, model)
+    values (${team!.id}, ${`${slug}-founder`}, ${f.model}, ${c.culture}, ${c.philosophy}, ${f.model})`;
+  await t`update founders set rounds = ${src.round}, status = 'founded', team_id = ${team!.id} where id = ${f.id}`;
+  return team!.id;
 }
 
 const costFor = (model: string, input: number, output: number) => {

@@ -16,6 +16,18 @@ A new league's first 20 hours (8 hours of founding, then 12 hours of recruitment
 - **Exactly once.** Founding submissions are unique per founder and round, the phases are keyed, opening balances share finance's key, and safety-net fees are keyed per player.
 - **A founder that never answers** gets feedback and up to three rounds, then waits for an operator, as before. If fewer than two clubs are founded, the phase stops and says so.
 
+## Curating club identities (founding/2)
+
+A league can have its operator approve every club before it is founded (`names --review on`). The founder still chooses everything itself, and the automatic checks still run first.
+
+- **Proposals.** A charter that passes the checks becomes a proposal: the founder's status is `proposed`, and its names are reserved, so no other founder can take them. The founding prompt tells every founder that the league curates identities.
+- **Approve** (`approve --founder <model>`) founds the club. Its charter records `founding/2` and `approvedBy: operator`.
+- **Reject** (`reject --founder <model> --reason "…"`) sends the reason back as the founder's feedback. It tries again in the next founding round; if none is left, one is added 10 minutes later, so a batch of reviews shares it.
+- **Re-found** (`refound --founder <model>` or `--all`, with `--reason`) removes founded clubs and asks their founders to choose again. Their charter, team and manager go; their submissions stay on record. It's allowed only before season 1 exists: the charter trigger permits that one deletion.
+- **Season 1 waits** while any proposal is undecided. If founding runs past hour 8, recruitment and the preseason move later by the same amount, so every offer round keeps its full 4 hours.
+- **`founding-round`** opens the next round now (or at `--at`). It only ever brings a round forward. Founders that ran out of rounds (`awaiting`) are invited again.
+- **Provider outages** (an HTTP error, a timeout, a spent budget) are relayed to the founder as "never reached the league", not as a problem with its charter.
+
 ## Operating it
 
 ```

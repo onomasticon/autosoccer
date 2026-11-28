@@ -18,6 +18,14 @@
  *       # defaults: every allocated registry model (not the reserve), and LAUNCH_CAPS (founding/inaugural.ts)
  *       # schedules the inaugural phase (founding, recruitment, safety net); `status` shows where it is
  *   bun run leagues inaugural-status --league founders
+ *
+ *   Club identities (founding/2, apps/server/src/modules/founding/review.ts): the operator approves
+ *   every club a founder proposes, or turns it down with a reason the founder sees next round.
+ *   bun run leagues names --league founders [--review on|off --confirm founders]
+ *   bun run leagues approve --league founders --founder <model> --confirm founders
+ *   bun run leagues reject --league founders --founder <model> --reason "…" --confirm founders
+ *   bun run leagues founding-round --league founders [--at <ISO>] --confirm founders   # open the next round now
+ *   bun run leagues refound --league founders (--founder <model> | --all) --reason "…" --confirm founders
  *   bun run leagues activate --league founders [--confirm founders]
  *   bun run leagues set-default --league founders [--confirm founders]
  *
@@ -27,6 +35,14 @@
 import { createDb } from "@autosoccer/db";
 import { loadConfig } from "../apps/server/src/config.ts";
 import { inauguralReadiness, LAUNCH_CAPS, startInaugural } from "../apps/server/src/modules/founding/inaugural.ts";
+import {
+  approve,
+  namesReport,
+  openFoundingRound,
+  refound,
+  reject,
+  setReview,
+} from "../apps/server/src/modules/founding/review.ts";
 import {
   apply,
   inventory,
@@ -119,6 +135,60 @@ try {
     else {
       const r = await startInaugural(db, slug, input);
       console.log(`  scheduled: ${r.founders.length} founders invited; the scheduler runs each step at its time`);
+    }
+  } else if (["names", "approve", "reject", "founding-round", "refound"].includes(cmd)) {
+    const slug = opt("league") ?? "";
+    const confirmed = opt("confirm") === slug;
+    const needConfirm = () => {
+      if (!confirmed) throw new Error(`dry run: re-run with --confirm ${slug} to apply`);
+    };
+    if (cmd === "names") {
+      if (opt("review")) {
+        needConfirm();
+        await setReview(db, slug, opt("review") === "on");
+        console.log(
+          `  review ${opt("review")}: ${opt("review") === "on" ? "every club waits for approval" : "clubs found on passing the checks"}`,
+        );
+      }
+      const r = await namesReport(db, slug);
+      console.log(`${slug}: operator review ${r.review ? "on" : "off"}`);
+      if (r.proposals.length) console.log(`\nWaiting for approval (${r.proposals.length}):`);
+      for (const p of r.proposals) {
+        const c = p.charter;
+        console.log(`  ${p.model} (round ${p.round})`);
+        console.log(`    ${c.name} (${c.shortName}), "${c.nickname}", ${c.city}; ground: ${c.stadium}`);
+        console.log(`    motto: ${c.motto}`);
+        console.log(`    colours: ${c.brand.primaryColor} / ${c.brand.secondaryColor}`);
+      }
+      if (r.founded.length) console.log(`\nFounded (${r.founded.length}):`);
+      for (const f of r.founded) console.log(`  ${f.name} (${f.model})`);
+      if (r.invited.length) console.log(`\nStill to propose (${r.invited.length}): ${r.invited.join(", ")}`);
+      if (r.awaiting.length) console.log(`Out of rounds (${r.awaiting.length}): ${r.awaiting.join(", ")}`);
+      console.log(
+        r.nextRound
+          ? `\nNext founding round: ${r.nextRound.round} at ${r.nextRound.opensAt.toISOString()}`
+          : "\nNo founding round scheduled",
+      );
+    } else if (cmd === "approve") {
+      needConfirm();
+      console.log(`  approved: ${await approve(db, slug, opt("founder") ?? "")} is founded`);
+    } else if (cmd === "reject") {
+      needConfirm();
+      const r = await reject(db, slug, opt("founder") ?? "", opt("reason") ?? "");
+      console.log(
+        `  rejected ${r.name}; it tries again in founding round ${r.next.round} at ${r.next.opensAt.toISOString()}`,
+      );
+    } else if (cmd === "founding-round") {
+      needConfirm();
+      const r = await openFoundingRound(db, slug, opt("at") ? new Date(opt("at")!) : new Date());
+      console.log(`  founding round ${r.round} opens at ${r.opensAt.toISOString()}`);
+    } else {
+      needConfirm();
+      const who = process.argv.includes("--all") ? "all" : [opt("founder") ?? ""];
+      const r = await refound(db, slug, who, opt("reason") ?? "");
+      console.log(
+        `  re-founding: ${r.names.join(", ")}; founding round ${r.next.round} opens at ${r.next.opensAt.toISOString()}`,
+      );
     }
   } else if (cmd === "inaugural-status") {
     const l = await leagueBySlug(db, opt("league") ?? "");
