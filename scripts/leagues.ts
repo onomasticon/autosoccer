@@ -27,6 +27,10 @@
  *   bun run leagues founding-round --league founders [--at <ISO>] --confirm founders   # open the next round now
  *   bun run leagues refound --league founders (--founder <model> | --all) --reason "…" --confirm founders
  *   bun run leagues invite --league founders --model <model> [--replace <model>] --confirm founders
+ *
+ *   bun run leagues pace --league founders --season founders-season-1 (--asap-gap 20 | --calendar) --confirm founders
+ *       # as soon as ready (league/pace.ts): each round starts 20 minutes after the previous one's last
+ *       # match, and windows open as soon as their round is next. --calendar restores calendar pace.
  *   bun run leagues activate --league founders [--confirm founders]
  *   bun run leagues set-default --league founders [--confirm founders]
  *
@@ -200,6 +204,23 @@ try {
       console.log(
         `  re-founding: ${r.names.join(", ")}; founding round ${r.next.round} opens at ${r.next.opensAt.toISOString()}`,
       );
+    }
+  } else if (cmd === "pace") {
+    const slug = opt("league") ?? "";
+    const l = await leagueBySlug(db, slug);
+    if (!l) throw new Error("no such league (--league)");
+    const gap = process.argv.includes("--calendar") ? null : Number(opt("asap-gap"));
+    if (gap !== null && !(Number.isInteger(gap) && gap >= 0 && gap <= 1440))
+      throw new Error("--asap-gap must be whole minutes (0–1440), or pass --calendar");
+    const [s] = await db<{ id: string; status: string }[]>`
+      select id, status from seasons where slug = ${opt("season") ?? ""} and league_id = ${l.id}`;
+    if (!s) throw new Error(`no season ${opt("season")} in ${slug}`);
+    if (s.status === "completed" || s.status === "ended_early") throw new Error("that season is over");
+    const what = gap === null ? "calendar pace" : `as soon as ready, ${gap} minutes between rounds`;
+    if (opt("confirm") !== slug) console.log(`  dry run: ${opt("season")} → ${what}; re-run with --confirm ${slug}`);
+    else {
+      await db`update seasons set asap_gap_minutes = ${gap} where id = ${s.id}`;
+      console.log(`  ${opt("season")} → ${what}`);
     }
   } else if (cmd === "inaugural-status") {
     const l = await leagueBySlug(db, opt("league") ?? "");

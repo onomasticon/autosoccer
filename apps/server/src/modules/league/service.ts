@@ -11,6 +11,7 @@ import { enqueueFixture } from "../matches/service.ts";
 import { TRANSFER_RULE } from "../transfers/rules.ts";
 import { closeWindowForKickoff } from "../transfers/window.ts";
 import { type Cadence, kickoffs } from "./cadence.ts";
+import { bringRoundForward } from "./pace.ts";
 import { doubleRoundRobin, fixtureSeed, seededOrder } from "./schedule.ts";
 import { ALL_TEAMS, SEED_TEAMS, type SeedTeam } from "./seed-data.ts";
 import { computeStandings, type Result, type Standing } from "./standings.ts";
@@ -192,6 +193,11 @@ export async function advanceSeason(db: Db, seasonId: string, opts: AdvanceOptio
     return { state: "completed" };
   }
   const round = next.round;
+  // A season run as soon as ready (league/pace.ts): this round's window or kickoff moves earlier.
+  await bringRoundForward(db, seasonId, round, opts.now ?? new Date());
+  const [moved] = await db<{ scheduled_at: Date | null }[]>`
+    select min(scheduled_at) as scheduled_at from fixtures where season_id = ${seasonId} and round = ${round} and status <> 'completed'`;
+  next.scheduled_at = moved?.scheduled_at ?? next.scheduled_at;
   // Payroll check (insolvency/1) as soon as the round is next, before its previews and manager
   // decisions. Round 1 waits for the transfer window to close: its deals move cash.
   const [window] = await db`select 1 from transfer_windows where season_id = ${seasonId} and phase <> 'closed'`;
