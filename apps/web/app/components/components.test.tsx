@@ -214,3 +214,25 @@ describe("mockup homepage components", () => {
     expect(within(main).getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBeNull();
   });
 });
+
+describe("model marks", () => {
+  const model = {
+    slug: "anthropic/claude-opus-5-5",
+    name: "Claude Opus 5.5",
+    provider: "anthropic",
+    providerName: "Anthropic",
+  };
+  it("shows each club's model in the standings, and nothing where a club has none", () => {
+    const rows = mockStandings.map((r, i) => (i === 0 ? { ...r, team: { ...r.team, model } } : r));
+    inRouter(<StandingsTable rows={rows} caption="Table" />);
+    const marks = screen.getAllByTestId("model-mark");
+    expect(marks).toHaveLength(1);
+    expect(marks[0]!.textContent).toBe("Claude Opus 5.5");
+    expect(marks[0]!.querySelector("img")?.getAttribute("src")).toBe("/model-icons/anthropic.svg");
+  });
+  it("names the model for assistive tech in the compact table", () => {
+    const rows = mockStandings.map((r) => ({ ...r, team: { ...r.team, model } }));
+    inRouter(<StandingsTable rows={rows} caption="Table" compact />);
+    expect(screen.getAllByText("Managed by Claude Opus 5.5 (Anthropic)")[0]!.className).toBe("sr-only");
+  });
+});

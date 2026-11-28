@@ -3,7 +3,7 @@ import type { Db } from "@autosoccer/db";
 import { Hono } from "hono";
 import { contractJson, notFound } from "../http.ts";
 import { currentSeason, seasonBySlug } from "../league/read.ts";
-import { type TeamRow, toTeam } from "../mappers.ts";
+import { TEAMS, type TeamRow, toTeam } from "../mappers.ts";
 import { managerProfile } from "./profile.ts";
 import { seasonDugout, teamDugout } from "./read.ts";
 
@@ -15,7 +15,7 @@ export function dugoutRoutes({ db }: { db: Db }) {
     return contractJson(c, DugoutResponse, { contract: DUGOUT_CONTRACT, ...(await seasonDugout(db, s)) });
   });
   r.get("/teams/:team/dugout", async (c) => {
-    const [t] = await db<TeamRow[]>`select * from teams where slug = ${c.req.param("team")}`;
+    const [t] = await db<TeamRow[]>`select * from ${TEAMS(db)} where slug = ${c.req.param("team")}`;
     const s = await currentSeason(db);
     if (!t || !s) return notFound(c, "Team");
     return contractJson(c, TeamDugoutResponse, {
@@ -25,7 +25,7 @@ export function dugoutRoutes({ db }: { db: Db }) {
     });
   });
   r.get("/teams/:team/manager-profile", async (c) => {
-    const [t] = await db<TeamRow[]>`select * from teams where slug = ${c.req.param("team")}`;
+    const [t] = await db<TeamRow[]>`select * from ${TEAMS(db)} where slug = ${c.req.param("team")}`;
     if (!t) return notFound(c, "Team");
     const slug = c.req.query("season");
     const s = slug ? await seasonBySlug(db, slug) : undefined;

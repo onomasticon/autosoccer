@@ -18,7 +18,7 @@ import { leagueFounding } from "../founding/public.ts";
 import { charterOf } from "../founding/service.ts";
 import { contractJson, notFound } from "../http.ts";
 import { currentInjuries } from "../injuries/injuries.ts";
-import { type PlayerRow, type RevisionRow, type TeamRow, toTeam } from "../mappers.ts";
+import { type PlayerRow, type RevisionRow, TEAMS, type TeamRow, toTeam } from "../mappers.ts";
 import { completedDeals, type Deal, takeoverStories } from "../transfers/history.ts";
 import { ratedPlayer, seasonRatings, teamCareers } from "./careers.ts";
 import { leagueBySlug, publicLeagues } from "./leagues.ts";
@@ -103,18 +103,18 @@ export function leagueRoutes({ db }: { db: Db }) {
   });
 
   r.get("/teams", async (c) => {
-    const rows = await db<TeamRow[]>`select * from teams order by name`;
+    const rows = await db<TeamRow[]>`select * from ${TEAMS(db)} order by name`;
     return contractJson(c, TeamListResponse, { items: rows.map(toTeam) });
   });
 
   r.get("/teams/:team/careers", async (c) => {
-    const [t] = await db<TeamRow[]>`select * from teams where slug = ${c.req.param("team")}`;
+    const [t] = await db<TeamRow[]>`select * from ${TEAMS(db)} where slug = ${c.req.param("team")}`;
     if (!t) return notFound(c, "Team");
     return contractJson(c, PlayerCareersResponse, await teamCareers(db, toTeam(t)));
   });
 
   r.get("/teams/:team", async (c) => {
-    const [t] = await db<TeamRow[]>`select * from teams where slug = ${c.req.param("team")}`;
+    const [t] = await db<TeamRow[]>`select * from ${TEAMS(db)} where slug = ${c.req.param("team")}`;
     if (!t) return notFound(c, "Team");
     // Ratings as of the current season (its snapshot, else the baseline).
     const cur = await currentSeason(db);

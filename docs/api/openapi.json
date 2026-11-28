@@ -2056,6 +2056,40 @@
                                 "glyph"
                               ],
                               "additionalProperties": false
+                            },
+                            "model": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "slug": {
+                                      "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "provider": {
+                                      "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                      "type": "string"
+                                    },
+                                    "providerName": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "slug",
+                                    "name",
+                                    "provider",
+                                    "providerName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -2253,6 +2287,40 @@
                                 "glyph"
                               ],
                               "additionalProperties": false
+                            },
+                            "model": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "slug": {
+                                      "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "provider": {
+                                      "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                      "type": "string"
+                                    },
+                                    "providerName": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "slug",
+                                    "name",
+                                    "provider",
+                                    "providerName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -2466,6 +2534,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -2671,6 +2773,40 @@
                                     "glyph"
                                   ],
                                   "additionalProperties": false
+                                },
+                                "model": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "slug": {
+                                          "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "display name, e.g. Claude Opus 5.5",
+                                          "type": "string"
+                                        },
+                                        "provider": {
+                                          "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                          "type": "string"
+                                        },
+                                        "providerName": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "slug",
+                                        "name",
+                                        "provider",
+                                        "providerName"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -2991,6 +3127,40 @@
                                 "glyph"
                               ],
                               "additionalProperties": false
+                            },
+                            "model": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "slug": {
+                                      "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "provider": {
+                                      "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                      "type": "string"
+                                    },
+                                    "providerName": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "slug",
+                                    "name",
+                                    "provider",
+                                    "providerName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -3188,6 +3358,40 @@
                                 "glyph"
                               ],
                               "additionalProperties": false
+                            },
+                            "model": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "slug": {
+                                      "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "provider": {
+                                      "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                      "type": "string"
+                                    },
+                                    "providerName": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "slug",
+                                    "name",
+                                    "provider",
+                                    "providerName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -3401,6 +3605,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -3563,6 +3801,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -3689,6 +3961,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -3812,6 +4118,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -3944,6 +4284,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -4027,6 +4401,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -4297,6 +4705,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -4542,6 +4984,40 @@
                     "glyph"
                   ],
                   "additionalProperties": false
+                },
+                "model": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                          "type": "string"
+                        },
+                        "name": {
+                          "description": "display name, e.g. Claude Opus 5.5",
+                          "type": "string"
+                        },
+                        "provider": {
+                          "description": "provider id; the web shows /model-icons/<provider>.svg",
+                          "type": "string"
+                        },
+                        "providerName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug",
+                        "name",
+                        "provider",
+                        "providerName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -4785,6 +5261,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -4978,6 +5488,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -5064,6 +5608,40 @@
                           "glyph"
                         ],
                         "additionalProperties": false
+                      },
+                      "model": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "slug": {
+                                "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                "type": "string"
+                              },
+                              "name": {
+                                "description": "display name, e.g. Claude Opus 5.5",
+                                "type": "string"
+                              },
+                              "provider": {
+                                "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                "type": "string"
+                              },
+                              "providerName": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "slug",
+                              "name",
+                              "provider",
+                              "providerName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -5165,6 +5743,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -5489,6 +6101,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -5572,6 +6218,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -5842,6 +6522,40 @@
                     "glyph"
                   ],
                   "additionalProperties": false
+                },
+                "model": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                          "type": "string"
+                        },
+                        "name": {
+                          "description": "display name, e.g. Claude Opus 5.5",
+                          "type": "string"
+                        },
+                        "provider": {
+                          "description": "provider id; the web shows /model-icons/<provider>.svg",
+                          "type": "string"
+                        },
+                        "providerName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug",
+                        "name",
+                        "provider",
+                        "providerName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -5936,6 +6650,40 @@
                   "glyph"
                 ],
                 "additionalProperties": false
+              },
+              "model": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "slug": {
+                        "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "provider": {
+                        "description": "provider id; the web shows /model-icons/<provider>.svg",
+                        "type": "string"
+                      },
+                      "providerName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "slug",
+                      "name",
+                      "provider",
+                      "providerName"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -6233,6 +6981,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -6316,6 +7098,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -6682,6 +7498,40 @@
                           "glyph"
                         ],
                         "additionalProperties": false
+                      },
+                      "model": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "slug": {
+                                "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                "type": "string"
+                              },
+                              "name": {
+                                "description": "display name, e.g. Claude Opus 5.5",
+                                "type": "string"
+                              },
+                              "provider": {
+                                "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                "type": "string"
+                              },
+                              "providerName": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "slug",
+                              "name",
+                              "provider",
+                              "providerName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -6939,6 +7789,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -7022,6 +7906,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -7746,6 +8664,40 @@
                       "glyph"
                     ],
                     "additionalProperties": false
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                            "type": "string"
+                          },
+                          "name": {
+                            "description": "display name, e.g. Claude Opus 5.5",
+                            "type": "string"
+                          },
+                          "provider": {
+                            "description": "provider id; the web shows /model-icons/<provider>.svg",
+                            "type": "string"
+                          },
+                          "providerName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "name",
+                          "provider",
+                          "providerName"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -7829,6 +8781,40 @@
                       "glyph"
                     ],
                     "additionalProperties": false
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                            "type": "string"
+                          },
+                          "name": {
+                            "description": "display name, e.g. Claude Opus 5.5",
+                            "type": "string"
+                          },
+                          "provider": {
+                            "description": "provider id; the web shows /model-icons/<provider>.svg",
+                            "type": "string"
+                          },
+                          "providerName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "name",
+                          "provider",
+                          "providerName"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -9225,6 +10211,40 @@
                           "glyph"
                         ],
                         "additionalProperties": false
+                      },
+                      "model": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "slug": {
+                                "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                "type": "string"
+                              },
+                              "name": {
+                                "description": "display name, e.g. Claude Opus 5.5",
+                                "type": "string"
+                              },
+                              "provider": {
+                                "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                "type": "string"
+                              },
+                              "providerName": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "slug",
+                              "name",
+                              "provider",
+                              "providerName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -9310,6 +10330,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -9533,6 +10587,40 @@
                                   "glyph"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "model": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "slug": {
+                                        "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "description": "display name, e.g. Claude Opus 5.5",
+                                        "type": "string"
+                                      },
+                                      "provider": {
+                                        "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                        "type": "string"
+                                      },
+                                      "providerName": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "slug",
+                                      "name",
+                                      "provider",
+                                      "providerName"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -9730,6 +10818,40 @@
                                 "glyph"
                               ],
                               "additionalProperties": false
+                            },
+                            "model": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "slug": {
+                                      "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "provider": {
+                                      "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                      "type": "string"
+                                    },
+                                    "providerName": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "slug",
+                                    "name",
+                                    "provider",
+                                    "providerName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -9815,6 +10937,40 @@
                                     "glyph"
                                   ],
                                   "additionalProperties": false
+                                },
+                                "model": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "slug": {
+                                          "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "display name, e.g. Claude Opus 5.5",
+                                          "type": "string"
+                                        },
+                                        "provider": {
+                                          "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                          "type": "string"
+                                        },
+                                        "providerName": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "slug",
+                                        "name",
+                                        "provider",
+                                        "providerName"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -10038,6 +11194,40 @@
                                         "glyph"
                                       ],
                                       "additionalProperties": false
+                                    },
+                                    "model": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "slug": {
+                                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                              "type": "string"
+                                            },
+                                            "name": {
+                                              "description": "display name, e.g. Claude Opus 5.5",
+                                              "type": "string"
+                                            },
+                                            "provider": {
+                                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                              "type": "string"
+                                            },
+                                            "providerName": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "slug",
+                                            "name",
+                                            "provider",
+                                            "providerName"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -10222,6 +11412,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -10342,6 +11566,40 @@
                   "glyph"
                 ],
                 "additionalProperties": false
+              },
+              "model": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "slug": {
+                        "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "provider": {
+                        "description": "provider id; the web shows /model-icons/<provider>.svg",
+                        "type": "string"
+                      },
+                      "providerName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "slug",
+                      "name",
+                      "provider",
+                      "providerName"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -10588,6 +11846,40 @@
                             "glyph"
                           ],
                           "additionalProperties": false
+                        },
+                        "model": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "slug": {
+                                  "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "description": "display name, e.g. Claude Opus 5.5",
+                                  "type": "string"
+                                },
+                                "provider": {
+                                  "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                  "type": "string"
+                                },
+                                "providerName": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "slug",
+                                "name",
+                                "provider",
+                                "providerName"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -10976,6 +12268,40 @@
                           "glyph"
                         ],
                         "additionalProperties": false
+                      },
+                      "model": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "slug": {
+                                "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                "type": "string"
+                              },
+                              "name": {
+                                "description": "display name, e.g. Claude Opus 5.5",
+                                "type": "string"
+                              },
+                              "provider": {
+                                "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                "type": "string"
+                              },
+                              "providerName": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "slug",
+                              "name",
+                              "provider",
+                              "providerName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -11061,6 +12387,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -11284,6 +12644,40 @@
                                   "glyph"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "model": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "slug": {
+                                        "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "description": "display name, e.g. Claude Opus 5.5",
+                                        "type": "string"
+                                      },
+                                      "provider": {
+                                        "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                        "type": "string"
+                                      },
+                                      "providerName": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "slug",
+                                      "name",
+                                      "provider",
+                                      "providerName"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -11442,6 +12836,40 @@
                           "glyph"
                         ],
                         "additionalProperties": false
+                      },
+                      "model": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "slug": {
+                                "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                "type": "string"
+                              },
+                              "name": {
+                                "description": "display name, e.g. Claude Opus 5.5",
+                                "type": "string"
+                              },
+                              "provider": {
+                                "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                "type": "string"
+                              },
+                              "providerName": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "slug",
+                              "name",
+                              "provider",
+                              "providerName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -11605,6 +13033,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -11688,6 +13150,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -12860,6 +14356,40 @@
                   "glyph"
                 ],
                 "additionalProperties": false
+              },
+              "model": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "slug": {
+                        "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "provider": {
+                        "description": "provider id; the web shows /model-icons/<provider>.svg",
+                        "type": "string"
+                      },
+                      "providerName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "slug",
+                      "name",
+                      "provider",
+                      "providerName"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -13158,6 +14688,40 @@
                   "glyph"
                 ],
                 "additionalProperties": false
+              },
+              "model": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "slug": {
+                        "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "provider": {
+                        "description": "provider id; the web shows /model-icons/<provider>.svg",
+                        "type": "string"
+                      },
+                      "providerName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "slug",
+                      "name",
+                      "provider",
+                      "providerName"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -13469,6 +15033,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -13567,6 +15165,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -13686,6 +15318,40 @@
                                   "glyph"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "model": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "slug": {
+                                        "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "description": "display name, e.g. Claude Opus 5.5",
+                                        "type": "string"
+                                      },
+                                      "provider": {
+                                        "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                        "type": "string"
+                                      },
+                                      "providerName": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "slug",
+                                      "name",
+                                      "provider",
+                                      "providerName"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -14251,6 +15917,40 @@
                                   "glyph"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "model": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "slug": {
+                                        "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "description": "display name, e.g. Claude Opus 5.5",
+                                        "type": "string"
+                                      },
+                                      "provider": {
+                                        "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                        "type": "string"
+                                      },
+                                      "providerName": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "slug",
+                                      "name",
+                                      "provider",
+                                      "providerName"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -14823,6 +16523,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -14958,6 +16692,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -15542,6 +17310,40 @@
                       "glyph"
                     ],
                     "additionalProperties": false
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                            "type": "string"
+                          },
+                          "name": {
+                            "description": "display name, e.g. Claude Opus 5.5",
+                            "type": "string"
+                          },
+                          "provider": {
+                            "description": "provider id; the web shows /model-icons/<provider>.svg",
+                            "type": "string"
+                          },
+                          "providerName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "name",
+                          "provider",
+                          "providerName"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -15677,6 +17479,40 @@
                             "glyph"
                           ],
                           "additionalProperties": false
+                        },
+                        "model": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "slug": {
+                                  "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "description": "display name, e.g. Claude Opus 5.5",
+                                  "type": "string"
+                                },
+                                "provider": {
+                                  "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                  "type": "string"
+                                },
+                                "providerName": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "slug",
+                                "name",
+                                "provider",
+                                "providerName"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -16342,6 +18178,40 @@
                       "glyph"
                     ],
                     "additionalProperties": false
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                            "type": "string"
+                          },
+                          "name": {
+                            "description": "display name, e.g. Claude Opus 5.5",
+                            "type": "string"
+                          },
+                          "provider": {
+                            "description": "provider id; the web shows /model-icons/<provider>.svg",
+                            "type": "string"
+                          },
+                          "providerName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "name",
+                          "provider",
+                          "providerName"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -16903,6 +18773,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -17029,6 +18933,40 @@
                       "glyph"
                     ],
                     "additionalProperties": false
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                            "type": "string"
+                          },
+                          "name": {
+                            "description": "display name, e.g. Claude Opus 5.5",
+                            "type": "string"
+                          },
+                          "provider": {
+                            "description": "provider id; the web shows /model-icons/<provider>.svg",
+                            "type": "string"
+                          },
+                          "providerName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "name",
+                          "provider",
+                          "providerName"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -17590,6 +19528,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -18106,6 +20078,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -18200,6 +20206,40 @@
                                 "glyph"
                               ],
                               "additionalProperties": false
+                            },
+                            "model": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "slug": {
+                                      "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "provider": {
+                                      "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                      "type": "string"
+                                    },
+                                    "providerName": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "slug",
+                                    "name",
+                                    "provider",
+                                    "providerName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -18339,6 +20379,40 @@
                   "glyph"
                 ],
                 "additionalProperties": false
+              },
+              "model": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "slug": {
+                        "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "provider": {
+                        "description": "provider id; the web shows /model-icons/<provider>.svg",
+                        "type": "string"
+                      },
+                      "providerName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "slug",
+                      "name",
+                      "provider",
+                      "providerName"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -18674,6 +20748,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -18894,6 +21002,40 @@
                             "glyph"
                           ],
                           "additionalProperties": false
+                        },
+                        "model": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "slug": {
+                                  "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "description": "display name, e.g. Claude Opus 5.5",
+                                  "type": "string"
+                                },
+                                "provider": {
+                                  "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                  "type": "string"
+                                },
+                                "providerName": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "slug",
+                                "name",
+                                "provider",
+                                "providerName"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -19099,6 +21241,40 @@
                                 "glyph"
                               ],
                               "additionalProperties": false
+                            },
+                            "model": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "slug": {
+                                      "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "provider": {
+                                      "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                      "type": "string"
+                                    },
+                                    "providerName": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "slug",
+                                    "name",
+                                    "provider",
+                                    "providerName"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -19389,6 +21565,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -19568,6 +21778,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -19708,6 +21952,40 @@
                   "glyph"
                 ],
                 "additionalProperties": false
+              },
+              "model": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "slug": {
+                        "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "provider": {
+                        "description": "provider id; the web shows /model-icons/<provider>.svg",
+                        "type": "string"
+                      },
+                      "providerName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "slug",
+                      "name",
+                      "provider",
+                      "providerName"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -19956,6 +22234,40 @@
                               "glyph"
                             ],
                             "additionalProperties": false
+                          },
+                          "model": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "provider": {
+                                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                    "type": "string"
+                                  },
+                                  "providerName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "name",
+                                  "provider",
+                                  "providerName"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -20271,6 +22583,40 @@
                   "glyph"
                 ],
                 "additionalProperties": false
+              },
+              "model": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "slug": {
+                        "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "provider": {
+                        "description": "provider id; the web shows /model-icons/<provider>.svg",
+                        "type": "string"
+                      },
+                      "providerName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "slug",
+                      "name",
+                      "provider",
+                      "providerName"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -20928,6 +23274,40 @@
                                     "glyph"
                                   ],
                                   "additionalProperties": false
+                                },
+                                "model": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "slug": {
+                                          "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "display name, e.g. Claude Opus 5.5",
+                                          "type": "string"
+                                        },
+                                        "provider": {
+                                          "description": "provider id; the web shows /model-icons/<provider>.svg",
+                                          "type": "string"
+                                        },
+                                        "providerName": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "slug",
+                                        "name",
+                                        "provider",
+                                        "providerName"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -21304,6 +23684,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -21458,6 +23872,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -21541,6 +23989,40 @@
                         "glyph"
                       ],
                       "additionalProperties": false
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "provider id; the web shows /model-icons/<provider>.svg",
+                              "type": "string"
+                            },
+                            "providerName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name",
+                            "provider",
+                            "providerName"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [

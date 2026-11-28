@@ -16,7 +16,7 @@ import type { Db } from "@autosoccer/db";
 import { formatCredits } from "../finance/rules.ts";
 import { teamCareers } from "../league/careers.ts";
 import { currentSeason, seasonSummaries, seasonTeams } from "../league/read.ts";
-import { type PlayerRow, type TeamRow, toTeam } from "../mappers.ts";
+import { type PlayerRow, TEAMS, type TeamRow, toTeam } from "../mappers.ts";
 import { completedDeals, takeoverStories } from "../transfers/history.ts";
 import { type MatchInput, ordinal, pickLead, pickMoment, SPOTLIGHT_RULE, type SpotlightContext } from "./rule.ts";
 
@@ -33,7 +33,7 @@ interface MatchRowLite {
 }
 
 async function allTeams(db: Db): Promise<Map<string, Team>> {
-  return new Map((await db<TeamRow[]>`select * from teams`).map((t) => [t.id, toTeam(t)]));
+  return new Map((await db<TeamRow[]>`select * from ${TEAMS(db)}`).map((t) => [t.id, toTeam(t)]));
 }
 
 const toInput = (r: MatchRowLite, teams: Map<string, Team>): MatchInput | null => {

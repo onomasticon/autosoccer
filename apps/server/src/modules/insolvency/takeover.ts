@@ -9,7 +9,7 @@
  */
 import type { Team } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
-import { type TeamRow, toTeam } from "../mappers.ts";
+import { TEAMS, type TeamRow, toTeam } from "../mappers.ts";
 import { INSOLVENCY, INSOLVENCY_RULE, rebrandName, shortNameFor } from "./rules.ts";
 
 export interface Takeover {
@@ -78,7 +78,7 @@ export async function rescueClubs(db: Db, fromSeasonId: string, toSeasonId: stri
  * that season or earlier), over its permanent id and slug. Without a season: the current identity.
  */
 export async function teamsAsOf(db: Db, seasonId: string | null): Promise<Map<string, Team>> {
-  const teams = await db<TeamRow[]>`select * from teams order by name`;
+  const teams = await db<TeamRow[]>`select * from ${TEAMS(db)} order by name`;
   if (!seasonId) return new Map(teams.map((t) => [t.id, toTeam(t)]));
   const ids = await db<
     {
