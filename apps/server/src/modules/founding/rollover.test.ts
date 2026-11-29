@@ -32,7 +32,14 @@ describe("Phase 2 rollover: a new league runs on into its next season", () => {
     const db = t.db;
     await apply(db, "create", { slug: "relay", confirm: "relay", name: "The Relay League" });
     leagueId = (await leagueBySlug(db, "relay"))!.id;
-    await startInaugural(db, "relay", { opens: T0, seed: 33, models: MODELS, budgetPerTeamMicroUsd: 1_000_000 });
+    // Season 1 at the Founders League's launch pace: a short preseason, then as soon as ready.
+    await startInaugural(db, "relay", {
+      opens: T0,
+      seed: 33,
+      models: MODELS,
+      budgetPerTeamMicroUsd: 1_000_000,
+      firstPreseasonHours: 12,
+    });
     const worker = createWorker({
       db,
       baseBackoffMs: 1,
@@ -57,6 +64,7 @@ describe("Phase 2 rollover: a new league runs on into its next season", () => {
         if (tick?.state === "ready") {
           await apply(db, "activate", { slug: "relay", confirm: "relay" });
           activated = true;
+          await db`update seasons set asap_gap_minutes = 20 where league_id = ${leagueId}`;
           // A 36-year-old always retires before the next season (ageing/1).
           [veteran = veteran] = await db<{ id: string; team_id: string }[]>`
             select p.id, p.team_id from players p join player_contracts c on c.player_id = p.id and c.status = 'active'
@@ -110,6 +118,17 @@ describe("Phase 2 rollover: a new league runs on into its next season", () => {
     // One graduate per retiree; emergency cover (injury/1) leaves at season end and isn't a retirement.
     expect(phase!.summary.retired).toBe(phase!.summary.graduates);
     expect(secondCall).toEqual([]); // idempotent: nothing more to do once the season exists
+  });
+
+  it("runs season 2 at calendar pace, whatever pace season 1 had", async () => {
+    const pace = async (id: string) => {
+      const [s] = await t.db<{ asap: number | null; hours: number }[]>`
+        select s.asap_gap_minutes as asap, extract(epoch from (w.deadline - w.opens_at))::int / 3600 as hours
+        from seasons s join market_windows w on w.season_id = s.id and w.kind = 'preseason' where s.id = ${id}`;
+      return s;
+    };
+    expect((await pace(s1.id))!.asap).toBe(20);
+    expect(await pace(s2.id)).toEqual({ asap: null, hours: 72 });
   });
 
   it("retires the veteran, ends his contract, and signs an academy graduate in his place", async () => {
