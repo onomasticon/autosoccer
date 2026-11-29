@@ -235,4 +235,21 @@ describe("model marks", () => {
     inRouter(<StandingsTable rows={rows} caption="Table" compact />);
     expect(screen.getAllByText("Managed by Claude Opus 5.5 (Anthropic)")[0]!.className).toBe("sr-only");
   });
+  it("labels a manager with its model beside its own name", () => {
+    inRouter(
+      <AgentProfileCard
+        agent={{
+          slug: "m",
+          name: "Ada Ashdown",
+          role: "manager",
+          bio: "Patient.",
+          avatar: { shape: "square", color: "#1F3A93", initials: "AA" },
+          modelMark: model,
+        }}
+      />,
+    );
+    const card = screen.getByTestId("agent-profile-card");
+    expect(card.querySelector("h3")!.textContent).toBe("Ada Ashdown");
+    expect(screen.getByTestId("model-mark").textContent).toBe("Claude Opus 5.5");
+  });
 });

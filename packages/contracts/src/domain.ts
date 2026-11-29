@@ -26,6 +26,8 @@ export const Team = z.object({
   crest: Crest,
   /** The model that manages the club; absent where the club has no manager (or the read doesn't join it). */
   model: TeamModel.nullable().optional(),
+  /** The name the club's manager goes by, where it has one of its own (not just its model id). */
+  manager: z.string().nullable().optional(),
 });
 export type Team = z.infer<typeof Team>;
 

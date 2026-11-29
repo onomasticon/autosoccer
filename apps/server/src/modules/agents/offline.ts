@@ -66,6 +66,31 @@ export function offlinePostMatch(f: PostMatchFacts): PostMatchReview {
   };
 }
 
+const FIRST = ["Ada", "Bram", "Cora", "Dmitri", "Elin", "Fergus", "Greta", "Hollis", "Ines", "Jory", "Kesia", "Lorne"];
+const LAST = [
+  "Ashdown",
+  "Brennick",
+  "Callow",
+  "Dunmore",
+  "Eversley",
+  "Fairholm",
+  "Gatling",
+  "Harrowby",
+  "Ilkley",
+  "Juniper",
+];
+
+/** A deterministic manager name for the offline stand-in (manager-name/1), a new one per turned-down attempt. */
+export function offlineManagerName(c: { team: string; rejected: unknown[] }) {
+  let h = 0;
+  for (const ch of c.team) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const i = h + c.rejected.length * 7;
+  return {
+    name: `${FIRST[i % FIRST.length]} ${LAST[Math.floor(i / FIRST.length) % LAST.length]}`,
+    why: "The offline stand-in picks a name from a fixed list; it isn't a model's choice.",
+  };
+}
+
 export function offlineManagerLlm(pricedAs: string) {
   return new OfflineLlm(pricedAs, {
     "manager.pre_match": (c) => offlinePreMatch(c as ManagerFacts),
@@ -75,5 +100,6 @@ export function offlineManagerLlm(pricedAs: string) {
     "transfer.replying": (c) => offlineReplying(c as TransferFacts),
     "contracts.renewals": (c) => offlineRenewals(c as ContractFacts),
     "contracts.free_agency": (c) => offlineFreeAgentOffers(c as ContractFacts),
+    "manager.name": (c) => offlineManagerName(c as { team: string; rejected: unknown[] }),
   });
 }

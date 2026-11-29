@@ -1,6 +1,7 @@
-import type { EditorialAgent } from "@autosoccer/contracts";
+import type { EditorialAgent, TeamModel } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { AgentAvatar, AiBadge } from "./AuthorByline";
+import { ModelMark } from "./ModelMark";
 import { Portrait } from "./Portrait";
 import { Slashes } from "./SectionHeader";
 
@@ -20,6 +21,8 @@ export interface AgentProfile {
   avatar: EditorialAgent["avatar"];
   href?: string;
   meta?: string;
+  /** The model a manager runs on, shown as a label beside its name. */
+  modelMark?: TeamModel | null;
 }
 
 /** Persistent AI personality (journalist or manager). Always disclosed as AI. */
@@ -41,6 +44,7 @@ export function AgentProfileCard({ agent }: { agent: AgentProfile }) {
         <p className="mt-1 line-clamp-3 text-sm text-muted-text">{agent.bio}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <AiBadge />
+          <ModelMark model={agent.modelMark} size={14} className="text-xs font-semibold text-ink" />
           {agent.meta && <span className="text-xs text-muted-text">{agent.meta}</span>}
         </div>
       </div>

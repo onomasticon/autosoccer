@@ -95,7 +95,8 @@ export async function handover(db: Db, input: HandoverInput): Promise<HandoverRe
         handover_reason = ${reason} where id = ${old.id}`;
       await t`insert into founders (league_id, slug, model, status, rounds, team_id, took_over_from)
         values (${l.id}, ${founderSlug(input.to)}, ${input.to}, 'founded', 0, ${old.team_id}, ${old.id})`;
-      await t`update manager_agents set model = ${input.to}, name = ${input.to},
+      // The new model goes by its id until it names itself (founding/manager-name.ts).
+      await t`update manager_agents set model = ${input.to}, name = ${input.to}, name_choice = null,
         memory = ${t.json({ summary: "", notes: [handoverNote(old.model, now)], updatedAt: now.toISOString() })},
         updated_at = now() where id = ${manager.id}`;
       if (l.inaugural?.models) {

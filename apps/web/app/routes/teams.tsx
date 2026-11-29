@@ -42,6 +42,7 @@ export default function Teams({ loaderData }: Route.ComponentProps) {
                   <TeamBadge team={t} size="lg" decorative />
                   <span className="font-display text-2xl font-extrabold uppercase italic leading-none">{t.name}</span>
                   <span className="text-sm text-muted-text">{t.city}</span>
+                  {t.manager && <span className="text-sm font-semibold">{t.manager}</span>}
                   <ModelMark model={t.model} size={16} className="text-sm font-semibold" />
                   {row && (
                     <span className="flex flex-col items-center gap-2 text-sm">

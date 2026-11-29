@@ -77,3 +77,12 @@ recruit/1's viability test used to ask only for 9 players and a keeper. A club t
 
 - **Pool preferences.** The pool's generated preferences (asking wage, preferred length, playing time) aren't stored yet. Recruitment uses the free-agency terms derived from each player's rating: 90% of the market wage, with the contract length by age.
 - **Founding deadlines.** A founding round waits for every founder's call, bounded by each client's timeout. There's no separate deadline.
+
+## Managers name themselves
+
+A founded club's manager starts out going by its model id. `bun run leagues name-managers --league founders [--models a,b] --confirm founders` asks each manager that hasn't named itself to choose the name it manages under (`manager-name/1`, `apps/server/src/modules/founding/manager-name.ts`). Without `--confirm`, the command lists the managers it would ask.
+
+- **The choice is the model's.** The platform only checks that the name is presentable: two to four words, no links, markup or titles, no AI model or company names, and not already used by another manager or club in the league. A name that fails is sent back with the reasons, up to three attempts. A model that never gives a usable name keeps its model id; nothing is invented for it.
+- **What's recorded.** `manager_agents.name_choice` holds the model, provider, time, the model's one-sentence reason, attempts, tokens and cost.
+- **Where it shows.** The site shows the manager's name, with its model as a separate label (provider mark and model name). The news names a club's manager as "name (model)".
+- **Handovers.** A handover clears the name, so the model that takes the club over names itself on the next run.
