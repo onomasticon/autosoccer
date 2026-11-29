@@ -60,7 +60,7 @@ import {
   verifyArchive,
 } from "../apps/server/src/modules/league/leagues.ts";
 import { missingKeys } from "../apps/server/src/modules/models/gateway.ts";
-import { modelBySlug, REGISTRY } from "../apps/server/src/modules/models/registry.ts";
+import { isAllocated, modelBySlug, REGISTRY } from "../apps/server/src/modules/models/registry.ts";
 
 const [cmd = "list"] = process.argv
   .slice(2)
@@ -103,7 +103,7 @@ try {
     console.log(JSON.stringify(await inventory(db, l.id), null, 2));
   } else if (cmd === "inaugural") {
     const slug = opt("league") ?? "";
-    const allocated = REGISTRY.filter((m) => m.status !== "reserve").map((m) => m.slug);
+    const allocated = REGISTRY.filter(isAllocated).map((m) => m.slug);
     const models = (opt("models") ?? allocated.join(",")).split(",").filter(Boolean);
     const unknown = models.filter((m) => !modelBySlug(m));
     if (unknown.length) throw new Error(`not in the model registry: ${unknown.join(", ")}`);

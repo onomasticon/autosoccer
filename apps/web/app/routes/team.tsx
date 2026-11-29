@@ -23,6 +23,7 @@ import { FollowButton } from "../components/FollowClub";
 import { FoundingCharter } from "../components/FoundingCharter";
 import { ManagerArc } from "../components/ManagerArc";
 import { FixtureCard } from "../components/MatchScoreCard";
+import { ModelMark } from "../components/ModelMark";
 import { PlayerCareer } from "../components/PlayerCareer";
 import { OverallBadge, PlayerRatings } from "../components/PlayerRatings";
 import { RouteError } from "../components/RouteError";
@@ -104,6 +105,11 @@ export default function Team({ loaderData }: Route.ComponentProps) {
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet">{team.city}</p>
             <h1 className="font-display text-5xl font-extrabold uppercase italic leading-none">{team.name}</h1>
+            {team.model && (
+              <p className="mt-2 text-sm text-muted-text">
+                Managed by <ModelMark model={team.model} size={16} className="align-[-3px] font-semibold text-ink" />
+              </p>
+            )}
             <FormerNames identities={identities ?? []} />
             <div className="mt-3">
               <FollowButton team={team} teams={teams.length ? teams : [team]} />

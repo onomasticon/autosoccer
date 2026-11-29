@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { LlmClient } from "../agents/llm.ts";
 import { apply, leagueBySlug } from "../league/leagues.ts";
 import { seedTeams } from "../league/service.ts";
-import { REGISTRY } from "../models/registry.ts";
+import { isAllocated, REGISTRY } from "../models/registry.ts";
 import { startInaugural, tickInaugural } from "./inaugural.ts";
 import { offlineFounder } from "./offline.ts";
 import {
@@ -18,7 +18,7 @@ import {
 } from "./review.ts";
 import { FOUNDING_MAX_OUTPUT_TOKENS, feedbackFor, runFoundingRound } from "./service.ts";
 
-const MODELS = REGISTRY.filter((m) => m.status !== "reserve")
+const MODELS = REGISTRY.filter(isAllocated)
   .slice(0, 4)
   .map((m) => m.slug);
 
@@ -159,7 +159,7 @@ describe("founding/2: the operator curates club identities", () => {
 
   it("invites a reserve in place of a founder with no club, and waits for an even number of clubs", async () => {
     for (const m of P) await approve(t.db, "founders", m).catch(() => {});
-    const spare = REGISTRY.find((m) => m.status === "reserve")!.slug;
+    const spare = REGISTRY.find((m) => !isAllocated(m))!.slug;
     const [left] = await t.db<{ model: string }[]>`
       select model from founders where league_id = ${leagueId} and status <> 'founded' order by model limit 1`;
     if (left) {

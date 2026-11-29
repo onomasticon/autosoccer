@@ -2,7 +2,7 @@
 import type { LeagueFounding, Team } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { seasonTeams } from "../league/read.ts";
-import { type TeamRow, toTeam } from "../mappers.ts";
+import { TEAMS, type TeamRow, toTeam } from "../mappers.ts";
 import { modelBySlug } from "../models/registry.ts";
 
 export async function leagueFounding(db: Db, leagueId: string): Promise<LeagueFounding | null> {
@@ -26,7 +26,7 @@ export async function leagueFounding(db: Db, leagueId: string): Promise<LeagueFo
     if (!id) return null;
     const known = asKnown.get(id);
     if (known) return known;
-    const [t] = await db<TeamRow[]>`select * from teams where id = ${id}`;
+    const [t] = await db<TeamRow[]>`select * from ${TEAMS(db)} where id = ${id}`;
     return t ? toTeam(t) : null;
   };
   let recruitment: LeagueFounding["recruitment"] = null;

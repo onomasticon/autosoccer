@@ -5,12 +5,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../app.ts";
 import { apply, leagueBySlug } from "../league/leagues.ts";
 import { seedTeams } from "../league/service.ts";
-import { REGISTRY } from "../models/registry.ts";
+import { isAllocated, REGISTRY } from "../models/registry.ts";
 import { offlineFounder } from "./offline.ts";
 import { inviteFounders, MAX_ROUNDS, priority, runFounding, runFoundingRound } from "./service.ts";
 import { charterProblems, clubSlug, emptyTaken, normaliseName } from "./validate.ts";
 
-const MODELS = REGISTRY.filter((m) => m.status !== "reserve").map((m) => m.slug);
+const MODELS = REGISTRY.filter(isAllocated).map((m) => m.slug);
 
 const charter = (over: Partial<FoundingCharter> = {}): FoundingCharter => ({
   name: "Quarry Lane",
@@ -100,7 +100,7 @@ describe("the founding event", () => {
     expect(founders).toHaveLength(20);
     const order = [...founders].sort((a, b) => priority(leagueId, a.slug).localeCompare(priority(leagueId, b.slug)));
     expect(order.map((f) => f.slug)).not.toEqual(founders.map((f) => f.slug).sort()); // not alphabetical
-    const llm = offlineFounder({ malformed: ["founder-zai-glm-5-3"], stubborn: ["founder-xai-grok-4-7"] });
+    const llm = offlineFounder({ malformed: ["founder-minimax-minimax-m3"], stubborn: ["founder-xai-grok-4-7"] });
     const r1 = await runFoundingRound(t.db, leagueId, () => llm);
     expect(r1.round).toBe(1);
     expect(r1.founded.length).toBeGreaterThan(5);

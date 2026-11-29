@@ -1,5 +1,6 @@
 import type { StandingRow } from "@autosoccer/contracts";
 import { Link } from "react-router";
+import { ModelMark } from "./ModelMark";
 import { EmptyState, Loading, Skeleton } from "./States";
 import { TeamBadge } from "./TeamBadge";
 
@@ -155,12 +156,22 @@ export function StandingsTable({
                 <th scope="row" className="px-2 py-2 text-left font-semibold">
                   <Link to={`/teams/${r.team.slug}`} className="flex items-center gap-2 hover:underline">
                     <TeamBadge team={r.team} size="sm" decorative />
-                    <span
-                      className={`truncate ${compact ? "min-w-0 max-w-[9rem] font-semi text-base font-bold xl:max-w-[10.5rem]" : ""}`}
-                      title={compact ? r.team.name : undefined}
-                    >
-                      {r.team.name}
-                    </span>
+                    {compact ? (
+                      <>
+                        <span
+                          className="min-w-0 max-w-[9rem] truncate font-semi text-base font-bold xl:max-w-[10.5rem]"
+                          title={r.team.name}
+                        >
+                          {r.team.name}
+                        </span>
+                        <ModelMark model={r.team.model} variant="icon" />
+                      </>
+                    ) : (
+                      <span className="flex min-w-0 flex-col leading-tight">
+                        <span className="truncate">{r.team.name}</span>
+                        <ModelMark model={r.team.model} size={12} className="text-[11px] font-normal text-muted-text" />
+                      </span>
+                    )}
                     {leader && !compact && (
                       <span aria-hidden className="rounded bg-yellow px-1 text-[10px] font-bold uppercase text-ink">
                         Top

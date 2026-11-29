@@ -13,7 +13,7 @@ import {
 } from "./gateway.ts";
 import { normalise } from "./normalise.ts";
 import { mockTransport, qualify } from "./qualify.ts";
-import { ALLOCATION, checkRegistry, costOf, modelBySlug, projectSpend, REGISTRY } from "./registry.ts";
+import { ALLOCATION, checkRegistry, costOf, isAllocated, modelBySlug, projectSpend, REGISTRY } from "./registry.ts";
 import { contrast, SCENARIOS } from "./scenarios.ts";
 
 const spec = modelBySlug("openai/gpt-6.2-sol")!;
@@ -22,12 +22,15 @@ const req = { system: "s", prompt: "q", schema: Schema, task: "t", context: null
 const CAP = 1_000_000; // $1
 
 describe("registry", () => {
-  it("fills the allocation with 20 distinct models and keeps MiniMax in reserve", () => {
+  it("fills the allocation with 20 distinct models: MiniMax in for GLM, Haiku in for Fable", () => {
     expect(checkRegistry()).toEqual([]);
     expect(Object.values(ALLOCATION).reduce((s, n) => s + n, 0)).toBe(20);
-    expect(modelBySlug("minimax/minimax-m3")!.status).toBe("reserve");
+    expect(modelBySlug("minimax/minimax-m3")!.status).toBe("qualified");
+    expect(modelBySlug("zai/glm-5.3")!.status).toBe("withdrawn");
+    expect(modelBySlug("anthropic/claude-fable-5-2")!.status).toBe("withdrawn");
+    expect(isAllocated(modelBySlug("anthropic/claude-haiku-5-5")!)).toBe(true);
     for (const m of REGISTRY) {
-      expect(m.verifiedAt).toBe("2026-11-27");
+      expect(["2026-11-27", "2026-11-28"]).toContain(m.verifiedAt);
       expect(m.sources.length).toBeGreaterThan(0);
     }
   });

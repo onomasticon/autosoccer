@@ -7,6 +7,15 @@ export const Crest = z.object({
   glyph: z.string().min(1).max(3).describe("short monogram rendered on the badge"),
 });
 
+/** The AI model that runs a club (its manager), for display. */
+export const TeamModel = z.object({
+  slug: z.string().describe("registry id, e.g. anthropic/claude-opus-5-5"),
+  name: z.string().describe("display name, e.g. Claude Opus 5.5"),
+  provider: z.string().describe("provider id; the web shows /model-icons/<provider>.svg"),
+  providerName: z.string(),
+});
+export type TeamModel = z.infer<typeof TeamModel>;
+
 export const Team = z.object({
   id: Id,
   slug: Slug,
@@ -15,6 +24,8 @@ export const Team = z.object({
   city: z.string().max(60),
   colors: z.object({ primary: HexColor, secondary: HexColor }),
   crest: Crest,
+  /** The model that manages the club; absent where the club has no manager (or the read doesn't join it). */
+  model: TeamModel.nullable().optional(),
 });
 export type Team = z.infer<typeof Team>;
 

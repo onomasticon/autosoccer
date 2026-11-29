@@ -23,7 +23,7 @@ import { apply, leagueBySlug } from "../apps/server/src/modules/league/leagues.t
 import { SEED_TEAMS } from "../apps/server/src/modules/league/seed-data.ts";
 import { advanceSeason, createSeason, seedTeams } from "../apps/server/src/modules/league/service.ts";
 import { MATCH_JOB, matchJobHandler } from "../apps/server/src/modules/matches/service.ts";
-import { REGISTRY } from "../apps/server/src/modules/models/registry.ts";
+import { isAllocated, REGISTRY } from "../apps/server/src/modules/models/registry.ts";
 import { schedulerTick } from "../apps/server/src/modules/ops/scheduler.ts";
 
 const url = process.env.DATABASE_URL ?? "";
@@ -60,7 +60,7 @@ const T0 = new Date("2027-01-04T09:00:00Z");
 await startInaugural(db, "founders", {
   opens: T0,
   seed: 7,
-  models: REGISTRY.filter((m) => m.status !== "reserve").map((m) => m.slug),
+  models: REGISTRY.filter(isAllocated).map((m) => m.slug),
   // Offline managers are priced as their models; a budget of $0 would skip every decision and leave
   // recruitment entirely to the safety net.
   budgetPerTeamMicroUsd: 50_000_000,

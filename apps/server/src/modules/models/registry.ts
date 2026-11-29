@@ -10,7 +10,8 @@
  *  - qualified: passed live qualification;
  *  - candidate: chosen, but not (yet) passed live qualification;
  *  - needs-approval: a substitution or a doubtful choice that the operator must approve first;
- *  - reserve: not allocated unless a candidate fails qualification.
+ *  - reserve: not allocated unless a candidate fails qualification;
+ *  - withdrawn: taken out of the league by the operator; kept for the record (its runs and prices stay readable).
  * Operator decisions (2026-11-27): Meta's slots use Muse (Spark 1.3, Ember), Mistral's second slot
  * uses Small 4, OpenAI's third uses Terra, and models without a pinned version (moving names) are
  * accepted: every run records the model and host that served it, so a silent upgrade shows in the
@@ -64,7 +65,7 @@ export interface ModelSpec {
   contextWindow: number;
   /** USD per million tokens. */
   price: { input: number; output: number; source: "first-party" | "openrouter"; note?: string };
-  status: "candidate" | "needs-approval" | "reserve" | "qualified";
+  status: "candidate" | "needs-approval" | "reserve" | "qualified" | "withdrawn";
   /** The latest live qualification (bun run models qualify --live): pass, fail, or blocked (not run). */
   qualification?: {
     date: string;
@@ -157,7 +158,7 @@ export const PROVIDERS: Record<Provider, { name: string; baseUrl: string; keyEnv
 const V = "2026-11-27";
 const OR = "https://openrouter.ai/api/v1/models";
 const m = (
-  s: Omit<ModelSpec, "verifiedAt" | "route" | "tools"> & Partial<Pick<ModelSpec, "route" | "tools">>,
+  s: Omit<ModelSpec, "verifiedAt" | "route" | "tools"> & Partial<Pick<ModelSpec, "verifiedAt" | "route" | "tools">>,
 ): ModelSpec => ({
   route: "direct",
   tools: true,
@@ -177,8 +178,8 @@ export const ALLOCATION: Record<Provider, number> = {
   xai: 1,
   cohere: 1,
   moonshot: 1,
-  zai: 1,
-  minimax: 0,
+  zai: 0,
+  minimax: 1,
 };
 
 export const REGISTRY: ModelSpec[] = [
@@ -265,7 +266,7 @@ export const REGISTRY: ModelSpec[] = [
     structuredOutput: "json_schema",
     contextWindow: 1_000_000,
     price: { input: 8, output: 40, source: "first-party" },
-    status: "qualified",
+    status: "withdrawn",
     qualification: {
       date: "2026-11-27",
       result: "pass",
@@ -278,7 +279,27 @@ export const REGISTRY: ModelSpec[] = [
       medianLatencyMs: 2471,
     },
     sources: ["https://platform.claude.com/docs/en/about-claude/models/overview"],
-    notes: "Retires no sooner than 2027-11-09.",
+    notes:
+      "Withdrawn 2026-11-28 (operator): too expensive for a club; Claude Haiku 5.5 takes the slot. Retires no sooner than 2027-11-09.",
+  }),
+  m({
+    slug: "anthropic/claude-haiku-5-5",
+    provider: "anthropic",
+    apiModelId: "claude-haiku-5-5",
+    openRouterId: "anthropic/claude-haiku-5.5",
+    pinning: "snapshot",
+    structuredOutput: "json_schema",
+    contextWindow: 1_000_000,
+    price: {
+      input: 0.1,
+      output: 0.5,
+      source: "first-party",
+      note: "prompts up to 100K tokens; $0.50/$2.50 beyond",
+    },
+    status: "candidate",
+    verifiedAt: "2026-11-28",
+    sources: ["https://platform.claude.com/docs/en/about-claude/models/overview"],
+    notes: "Takes Claude Fable 5.2's slot (operator, 2026-11-28). Needs live qualification.",
   }),
   m({
     slug: "anthropic/claude-opus-5-5",
@@ -692,7 +713,7 @@ export const REGISTRY: ModelSpec[] = [
     structuredOutput: "json_schema",
     contextWindow: 1_000_000,
     price: { input: 1.4, output: 4.4, source: "first-party" },
-    status: "qualified",
+    status: "withdrawn",
     qualification: {
       date: "2026-11-27",
       result: "pass",
@@ -706,7 +727,8 @@ export const REGISTRY: ModelSpec[] = [
       note: "Often omits the reason field (filled by the normaliser).",
     },
     sources: ["https://docs.z.ai/guides/overview/pricing"],
-    notes: "Lowercase id inferred.",
+    notes:
+      "Lowercase id inferred. Withdrawn at launch (2026-11-28): never produced a valid founding charter in five rounds; MiniMax M3 took the slot (PR #134).",
   }),
   m({
     slug: "minimax/minimax-m3",
@@ -724,9 +746,9 @@ export const REGISTRY: ModelSpec[] = [
       source: "openrouter",
       note: "DeepInfra fp8; MiniMax has no public first-party endpoint on OpenRouter",
     },
-    status: "reserve",
+    status: "qualified",
     notes:
-      "No public first-party MiniMax endpoint on OpenRouter: pinned to DeepInfra (fp8, JSON mode; Parasail fp8 lacks response_format). Needs approval if the reserve is ever used.",
+      "No public first-party MiniMax endpoint on OpenRouter: pinned to DeepInfra (fp8, JSON mode; Parasail fp8 lacks response_format). The reserve until 2026-11-28, when the operator brought it in for GLM 5.3 (PR #134).",
     qualification: {
       date: "2026-11-27",
       result: "pass",
@@ -741,6 +763,9 @@ export const REGISTRY: ModelSpec[] = [
     sources: ["https://platform.minimax.io/docs/guides/pricing"],
   }),
 ];
+
+/** A model that runs (or may run) a club: neither held in reserve nor withdrawn. */
+export const isAllocated = (m: ModelSpec) => m.status !== "reserve" && m.status !== "withdrawn";
 
 export const modelBySlug = (slug: string) => REGISTRY.find((x) => x.slug === slug) ?? null;
 
@@ -758,7 +783,7 @@ export const worstCaseMicroUsd = (spec: ModelSpec, maxInput: number, maxOutput: 
 /** Registry problems: allocation not met, duplicate ids, reserves allocated. */
 export function checkRegistry(reg: ModelSpec[] = REGISTRY): string[] {
   const out: string[] = [];
-  const active = reg.filter((x) => x.status !== "reserve");
+  const active = reg.filter(isAllocated);
   for (const [p, n] of Object.entries(ALLOCATION) as Array<[Provider, number]>) {
     const have = active.filter((x) => x.provider === p).length;
     if (have !== n) out.push(`${p}: ${have} models for ${n} slots`);
@@ -791,7 +816,7 @@ export interface Cadence {
 }
 
 /** Projected spend per model per 30 days at a cadence (excludes the newsroom and hosting). */
-export function projectSpend(c: Cadence, reg: ModelSpec[] = REGISTRY.filter((x) => x.status !== "reserve")) {
+export function projectSpend(c: Cadence, reg: ModelSpec[] = REGISTRY.filter(isAllocated)) {
   return reg.map((spec) => {
     const calls = 30 * c.callsPerClubPerDay + (30 / c.seasonDays) * c.seasonalCalls;
     return {
