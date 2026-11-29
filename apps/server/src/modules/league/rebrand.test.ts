@@ -108,7 +108,11 @@ describe("rebrand/1: the operator renames a club from a season on", () => {
     const other = SEED_TEAMS.find((x) => x.slug !== "harbour-city")!;
     await expect(rebrand(t.db, { ...base, slug: other.slug })).rejects.toThrow(/slug .* used by another club/);
     await expect(rebrand(t.db, { ...base, slug: "Not A Slug" })).rejects.toThrow(/slug must be/);
-    const r = await rebrand(t.db, { ...base, slug: "haiku-harbour", city: "Haiku Harbour" });
+    await expect(rebrand(t.db, { ...base, glyph: "hh" })).rejects.toThrow(/crest glyph/);
+    const r = await rebrand(t.db, { ...base, slug: "haiku-harbour", city: "Haiku Harbour", glyph: "HB" });
+    expect(r.to.glyph).toBe("HB");
+    const [crest] = await t.db<{ crest: { glyph: string } }[]>`select crest from teams where id = ${r.team.id}`;
+    expect(crest!.crest.glyph).toBe("HB");
     expect(r).toMatchObject({
       amended: true,
       from: { slug: "harbour-city", city: "Harbour City" },

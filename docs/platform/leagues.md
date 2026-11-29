@@ -63,10 +63,10 @@ Exactly one league is the default (`is_default`). It is what `/seasons`, `/seaso
 
 ## Renaming a club
 
-`bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC [--city "…"] [--slug new-slug] --memo "…" [--confirm founders]` gives a club a new name (`rebrand/1`, `apps/server/src/modules/league/rebrand.ts`). It works like a takeover's rebrand, without the takeover:
+`bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC [--city "…"] [--slug new-slug] [--glyph AB] --memo "…" [--confirm founders]` gives a club a new name (`rebrand/1`, `apps/server/src/modules/league/rebrand.ts`). It works like a takeover's rebrand, without the takeover:
 - **What stays:** the club's id and slug, so links and supporter follows keep working. Its squad, finances, records, honours and manager stay too.
 - **From when:** the new identity applies from the league's current season. Earlier seasons keep the old name (`team_identities`, reason `rebrand`, migration 0029).
-- **The crest:** its monogram becomes the new name's initials.
+- **The crest:** its monogram becomes the new name's initials, or `--glyph` (1 to 3 capital letters or digits).
 - **City and slug:** both can change with the name. A former slug is kept in `team_slug_aliases` (migration 0030):
   - the API answers a former slug, in a path or `?team=`, with a 308 redirect to the current one;
   - the team page redirects old addresses with a 301;

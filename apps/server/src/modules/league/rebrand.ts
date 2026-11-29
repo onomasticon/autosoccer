@@ -27,6 +27,8 @@ export interface RebrandInput {
   city?: string;
   /** A new URL slug (default: unchanged); the old one redirects. */
   slug?: string;
+  /** The crest monogram (default: the name's initials, see glyphFor). */
+  glyph?: string;
   /** Shown on the club's page under its former names. */
   memo: string;
   dryRun?: boolean;
@@ -61,7 +63,13 @@ export function glyphFor(name: string): string {
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-export function rebrandProblems(name: string, shortName: string, city?: string, slug?: string): string[] {
+export function rebrandProblems(
+  name: string,
+  shortName: string,
+  city?: string,
+  slug?: string,
+  glyph?: string,
+): string[] {
   const out = textProblems("name", name);
   if (city !== undefined) {
     out.push(...textProblems("city", city));
@@ -69,6 +77,8 @@ export function rebrandProblems(name: string, shortName: string, city?: string, 
   }
   if (slug !== undefined && (!SLUG.test(slug) || slug.length > 60))
     out.push("slug must be lowercase letters, digits and single hyphens");
+  if (glyph !== undefined && !/^[A-Z0-9]{1,3}$/.test(glyph))
+    out.push("crest glyph must be 1 to 3 capital letters or digits");
   if (!name.trim() || name.length > 60) out.push("name must be 1 to 60 characters");
   if (!normaliseName(name)) out.push("name has no letters");
   if (!/^[A-Z0-9]{3}$/.test(shortName)) out.push("short name must be exactly 3 capital letters or digits");
@@ -81,7 +91,8 @@ export async function rebrand(db: Db, input: RebrandInput): Promise<RebrandResul
   const memo = input.memo.trim();
   const city = input.city?.trim();
   const newSlug = input.slug?.trim();
-  const problems = rebrandProblems(name, shortName, city, newSlug);
+  const glyphIn = input.glyph?.trim();
+  const problems = rebrandProblems(name, shortName, city, newSlug, glyphIn);
   if (problems.length) throw new Error(problems.join("; "));
   if (!memo) throw new Error("give a reason for the rename (--memo)");
   try {
@@ -125,7 +136,7 @@ export async function rebrand(db: Db, input: RebrandInput): Promise<RebrandResul
         if (clash) throw new Error(`the slug ${newSlug} is used by another club, now or before`);
       }
 
-      const glyph = glyphFor(name);
+      const glyph = glyphIn ?? glyphFor(name);
       const crest = { ...team.crest, glyph };
       const [cur] = await t<{ city: string; primary_color: string; secondary_color: string }[]>`
         select city, primary_color, secondary_color from teams where id = ${team.id}`;
