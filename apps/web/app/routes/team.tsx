@@ -11,7 +11,7 @@ import {
   type TeamDetailResponse,
   type TeamDugoutResponse,
 } from "@autosoccer/contracts";
-import { Link } from "react-router";
+import { Link, redirect } from "react-router";
 import { AgentProfileCard } from "../components/AgentProfileCard";
 import { ArticleCard } from "../components/ArticleCard";
 import { BudgetMeter } from "../components/BudgetMeter";
@@ -38,6 +38,8 @@ import type { Route } from "./+types/team";
 
 export async function loader({ params }: Route.LoaderArgs) {
   const detail = await apiOr404<TeamDetailResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}`);
+  // A renamed club's old slug (the API follows its redirect): send the reader to the current address.
+  if (detail.team.slug !== params.slug) throw redirect(`/teams/${detail.team.slug}`, 301);
   const news = await apiMaybe<ArticleListResponse>(`/api/v1/articles?team=${encodeURIComponent(params.slug)}&limit=3`);
   const season = await apiMaybe<SeasonResponse>("/api/v1/seasons/current");
   const budget = season ? await apiMaybe<BudgetResponse>(`/api/v1/seasons/${season.season.slug}/budget`) : null;

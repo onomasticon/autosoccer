@@ -1,4 +1,4 @@
-import { TeamDetailResponse } from "@autosoccer/contracts";
+import { TeamDetailResponse, TeamListResponse } from "@autosoccer/contracts";
 import { createTestDatabase, type TestDatabase } from "@autosoccer/db/testing";
 import { MemoryReplayStore } from "@autosoccer/sim-adapter";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -102,10 +102,42 @@ describe("rebrand/1: the operator renames a club from a season on", () => {
       memo: "Renamed for Season 2.",
       fromSeason: { slug: "relay-season-2" },
     });
+  });
 
-    await expect(rebrand(t.db, { ...base, name: "Harbour Lights", shortName: "HLT" })).rejects.toThrow(
-      /already has a new identity/,
-    );
+  it("amends the season's rename with a new slug and city; the old slug redirects", async () => {
+    const other = SEED_TEAMS.find((x) => x.slug !== "harbour-city")!;
+    await expect(rebrand(t.db, { ...base, slug: other.slug })).rejects.toThrow(/slug .* used by another club/);
+    await expect(rebrand(t.db, { ...base, slug: "Not A Slug" })).rejects.toThrow(/slug must be/);
+    const r = await rebrand(t.db, { ...base, slug: "haiku-harbour", city: "Haiku Harbour" });
+    expect(r).toMatchObject({
+      amended: true,
+      from: { slug: "harbour-city", city: "Harbour City" },
+      to: { slug: "haiku-harbour", city: "Haiku Harbour", name: "Haiku Harbour FC" },
+    });
+    const ids = await t.db<{ n: number }[]>`
+      select count(*)::int as n from team_identities where team_id = ${r.team.id} and reason = 'rebrand'`;
+    expect(ids[0]!.n).toBe(1); // amended, not added
+    expect((await teamsAsOf(t.db, s1)).get(r.team.id)).toMatchObject({ name: "Harbour City", city: "Harbour City" });
+    expect((await teamsAsOf(t.db, s2)).get(r.team.id)).toMatchObject({ slug: "haiku-harbour", city: "Haiku Harbour" });
+
+    const app = createApp({ db: t.db, store: new MemoryReplayStore() });
+    const old = await app.request("/api/v1/teams/harbour-city/careers?x=1");
+    expect(old.status).toBe(308);
+    expect(old.headers.get("location")).toBe("/api/v1/teams/haiku-harbour/careers?x=1");
+    const q = await app.request("/api/v1/articles?team=harbour-city&limit=3");
+    expect(q.status).toBe(308);
+    expect(q.headers.get("location")).toBe("/api/v1/articles?team=haiku-harbour&limit=3");
+    expect((await app.request("/api/v1/teams/haiku-harbour")).status).toBe(200);
+    expect((await app.request("/api/v1/teams/nowhere")).status).toBe(404);
+    const list = TeamListResponse.parse(await (await app.request("/api/v1/teams")).json());
+    expect(list.items.find((x) => x.id === r.team.id)!.formerSlugs).toEqual(["harbour-city"]);
+
+    // The old slug still finds the club for the operator; taking it back removes the alias.
+    const back = await rebrand(t.db, { ...base, team: "harbour-city", slug: "harbour-city" });
+    expect(back.to.slug).toBe("harbour-city");
+    expect((await app.request("/api/v1/teams/harbour-city")).status).toBe(200);
+    const [a] = await t.db<{ slugs: string[] }[]>`select array_agg(slug) as slugs from team_slug_aliases`;
+    expect(a!.slugs).toEqual(["haiku-harbour"]);
   });
 
   it("refuses once the club has played in the season", async () => {

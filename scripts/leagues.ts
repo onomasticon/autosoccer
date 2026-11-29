@@ -36,9 +36,10 @@
  *       # live calls, one per manager (up to 3 if a name is turned down). The dry run lists who'd be asked.
  *       # --again clears those models' chosen names first, so they choose again.
  *
- *   bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC --memo "…" [--confirm founders]
+ *   bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC [--city "…"] [--slug new-slug] --memo "…" [--confirm founders]
  *       # renames a club from the league's current season on (league/rebrand.ts): id, slug, squad and
- *       # records stay; the old name stays on past seasons. Refused once the club has played in it.
+ *       # records stay; the old name stays on past seasons. A new slug keeps the old one as a redirect.
+ *       # Re-running in the same season amends its rename. Refused once the club has played in it.
  *
  *   bun run leagues pace --league founders --season founders-season-1 (--asap-gap 20 | --calendar) --confirm founders
  *       # as soon as ready (league/pace.ts): each round starts 20 minutes after the previous one's last
@@ -281,11 +282,13 @@ try {
       team: opt("team") ?? "",
       name: opt("name") ?? "",
       shortName: opt("short") ?? "",
+      ...(opt("city") ? { city: opt("city")! } : {}),
+      ...(opt("slug") ? { slug: opt("slug")! } : {}),
       memo: opt("memo") ?? "",
       dryRun: opt("confirm") !== slug,
     });
     console.log(
-      `  ${r.applied ? "renamed" : "would rename"} ${r.from.name} (${r.from.shortName}) as ${r.to.name} (${r.to.shortName}, crest ${r.to.glyph}) from ${r.season}`,
+      `  ${r.applied ? "renamed" : "would rename"} ${r.from.name} (${r.from.shortName}, ${r.from.city}, /${r.from.slug}) as ${r.to.name} (${r.to.shortName}, crest ${r.to.glyph}, ${r.to.city}, /${r.to.slug}) from ${r.season}${r.amended ? " (amending this season's rename)" : ""}`,
     );
     if (!r.applied) console.log(`  dry run: re-run with --confirm ${slug} to apply`);
   } else if (cmd === "pace") {

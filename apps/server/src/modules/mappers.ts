@@ -30,13 +30,17 @@ export interface TeamRow {
   model?: string | null;
   /** The manager's name, joined alongside `model`. */
   manager_name?: string | null;
+  /** Former slugs, joined alongside `model`. */
+  former_slugs?: string[];
 }
 /** The manager's own name, or null while it still goes by its model id. */
 export const managerName = (name: string | null | undefined, model: string | null | undefined) =>
   name && name !== model ? name : null;
 /** Teams with their manager's model: use as `select * from ${TEAMS(db)} where …`. */
 export const TEAMS = (db: Db) =>
-  db`(select t.*, m.model, m.name as manager_name from teams t left join manager_agents m on m.team_id = t.id) teams`;
+  db`(select t.*, m.model, m.name as manager_name,
+    (select coalesce(array_agg(a.slug order by a.created_at), '{}') from team_slug_aliases a where a.team_id = t.id) as former_slugs
+    from teams t left join manager_agents m on m.team_id = t.id) teams`;
 export const toTeam = (r: TeamRow): Team => ({
   id: r.id,
   slug: r.slug,
@@ -46,6 +50,7 @@ export const toTeam = (r: TeamRow): Team => ({
   colors: { primary: r.primary_color, secondary: r.secondary_color },
   crest: r.crest,
   ...(r.model !== undefined ? { model: teamModel(r.model), manager: managerName(r.manager_name, r.model) } : {}),
+  ...(r.former_slugs?.length ? { formerSlugs: r.former_slugs } : {}),
 });
 
 export interface PlayerRow {

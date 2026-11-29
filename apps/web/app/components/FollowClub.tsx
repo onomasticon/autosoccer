@@ -30,7 +30,7 @@ const secondary = `${btn} border-line bg-surface text-ink hover:border-violet`;
 
 /** Team page: follow / unfollow / switch to this club. */
 export function FollowButton({ team, teams }: { team: Team; teams: Team[] }) {
-  const { slug, known, follow, unfollow } = useFollowedClub();
+  const { slug, known, follow, unfollow } = useFollowedClub(teams);
   const current = teams.find((t) => t.slug === slug);
   const isThis = slug === team.slug;
   return (
@@ -144,7 +144,7 @@ export function YourClub({
   /** Each club's latest meaningful moment (spotlight/1), by team id. */
   moments?: Record<string, Spotlight | null>;
 }) {
-  const { slug, known, follow, unfollow } = useFollowedClub();
+  const { slug, known, follow, unfollow } = useFollowedClub(teams);
   const [picking, setPicking] = useState(false);
   const headingId = useId();
   const team = known ? teams.find((t) => t.slug === slug) : undefined;

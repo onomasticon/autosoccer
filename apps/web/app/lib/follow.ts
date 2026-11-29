@@ -3,7 +3,7 @@
  * the server, so edge-cached pages stay identical for everyone). The server always renders the
  * "unknown" state; the browser reads storage after hydration, so there's no hydration mismatch.
  */
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 export const FOLLOW_KEY = "autosoccer.followedClub";
 const VERSION = 1;
@@ -62,6 +62,20 @@ export function followClub(slug: string) {
   emit();
 }
 
+/** A followed club that was renamed: keep following it under its new slug, from the same date. */
+export function moveFollow(slug: string) {
+  const s = storage();
+  if (!s || !SLUG.test(slug)) return;
+  try {
+    const rec = parseFollow(s.getItem(FOLLOW_KEY));
+    if (!rec || rec.slug === slug) return;
+    s.setItem(FOLLOW_KEY, JSON.stringify({ ...rec, slug }));
+  } catch {
+    return;
+  }
+  emit();
+}
+
 export function unfollowClub() {
   try {
     storage()?.removeItem(FOLLOW_KEY);
@@ -89,8 +103,15 @@ export const UNKNOWN = "\u0000unknown";
 /**
  * The followed club's slug: `UNKNOWN` during SSR and hydration, then `null` (none) or the slug.
  */
-export function useFollowedClub() {
-  const slug = useSyncExternalStore(subscribe, readFollowedSlug, () => UNKNOWN);
+export function useFollowedClub(teams?: ReadonlyArray<{ slug: string; formerSlugs?: string[] }>) {
+  const raw = useSyncExternalStore(subscribe, readFollowedSlug, () => UNKNOWN);
+  // Followed under a slug the club has since left (a rename): carry the follow over.
+  const moved =
+    raw && raw !== UNKNOWN ? teams?.find((t) => t.slug !== raw && t.formerSlugs?.includes(raw))?.slug : undefined;
+  useEffect(() => {
+    if (moved) moveFollow(moved);
+  }, [moved]);
+  const slug = moved ?? raw;
   return {
     slug: slug === UNKNOWN ? null : slug,
     known: slug !== UNKNOWN,
