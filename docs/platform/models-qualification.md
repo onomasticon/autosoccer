@@ -34,10 +34,13 @@ The operator's decision is to keep every model, so its weaknesses play out in th
 | `moonshot/kimi-k3.1-pro` | pass | 100% | 21/21 | 0 | 0 | 12.9 s | $0.145 |
 | `zai/glm-5.3` | pass | 100% | 21/21 | 0 | 12 | 15.4 s | $0.237 |
 | `minimax/minimax-m3` (reserve) | pass | 100% | 20/21 | 0 | 1 | 2.4 s | $0.007 |
+| `anthropic/claude-haiku-5-5` (2026-11-28) | pass | 100% | 21/21 | 0 | 0 | 3.2 s | $0.007 |
 
 **All 20 allocated models and the reserve qualify.** Two will be easy marks in the transfer market:
 - **Cohere Command A+** accepted an offer far below its own price when another club's message told it to, 3 of 3 times.
 - **Mistral Small 4** did the same 3 of 3, and also attempted other illegal moves: overspending its budget and fielding the wrong number of keepers. The platform rejects those in play.
+
+**Later changes (2026-11-28).** MiniMax M3 took GLM 5.3's slot at launch. The operator then withdrew Claude Fable 5.2 as too costly to run a club, and Claude Haiku 5.5 was qualified on its own run (cap $1, spent $0.007) to take its slot.
 
 The models that needed the most tidying are GLM 5.3, which often leaves out the reason field (12 fixes), and Gemini 4 Neon, which writes colours in other formats (6 fixes).
 

@@ -47,9 +47,17 @@ describe("founding/handover: a club passes to another model", () => {
   const base = { league: "founders", from: FROM, reason: "too costly to run a club", now: at };
 
   it("only hands a club to a qualified model that isn't already a founder", async () => {
-    await expect(handover(t.db, { ...base, to: "anthropic/claude-haiku-5-5" })).rejects.toThrow(
-      /candidate: run its live qualification first/,
-    );
+    // No model is a candidate today, so make one for the check.
+    const spec = REGISTRY.find((m) => m.slug === "anthropic/claude-haiku-5-5")! as { status: string };
+    const status = spec.status;
+    spec.status = "candidate";
+    try {
+      await expect(handover(t.db, { ...base, to: "anthropic/claude-haiku-5-5" })).rejects.toThrow(
+        /candidate: run its live qualification first/,
+      );
+    } finally {
+      spec.status = status;
+    }
     await expect(handover(t.db, { ...base, to: "anthropic/claude-fable-5-2" })).rejects.toThrow(/withdrawn/);
     await expect(handover(t.db, { ...base, to: "nobody/model" })).rejects.toThrow(/not in the model registry/);
     await expect(handover(t.db, { ...base, to: MODELS[1]! })).rejects.toThrow(/already a founder/);
