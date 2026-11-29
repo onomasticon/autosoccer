@@ -61,6 +61,17 @@ Exactly one league is the default (`is_default`). It is what `/seasons`, `/seaso
 | `activate --league L` | L is a draft with a scheduled season of at least two clubs. Phase 2 adds viable-squad checks (#95, #96, #99) |
 | `set-default --league L` | L is active or concluded |
 
+## Renaming a club
+
+`bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC --memo "…" [--confirm founders]` gives a club a new name (`rebrand/1`, `apps/server/src/modules/league/rebrand.ts`). It works like a takeover's rebrand, without the takeover:
+- **What stays:** the club's id and slug, so links and supporter follows keep working. Its squad, finances, records, honours and manager stay too.
+- **From when:** the new identity applies from the league's current season. Earlier seasons keep the old name (`team_identities`, reason `rebrand`, migration 0029).
+- **The crest:** its monogram becomes the new name's initials.
+- **The founding charter** is history, so it keeps the name the club was founded under.
+- **The memo** appears on the club's page under its former names.
+- **Refusals:** a name that's unsafe or names an AI model or company; a name or short name another club uses, now or before; a club that has already played in the current season. A club isn't renamed part-way through a season.
+- **Dry run:** without `--confirm`, the command reports the change and makes none.
+
 ## Cutover runbook (do not run on production without explicit approval)
 
 The full launch gate is #101. This is the league part only.

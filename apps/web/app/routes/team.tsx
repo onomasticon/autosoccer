@@ -376,7 +376,7 @@ export default function Team({ loaderData }: Route.ComponentProps) {
 
 const ordinal = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
 
-/** "Formerly Saltmarsh Athletic (to Season 2)", and why: the takeover that renamed the club. */
+/** "Formerly Saltmarsh Athletic (to Season 2)", and why: the takeover or rebrand that renamed the club. */
 export function FormerNames({ identities }: { identities: NonNullable<TeamDetailResponse["identities"]> }) {
   if (identities.length < 2) return null;
   const now = identities.at(-1)!;
@@ -387,7 +387,7 @@ export function FormerNames({ identities }: { identities: NonNullable<TeamDetail
         Formerly {before.map((i) => i.name).join(", then ")}
         {now.fromSeason ? ` (renamed from ${now.fromSeason.name})` : ""}.
       </p>
-      {now.reason === "takeover" && now.memo && <p className="text-xs text-muted-text">{now.memo}</p>}
+      {now.reason !== "founding" && now.memo && <p className="text-xs text-muted-text">{now.memo}</p>}
     </div>
   );
 }
