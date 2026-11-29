@@ -23,6 +23,8 @@ import { formatCredits } from "../finance/rules.ts";
 import { clubPosition } from "../finance/settle.ts";
 import { teamsAsOf } from "../insolvency/takeover.ts";
 import { scorers, standingRows } from "../league/read.ts";
+import { managerName } from "../mappers.ts";
+import { teamModel } from "../models/display.ts";
 import { completedDeals, unquote } from "../transfers/history.ts";
 import { raceFact, standingFacts } from "./facts.ts";
 import { championsAt, inCycle, MATCH_MINUTES, newsAt, seasonClock, seasonEnd } from "./timing.ts";
@@ -244,9 +246,15 @@ async function league(db: Db, s: SeasonRow): Promise<NewsStory | null> {
       ),
     );
   if (joined.length) {
-    const managers = await db<{ team_id: string; name: string }[]>`
-      select team_id, name from manager_agents where team_id = any(${joined.map((t) => t.id)})`;
-    const by = new Map(managers.map((m) => [m.team_id, m.name]));
+    const managers = await db<{ team_id: string; name: string; model: string }[]>`
+      select team_id, name, model from manager_agents where team_id = any(${joined.map((t) => t.id)})`;
+    // A manager's own name with its model beside it; just the model while it has no name of its own.
+    const label = (m: { name: string; model: string }) => {
+      const model = teamModel(m.model)?.name;
+      const own = managerName(m.name, m.model);
+      return own ? (model ? `${own} (${model})` : own) : (model ?? m.name);
+    };
+    const by = new Map(managers.map((m) => [m.team_id, label(m)]));
     if (managers.length)
       facts.push(
         fact(

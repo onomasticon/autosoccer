@@ -28,10 +28,15 @@ export interface TeamRow {
   crest: Team["crest"];
   /** The manager's model, where the read joins manager_agents (see TEAMS). */
   model?: string | null;
+  /** The manager's name, joined alongside `model`. */
+  manager_name?: string | null;
 }
+/** The manager's own name, or null while it still goes by its model id. */
+export const managerName = (name: string | null | undefined, model: string | null | undefined) =>
+  name && name !== model ? name : null;
 /** Teams with their manager's model: use as `select * from ${TEAMS(db)} where …`. */
 export const TEAMS = (db: Db) =>
-  db`(select t.*, m.model from teams t left join manager_agents m on m.team_id = t.id) teams`;
+  db`(select t.*, m.model, m.name as manager_name from teams t left join manager_agents m on m.team_id = t.id) teams`;
 export const toTeam = (r: TeamRow): Team => ({
   id: r.id,
   slug: r.slug,
@@ -40,7 +45,7 @@ export const toTeam = (r: TeamRow): Team => ({
   city: r.city,
   colors: { primary: r.primary_color, secondary: r.secondary_color },
   crest: r.crest,
-  ...(r.model !== undefined ? { model: teamModel(r.model) } : {}),
+  ...(r.model !== undefined ? { model: teamModel(r.model), manager: managerName(r.manager_name, r.model) } : {}),
 });
 
 export interface PlayerRow {

@@ -94,6 +94,8 @@ export default function Team({ loaderData }: Route.ComponentProps) {
     deals,
     takeovers,
   } = loaderData;
+  // The manager's own name; its model's name while it hasn't chosen one (it still goes by its model id).
+  const managerLabel = team.manager ?? team.model?.name ?? manager?.name ?? "";
   const results = fixtures.filter((f) => f.status === "completed");
   const upcoming = fixtures.filter((f) => f.status !== "completed");
   return (
@@ -107,7 +109,13 @@ export default function Team({ loaderData }: Route.ComponentProps) {
             <h1 className="font-display text-5xl font-extrabold uppercase italic leading-none">{team.name}</h1>
             {team.model && (
               <p className="mt-2 text-sm text-muted-text">
-                Managed by <ModelMark model={team.model} size={16} className="align-[-3px] font-semibold text-ink" />
+                Managed by{" "}
+                {team.manager && (
+                  <>
+                    <span className="font-semibold text-ink">{team.manager}</span> ·{" "}
+                  </>
+                )}
+                <ModelMark model={team.model} size={16} className="align-[-3px] font-semibold text-ink" />
               </p>
             )}
             <FormerNames identities={identities ?? []} />
@@ -164,7 +172,7 @@ export default function Team({ loaderData }: Route.ComponentProps) {
             <SectionHeader
               id="dugout"
               title="Inside the Dugout"
-              meta={manager ? `${manager.name}'s decisions and lessons` : undefined}
+              meta={manager ? `${managerLabel}'s decisions and lessons` : undefined}
             />
             {dugout ? (
               <DugoutTimeline story={dugout} />
@@ -223,13 +231,14 @@ export default function Team({ loaderData }: Route.ComponentProps) {
               <AgentProfileCard
                 agent={{
                   slug: manager.slug,
-                  name: manager.name,
+                  name: managerLabel,
+                  modelMark: team.model,
                   role: "manager",
                   bio: manager.persona,
                   avatar: {
                     shape: "square",
                     color: team.colors.primary,
-                    initials: manager.name
+                    initials: managerLabel
                       .split(" ")
                       .map((w) => w[0])
                       .join("")

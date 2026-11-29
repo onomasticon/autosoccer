@@ -31,6 +31,10 @@
  *       # hands a founded club to another (qualified) model: club, squad, records and charter stay
  *       # (founding/handover.ts); refused once the club has played in an unfinished season unless --midseason
  *
+ *   bun run leagues name-managers --league founders [--models a,b] [--confirm founders]
+ *       # asks each manager still going by its model id to choose its own name (founding/manager-name.ts);
+ *       # live calls, one per manager (up to 3 if a name is turned down). The dry run lists who'd be asked.
+ *
  *   bun run leagues pace --league founders --season founders-season-1 (--asap-gap 20 | --calendar) --confirm founders
  *       # as soon as ready (league/pace.ts): each round starts 20 minutes after the previous one's last
  *       # match, and windows open as soon as their round is next. --calendar restores calendar pace.
@@ -42,8 +46,10 @@
  */
 import { createDb } from "@autosoccer/db";
 import { loadConfig } from "../apps/server/src/config.ts";
+import { managerLlmFor } from "../apps/server/src/modules/agents/index.ts";
 import { handover } from "../apps/server/src/modules/founding/handover.ts";
 import { inauguralReadiness, LAUNCH_CAPS, startInaugural } from "../apps/server/src/modules/founding/inaugural.ts";
+import { nameManagers, unnamedManagers } from "../apps/server/src/modules/founding/manager-name.ts";
 import {
   approve,
   inviteFounder,
@@ -227,6 +233,32 @@ try {
       console.log(
         `  re-founding: ${r.names.join(", ")}; founding round ${r.next.round} opens at ${r.next.opensAt.toISOString()}`,
       );
+    }
+  } else if (cmd === "name-managers") {
+    const slug = opt("league") ?? "";
+    const l = await leagueBySlug(db, slug);
+    if (!l) throw new Error("no such league (--league)");
+    const only = opt("models")?.split(",").filter(Boolean);
+    const pending = (await unnamedManagers(db, l.id)).filter((m) => !only || only.includes(m.model));
+    const live = config.LLM_PROVIDER !== "offline";
+    const missing = live ? missingKeys(pending.flatMap((m) => modelBySlug(m.model) ?? [])) : [];
+    for (const m of pending) console.log(`  ${m.team}: ${m.model}`);
+    console.log(
+      `  ${pending.length} manager${pending.length === 1 ? "" : "s"} to name${live ? "" : " (LLM_PROVIDER=offline: the offline stand-ins)"}`,
+    );
+    for (const k of [...new Set(missing.map((m) => m.key))]) console.log(`  ✗ ${k} is not set`);
+    if (opt("confirm") !== slug) console.log(`  dry run: re-run with --confirm ${slug} to ask them`);
+    else {
+      if (missing.length) throw new Error(`refusing: ${missing.length} managers have no API key in this environment`);
+      const out = await nameManagers(db, l.id, managerLlmFor(config), only ? { only } : {});
+      for (const o of out) {
+        for (const r of o.rejected) console.log(`  · ${o.team}: turned down "${r.name}" (${r.reasons.join("; ")})`);
+        console.log(
+          o.name
+            ? `  ✓ ${o.team}: ${o.name} (${o.model}) — ${o.why}`
+            : `  ✗ ${o.team}: no name (${o.error ?? "every attempt turned down"})`,
+        );
+      }
     }
   } else if (cmd === "pace") {
     const slug = opt("league") ?? "";

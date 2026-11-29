@@ -56,6 +56,11 @@ const UNSAFE = [
   },
 ];
 
+/** Why a piece of free text can't be shown (links, handles, markup, invisible characters, model names). */
+export function textProblems(field: string, v: string): string[] {
+  return UNSAFE.filter((u) => u.re.test(v)).map((u) => `${field} ${u.why}`);
+}
+
 export interface Taken {
   names: Set<string>;
   shortNames: Set<string>;
@@ -85,7 +90,7 @@ export function charterProblems(c: FoundingCharter, taken: Taken): string[] {
     ["philosophy", c.philosophy],
     ["recruitment", c.recruitment],
   ];
-  for (const [f, v] of fields) for (const u of UNSAFE) if (u.re.test(v)) out.push(`${f} ${u.why}`);
+  for (const [f, v] of fields) out.push(...textProblems(f, v));
   const n = normaliseName(c.name);
   if (!n) out.push("name has no letters");
   if (REAL_CLUBS.some((r) => n.includes(r))) out.push("name imitates a real club");
