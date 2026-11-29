@@ -31,9 +31,10 @@
  *       # hands a founded club to another (qualified) model: club, squad, records and charter stay
  *       # (founding/handover.ts); refused once the club has played in an unfinished season unless --midseason
  *
- *   bun run leagues name-managers --league founders [--models a,b] [--confirm founders]
+ *   bun run leagues name-managers --league founders [--models a,b] [--again a,b] [--confirm founders]
  *       # asks each manager still going by its model id to choose its own name (founding/manager-name.ts);
  *       # live calls, one per manager (up to 3 if a name is turned down). The dry run lists who'd be asked.
+ *       # --again clears those models' chosen names first, so they choose again.
  *
  *   bun run leagues pace --league founders --season founders-season-1 (--asap-gap 20 | --calendar) --confirm founders
  *       # as soon as ready (league/pace.ts): each round starts 20 minutes after the previous one's last
@@ -49,7 +50,7 @@ import { loadConfig } from "../apps/server/src/config.ts";
 import { managerLlmFor } from "../apps/server/src/modules/agents/index.ts";
 import { handover } from "../apps/server/src/modules/founding/handover.ts";
 import { inauguralReadiness, LAUNCH_CAPS, startInaugural } from "../apps/server/src/modules/founding/inaugural.ts";
-import { nameManagers, unnamedManagers } from "../apps/server/src/modules/founding/manager-name.ts";
+import { clearManagerName, nameManagers, unnamedManagers } from "../apps/server/src/modules/founding/manager-name.ts";
 import {
   approve,
   inviteFounder,
@@ -239,6 +240,14 @@ try {
     const l = await leagueBySlug(db, slug);
     if (!l) throw new Error("no such league (--league)");
     const only = opt("models")?.split(",").filter(Boolean);
+    const again = opt("again")?.split(",").filter(Boolean) ?? [];
+    for (const model of again)
+      if (opt("confirm") === slug) {
+        const was = await clearManagerName(db, l.id, model);
+        console.log(
+          was ? `  cleared ${model}'s name (${was}): it chooses again` : `  ${model} has no chosen name to clear`,
+        );
+      } else console.log(`  would clear ${model}'s name, so it chooses again`);
     const pending = (await unnamedManagers(db, l.id)).filter((m) => !only || only.includes(m.model));
     const live = config.LLM_PROVIDER !== "offline";
     const missing = live ? missingKeys(pending.flatMap((m) => modelBySlug(m.model) ?? [])) : [];

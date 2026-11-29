@@ -2,7 +2,8 @@
  * Managers name themselves (manager-name/1). A founded club's manager goes by its model id until its
  * model is asked to choose the name it manages under; the site then shows that name, with the model
  * as a separate label. The choice is the model's own: the platform only checks it is a presentable,
- * fictional-sounding name that no other manager or club in the league already has, and asks again
+ * fictional-sounding name that no other manager or club in the league already has, sharing no word
+ * with another manager's name (so no two share a first name or surname), and asks again
  * (up to MAX_ATTEMPTS) with the reasons when it isn't. Nothing is invented for a model that never
  * gives a usable name: it keeps its model id.
  *
@@ -62,25 +63,74 @@ export async function unnamedManagers(db: Db, leagueId: string): Promise<Pending
     order by t.name`;
 }
 
-/** Names already in use in the league: other managers' and every club's. */
-async function takenNames(db: Db, leagueId: string): Promise<Set<string>> {
-  const rows = await db<{ name: string }[]>`
+export interface TakenNames {
+  /** Normalised full names: other managers' and every club's. */
+  full: Set<string>;
+  /** Each word of another manager's name (first names, surnames, middle names), with whose it is. */
+  words: Map<string, string>;
+}
+
+/** Words too common in names to count as a clash (particles such as "de" or "van"). */
+const PARTICLES = new Set([
+  "de",
+  "da",
+  "di",
+  "del",
+  "van",
+  "von",
+  "der",
+  "le",
+  "la",
+  "du",
+  "mac",
+  "mc",
+  "o",
+  "ni",
+  "al",
+  "bin",
+  "ben",
+]);
+const nameWords = (name: string) =>
+  normaliseName(name)
+    .split(/[ -]/)
+    .filter((w) => w.length > 1 && !PARTICLES.has(w));
+
+export function takenFrom(managers: string[], clubs: string[]): TakenNames {
+  const words = new Map<string, string>();
+  for (const m of managers) for (const w of nameWords(m)) if (!words.has(w)) words.set(w, m);
+  return { full: new Set([...managers, ...clubs].map(normaliseName)), words };
+}
+
+/** Names in use in the league: other (named) managers' and every club's. */
+async function takenNames(db: Db, leagueId: string): Promise<TakenNames> {
+  const managers = await db<{ name: string }[]>`
     select m.name from founders f join manager_agents m on m.team_id = f.team_id
-    where f.league_id = ${leagueId} and m.name_choice is not null
-    union all
+    where f.league_id = ${leagueId} and m.name_choice is not null`;
+  const clubs = await db<{ name: string }[]>`
     select t.name from founders f join teams t on t.id = f.team_id where f.league_id = ${leagueId}`;
-  return new Set(rows.map((r) => normaliseName(r.name)));
+  return takenFrom(
+    managers.map((r) => r.name),
+    clubs.map((r) => r.name),
+  );
 }
 
 const NAME_SHAPE = /^[\p{L}][\p{L}'’.-]*( [\p{L}][\p{L}'’.-]*){1,3}$/u;
 
 /** Why a manager name can't be used (empty when it can). */
-export function managerNameProblems(name: string, taken: Set<string>): string[] {
+export function managerNameProblems(name: string, taken: TakenNames): string[] {
   const out = textProblems("name", name);
   if (name.length < 4 || name.length > 40) out.push("name must be 4 to 40 characters");
   if (!NAME_SHAPE.test(name)) out.push("name must be 2 to 4 words of letters (apostrophes, hyphens and dots allowed)");
   if (/\b(dr|prof|sir|mr|mrs|ms|coach|boss)\b\.?/i.test(name)) out.push("leave out titles such as Dr, Sir or Coach");
-  if (taken.has(normaliseName(name))) out.push(`"${name}" is already taken by another manager or club`);
+  if (taken.full.has(normaliseName(name))) out.push(`"${name}" is already taken by another manager or club`);
+  else {
+    // Every manager should be told apart at a glance: no shared first name, surname or middle name.
+    const clashes = [...new Set(nameWords(name))].filter((w) => taken.words.has(w));
+    for (const w of clashes)
+      out.push(
+        `another manager, ${taken.words.get(w)}, already uses "${w[0]!.toUpperCase()}${w.slice(1)}": choose a name that shares no word with theirs`,
+      );
+  }
   return out;
 }
 
@@ -183,4 +233,14 @@ export async function nameManagers(
     out.push(await nameManager(db, leagueId, m, llm, opts.now));
   }
   return out;
+}
+
+/** Clears a manager's chosen name (operator: e.g. too like another's), so the next run asks its model again. */
+export async function clearManagerName(db: Db, leagueId: string, model: string): Promise<string | null> {
+  const [m] = await db<{ id: string; name: string }[]>`
+    select m.id, m.name from manager_agents m join founders f on f.team_id = m.team_id
+    where f.league_id = ${leagueId} and f.status = 'founded' and m.model = ${model} and m.name_choice is not null`;
+  if (!m) return null;
+  await db`update manager_agents set name = model, name_choice = null, updated_at = now() where id = ${m.id}`;
+  return m.name;
 }
