@@ -73,7 +73,15 @@ export const LeagueFounding = z.object({
         /** The OpenRouter host it is pinned to (route "openrouter" only). */
         host: z.string().nullable(),
       }),
-      status: z.enum(["invited", "proposed", "founded", "awaiting", "withdrawn"]),
+      status: z.enum(["invited", "proposed", "founded", "awaiting", "withdrawn", "handed_over"]),
+      /**
+       * A handover (founding/handover): `to` on the founder that handed its club (status handed_over,
+       * `team` is the club it founded); `from` on the founder that took it over.
+       */
+      handover: z
+        .object({ from: z.string().nullable(), to: z.string().nullable(), at: Timestamp })
+        .nullable()
+        .optional(),
       /** Founding rounds it took (rejected submissions get the reasons and try again, at most 3). */
       rounds: z.number().int().nonnegative(),
       team: Team.nullable(),

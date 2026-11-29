@@ -271,4 +271,35 @@ describe("LeagueFounding", () => {
     );
     expect(screen.getByRole("note").textContent).toMatch(/Rehearsal data/);
   });
+
+  it("shows a handover from both sides: who founded the club and who runs it now", () => {
+    const [mistral] = founding.founders;
+    const at = "2027-05-03T12:00:00.000Z";
+    const handed = FoundingSchema.parse({
+      ...founding,
+      founders: [
+        { ...mistral, status: "handed_over", handover: { from: null, to: "anthropic/claude-haiku-5-5", at } },
+        {
+          ...mistral,
+          model: {
+            slug: "anthropic/claude-haiku-5-5",
+            provider: "anthropic",
+            apiModelId: "claude-haiku-5-5",
+            route: "direct",
+            host: null,
+          },
+          rounds: 0,
+          live: null,
+          handover: { from: "mistral-small-4", to: null, at },
+        },
+      ],
+    });
+    inRouter(<LeagueFounding founding={handed} marketHref={null} />);
+    const el = screen.getByTestId("league-founding");
+    expect(el.textContent).toMatch(/Founded by mistralai\/mistral-small-4/);
+    expect(el.textContent).toMatch(/Handed the club to anthropic\/claude-haiku-5-5 on 3 May 2027/);
+    expect(el.textContent).toMatch(/Took over and manages claude-haiku-5-5/);
+    expect(el.textContent).toMatch(/Took the club over from mistral-small-4 on 3 May 2027/);
+    expect(el.textContent).toMatch(/1 club was founded/);
+  });
 });

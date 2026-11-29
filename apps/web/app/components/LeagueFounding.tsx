@@ -8,7 +8,10 @@ const STATUS = {
   invited: "Still founding",
   proposed: "Club proposed, awaiting the league's approval",
   withdrawn: "Withdrawn by the league without a club",
+  handed_over: "Handed its club to another model",
 } as const;
+
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
 
 /**
  * How a league began (inaugural/1): every founder model by its exact identity, the club it founded,
@@ -52,13 +55,18 @@ export function LeagueFounding({ founding: f, marketHref }: { founding: Founding
                 <span className="font-semibold">{STATUS[x.status]}</span>
               )}
               <p className="break-words text-muted-text">
-                Founded and managed by <code className="text-xs">{x.model.apiModelId}</code> ({x.model.provider})
+                {x.handover?.from ? "Took over and manages" : x.handover?.to ? "Founded by" : "Founded and managed by"}{" "}
+                <code className="text-xs">{x.model.apiModelId}</code> ({x.model.provider})
                 {x.model.route === "openrouter" && x.model.host ? `, served by ${x.model.host}` : ""}
               </p>
               <p className="text-xs text-muted-text">
-                {x.team
-                  ? `Charter accepted in round ${x.rounds} of 3${x.live === false ? " · offline stand-in" : ""}`
-                  : `${x.rounds} round${x.rounds === 1 ? "" : "s"} tried`}
+                {x.handover?.from
+                  ? `Took the club over from ${x.handover.from} on ${day(x.handover.at)}`
+                  : x.handover?.to
+                    ? `Handed the club to ${x.handover.to} on ${day(x.handover.at)}`
+                    : x.team
+                      ? `Charter accepted in round ${x.rounds} of 3${x.live === false ? " · offline stand-in" : ""}`
+                      : `${x.rounds} round${x.rounds === 1 ? "" : "s"} tried`}
               </p>
             </div>
           </li>

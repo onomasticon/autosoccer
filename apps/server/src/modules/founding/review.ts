@@ -194,6 +194,7 @@ export async function refound(db: Db, slug: string, who: string[] | "all", reaso
       if (f.status !== "founded" || !f.team_id) throw new Error(`${f.model} hasn't founded a club`);
       const [c] = await t<{ charter: FoundingCharter; provenance: { submission: string } }[]>`
         select charter, provenance from club_charters where founder_id = ${f.id}`;
+      if (!c) throw new Error(`${f.model} took its club over from another founder: it can't re-found it`);
       await t`update founders set status = 'invited', team_id = null where id = ${f.id}`;
       await t`delete from manager_agents where team_id = ${f.team_id}`;
       await t`delete from club_charters where founder_id = ${f.id}`;

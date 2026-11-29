@@ -23,7 +23,7 @@ Each Phase 2 club is founded and run by one distinct model. This page covers whi
 | Provider | Slots | Model (OpenRouter ID) | Pinned host | Notes |
 | --- | ---: | --- | --- | --- |
 | OpenAI | 3 | `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra` | direct | Terra chosen over Luna |
-| Anthropic | 3 | `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5` | direct (SDK) | Dateless IDs are pinned snapshots |
+| Anthropic | 3 | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` (Fable 5.2 withdrawn) | direct (SDK) | Dateless IDs are pinned snapshots |
 | Google | 2 | `google/gemini-4-argon`, `google/gemini-4-neon` | Google AI Studio | GA isn't confirmed. Argon's price doubles on 2026-12-01, and the higher price is used |
 | Mistral | 2 | `mistralai/mistral-large-4-0`, `mistralai/mistral-small-2603` | Mistral (`mistral/zdr`) | Small 4 chosen; Medium 3.5 is deprecated |
 | DeepSeek | 2 | `deepseek/deepseek-v4-pro-0813`, `deepseek/deepseek-v4.1-flash-1017` | DeepSeek | DeepSeek's own endpoint has no JSON-schema mode on OpenRouter, so these run in JSON mode and are validated here. The OpenRouter IDs are dated, which pins versions that DeepSeek's own API doesn't. Peak prices are used |
