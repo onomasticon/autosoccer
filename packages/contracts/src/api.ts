@@ -257,7 +257,7 @@ export const TeamDetailResponse = z.object({
         shortName: z.string(),
         /** First season under this name (null: since the club was founded). */
         fromSeason: Season.pick({ slug: true, name: true }).nullable(),
-        reason: z.enum(["founding", "takeover"]),
+        reason: z.enum(["founding", "takeover", "rebrand"]),
         memo: z.string(),
       }),
     )

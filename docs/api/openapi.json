@@ -8583,7 +8583,8 @@
                   "type": "string",
                   "enum": [
                     "founding",
-                    "takeover"
+                    "takeover",
+                    "rebrand"
                   ]
                 },
                 "memo": {

@@ -36,6 +36,10 @@
  *       # live calls, one per manager (up to 3 if a name is turned down). The dry run lists who'd be asked.
  *       # --again clears those models' chosen names first, so they choose again.
  *
+ *   bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC --memo "…" [--confirm founders]
+ *       # renames a club from the league's current season on (league/rebrand.ts): id, slug, squad and
+ *       # records stay; the old name stays on past seasons. Refused once the club has played in it.
+ *
  *   bun run leagues pace --league founders --season founders-season-1 (--asap-gap 20 | --calendar) --confirm founders
  *       # as soon as ready (league/pace.ts): each round starts 20 minutes after the previous one's last
  *       # match, and windows open as soon as their round is next. --calendar restores calendar pace.
@@ -70,6 +74,7 @@ import {
   planFor,
   verifyArchive,
 } from "../apps/server/src/modules/league/leagues.ts";
+import { rebrand } from "../apps/server/src/modules/league/rebrand.ts";
 import { missingKeys } from "../apps/server/src/modules/models/gateway.ts";
 import { isAllocated, modelBySlug, REGISTRY } from "../apps/server/src/modules/models/registry.ts";
 
@@ -269,6 +274,20 @@ try {
         );
       }
     }
+  } else if (cmd === "rebrand") {
+    const slug = opt("league") ?? "";
+    const r = await rebrand(db, {
+      league: slug,
+      team: opt("team") ?? "",
+      name: opt("name") ?? "",
+      shortName: opt("short") ?? "",
+      memo: opt("memo") ?? "",
+      dryRun: opt("confirm") !== slug,
+    });
+    console.log(
+      `  ${r.applied ? "renamed" : "would rename"} ${r.from.name} (${r.from.shortName}) as ${r.to.name} (${r.to.shortName}, crest ${r.to.glyph}) from ${r.season}`,
+    );
+    if (!r.applied) console.log(`  dry run: re-run with --confirm ${slug} to apply`);
   } else if (cmd === "pace") {
     const slug = opt("league") ?? "";
     const l = await leagueBySlug(db, slug);
