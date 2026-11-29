@@ -130,6 +130,18 @@ describe("YourClub", () => {
     expect(readFollowedSlug()).toBeNull();
   });
 
+  it("keeps following a renamed club under its new slug, from the same date", () => {
+    localStorage.setItem(FOLLOW_KEY, JSON.stringify({ v: 1, slug: "harbour-city", since: "2026-11-01T00:00:00.000Z" }));
+    const renamed = { ...HBC, slug: "haiku-harbour", name: "Haiku Harbour FC", formerSlugs: ["harbour-city"] };
+    inRouter(<FollowButton team={renamed} teams={[renamed, RRR]} />);
+    expect(screen.getByTestId("follow-club").textContent).toContain("You follow Haiku Harbour FC");
+    expect(parseFollow(localStorage.getItem(FOLLOW_KEY))).toEqual({
+      v: 1,
+      slug: "haiku-harbour",
+      since: "2026-11-01T00:00:00.000Z",
+    });
+  });
+
   it("stale state: a followed club that isn't in the season offers a reset", async () => {
     const user = userEvent.setup();
     followClub("old-club");

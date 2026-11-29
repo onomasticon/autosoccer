@@ -57,6 +57,25 @@ export function createApp({ db, store, log = silentLogger, opsToken }: AppDeps) 
     const [row] = await db<{ version: number }[]>`select max(version)::int as version from schema_migrations`;
     return c.json({ apiVersion: API_VERSION, contractsVersion: CONTRACTS_VERSION, schemaVersion: row?.version ?? 0 });
   });
+  // A renamed club's former slug (league/rebrand.ts) redirects to its current one, in the path or ?team=.
+  api.use("*", async (c, next) => {
+    if (c.req.method !== "GET") return next();
+    const url = new URL(c.req.url);
+    const m = url.pathname.match(/^(.*\/teams\/)([^/]+)(\/.*)?$/);
+    const pathSlug = m ? decodeURIComponent(m[2]!) : null;
+    const querySlug = url.searchParams.get("team");
+    const slugs = [pathSlug, querySlug].filter((x): x is string => !!x);
+    if (!slugs.length) return next();
+    const aliases = await db<{ slug: string; current: string }[]>`
+      select a.slug, t.slug as current from team_slug_aliases a join teams t on t.id = a.team_id
+      where a.slug = any(${slugs}) and not exists (select 1 from teams x where x.slug = a.slug)`;
+    if (!aliases.length) return next();
+    const to = new Map(aliases.map((a) => [a.slug, a.current]));
+    if (m && pathSlug && to.has(pathSlug))
+      url.pathname = `${m[1]}${encodeURIComponent(to.get(pathSlug)!)}${m[3] ?? ""}`;
+    if (querySlug && to.has(querySlug)) url.searchParams.set("team", to.get(querySlug)!);
+    return c.redirect(`${url.pathname}${url.search}`, 308);
+  });
   const openapi = buildOpenApi();
   api.get("/openapi.json", (c) => c.json(openapi));
   api.route("/", leagueRoutes({ db }));

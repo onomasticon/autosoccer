@@ -28,6 +28,8 @@ export const Team = z.object({
   model: TeamModel.nullable().optional(),
   /** The name the club's manager goes by, where it has one of its own (not just its model id). */
   manager: z.string().nullable().optional(),
+  /** Slugs the club went by before a rename; they redirect to `slug` (and carry follows over). */
+  formerSlugs: z.array(Slug).optional(),
 });
 export type Team = z.infer<typeof Team>;
 

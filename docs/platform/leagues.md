@@ -63,10 +63,15 @@ Exactly one league is the default (`is_default`). It is what `/seasons`, `/seaso
 
 ## Renaming a club
 
-`bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC --memo "…" [--confirm founders]` gives a club a new name (`rebrand/1`, `apps/server/src/modules/league/rebrand.ts`). It works like a takeover's rebrand, without the takeover:
+`bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC [--city "…"] [--slug new-slug] --memo "…" [--confirm founders]` gives a club a new name (`rebrand/1`, `apps/server/src/modules/league/rebrand.ts`). It works like a takeover's rebrand, without the takeover:
 - **What stays:** the club's id and slug, so links and supporter follows keep working. Its squad, finances, records, honours and manager stay too.
 - **From when:** the new identity applies from the league's current season. Earlier seasons keep the old name (`team_identities`, reason `rebrand`, migration 0029).
 - **The crest:** its monogram becomes the new name's initials.
+- **City and slug:** both can change with the name. A former slug is kept in `team_slug_aliases` (migration 0030):
+  - the API answers a former slug, in a path or `?team=`, with a 308 redirect to the current one;
+  - the team page redirects old addresses with a 301;
+  - teams carry `formerSlugs`, so a browser following the club under its old slug keeps following it.
+- **Amending:** running the command again in the same season amends that season's rename rather than adding another.
 - **The founding charter** is history, so it keeps the name the club was founded under.
 - **The memo** appears on the club's page under its former names.
 - **Refusals:** a name that's unsafe or names an AI model or company; a name or short name another club uses, now or before; a club that has already played in the current season. A club isn't renamed part-way through a season.
