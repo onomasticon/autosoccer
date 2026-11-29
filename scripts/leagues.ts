@@ -36,7 +36,7 @@
  *       # live calls, one per manager (up to 3 if a name is turned down). The dry run lists who'd be asked.
  *       # --again clears those models' chosen names first, so they choose again.
  *
- *   bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC [--city "…"] [--slug new-slug] --memo "…" [--confirm founders]
+ *   bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC [--city "…"] [--slug new-slug] [--glyph AB] --memo "…" [--confirm founders]
  *       # renames a club from the league's current season on (league/rebrand.ts): id, slug, squad and
  *       # records stay; the old name stays on past seasons. A new slug keeps the old one as a redirect.
  *       # Re-running in the same season amends its rename. Refused once the club has played in it.
@@ -284,6 +284,7 @@ try {
       shortName: opt("short") ?? "",
       ...(opt("city") ? { city: opt("city")! } : {}),
       ...(opt("slug") ? { slug: opt("slug")! } : {}),
+      ...(opt("glyph") ? { glyph: opt("glyph")! } : {}),
       memo: opt("memo") ?? "",
       dryRun: opt("confirm") !== slug,
     });
