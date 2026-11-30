@@ -11,7 +11,7 @@ Phase 2 (#92) resets the competition, not the universe. The original league conc
 | Fixtures, matches, replays, registrations, transfer windows, compute grants, articles, the club ledger's season rows | through their season | each belongs to exactly one league |
 | **Club**, player, manager, journalist | independent | a club plays in at most one league's unfinished season at a time (enforced by the database) |
 
-`division` and `tier` are labels only. Promotion, relegation and cups aren't implemented. The schema can hold several active leagues, and the scheduler plays the seasons of every **active** league.
+A league's `division` and `tier` fields are labels only. Divisions *within* a league's season are real ([Divisions](#divisions) below): each has its own table, and clubs are promoted and relegated between them. Cups aren't implemented. The schema can hold several active leagues, and the scheduler plays the seasons of every **active** league.
 
 ### Status
 
@@ -60,6 +60,26 @@ Exactly one league is the default (`is_default`). It is what `/seasons`, `/seaso
 | `unarchive --league L` | L is archived (this is the rollback) |
 | `activate --league L` | L is a draft with a scheduled season of at least two clubs. Phase 2 adds viable-squad checks (#95, #96, #99) |
 | `set-default --league L` | L is active or concluded |
+
+## Divisions
+
+`divisions/1` (`apps/server/src/modules/league/divisions.ts`, migration 0031) splits a season into divisions, the Founders League into two of ten from its second season.
+- **Who's where:** each club's division is on `season_teams.division` (1 is the top). A season before 0031, or one that was never divided, has none.
+- **Fixtures:** each division plays its own double round robin, on the same rounds and calendar. A round's top-division fixtures kick off in the first wave. Clubs from different divisions never meet.
+- **Tables:** a table per division, each ordered and tie-broken by the usual rules. A position is within the club's division. The API's standings list every club, by division then position, with `divisions` giving each division's name, title race, and how many go up and down.
+- **Champion:** Division One's winner is the league's champion: the title, the records' champion, the champions story. A lower division's winner has won its division (`divisionWinner` in a club's history), not the title.
+- **Prizes (finance/3):** paid by place across divisions, over a prize table for every club. Division Two's winner is placed after Division One's last club.
+- **Managers and journalists:** a manager sees its own division's table, with what's at stake in it. Facts say "3rd in Division Two", and the champions story adds each lower division's winner and who goes up and down.
+- **Promotion and relegation:** at each rollover (`rollover/1`), the bottom `promoted` clubs of each division swap with the top `promoted` of the division below. A withdrawn club is placed last, so it goes down. The number is the league's `inaugural.divisions.promoted`.
+
+### Dividing a season
+
+`bun run leagues divide --league founders --season founders-season-2 --by founders-season-1 --promoted 2 [--divisions 2] [--slots 20] [--confirm founders]`
+- **Split:** the clubs by the `--by` season's final table, the top clubs to Division One, in even divisions.
+- **Calendar:** the season's calendar is drawn again from its preseason window, for the divisions. `--slots` gives the matchday UTC hours, so `20` means one round a day at 20:00, and it becomes the league's calendar for later seasons too.
+- **Midseason window:** moves to the new halfway point.
+- **Refused:** once the season has started (any fixture not scheduled, a match, a queued match job or a manager run for one of its fixtures), when it's already divided, or when the redrawn round 1 would be too close to lock tactics.
+- **Dry run:** without `--confirm`, it prints the divisions and the new calendar and changes nothing.
 
 ## Renaming a club
 

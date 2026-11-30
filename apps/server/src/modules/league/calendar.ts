@@ -98,9 +98,20 @@ export function nextSlot(t: Date, slots: number[]): Date {
   throw new Error("no slot found");
 }
 
-/** A whole cycle from `opens` (the start of founding or of the preseason window). */
-export function seasonCalendar(teams: string[], opens: Date, cfg: CalendarConfig = DEFAULT_CALENDAR): SeasonCalendar {
-  if (teams.length !== cfg.clubs) throw new Error(`calendar for ${cfg.clubs} clubs got ${teams.length}`);
+/**
+ * A whole cycle from `opens` (the start of founding or of the preseason window). `teams` is one list
+ * of clubs, or one list per division (top first, all the same size): each division plays its own
+ * double round robin on the same rounds, and a round's fixtures go top division first.
+ */
+export function seasonCalendar(
+  teams: string[] | string[][],
+  opens: Date,
+  cfg: CalendarConfig = DEFAULT_CALENDAR,
+): SeasonCalendar {
+  const groups = (teams.length && Array.isArray(teams[0]) ? teams : [teams]) as string[][];
+  const total_ = groups.reduce((n, g) => n + g.length, 0);
+  if (total_ !== cfg.clubs) throw new Error(`calendar for ${cfg.clubs} clubs got ${total_}`);
+  if (groups.some((g) => g.length !== groups[0]!.length)) throw new Error("divisions must be the same size");
   const windows: Window[] = [];
   let t = opens.getTime();
   if (cfg.foundingDays > 0) {
@@ -109,7 +120,7 @@ export function seasonCalendar(teams: string[], opens: Date, cfg: CalendarConfig
   }
   windows.push({ kind: "preseason", opens: new Date(t), closes: new Date(t + cfg.preseasonHours * H) });
   t += cfg.preseasonHours * H;
-  const fixtures = doubleRoundRobin(teams);
+  const fixtures = groups.flatMap((g) => doubleRoundRobin(g));
   const total = Math.max(...fixtures.map((f) => f.round));
   const half = total / 2;
   const rounds: RoundSlot[] = [];

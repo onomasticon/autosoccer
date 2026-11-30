@@ -43,6 +43,8 @@ export interface Phase2SeasonInput {
   budgetPerTeamMicroUsd: number;
   editorialBudgetMicroUsd?: number;
   calendar?: Partial<CalendarConfig>;
+  /** A divided season (league/divisions.ts): the clubs of each division, top first (teamSlugs is ignored). */
+  divisions?: string[][];
 }
 
 /**
@@ -51,19 +53,22 @@ export interface Phase2SeasonInput {
  * short of money shows a negative balance rather than forfeiting (insolvency/1 is never used here).
  */
 export async function createPhase2Season(db: Db, input: Phase2SeasonInput) {
-  const order = seededOrder(
-    input.teamSlugs.map((slug) => ({ slug })),
-    input.seed,
-  ).map((t) => t.slug);
-  const cfg: CalendarConfig = { ...DEFAULT_CALENDAR, foundingDays: 0, ...input.calendar, clubs: order.length };
-  const cal = seasonCalendar(order, input.opens, cfg);
+  const groups = (input.divisions ?? [input.teamSlugs]).map((g) =>
+    seededOrder(
+      g.map((slug) => ({ slug })),
+      input.seed,
+    ).map((t) => t.slug),
+  );
+  const clubs = groups.flat();
+  const cfg: CalendarConfig = { ...DEFAULT_CALENDAR, foundingDays: 0, ...input.calendar, clubs: clubs.length };
+  const cal = seasonCalendar(input.divisions ? groups : clubs, input.opens, cfg);
   const { seasonId, created } = await createSeason(db, {
     slug: input.slug,
     name: input.name,
     seed: input.seed,
     budgetPerTeamMicroUsd: input.budgetPerTeamMicroUsd,
     editorialBudgetMicroUsd: input.editorialBudgetMicroUsd,
-    teamSlugs: input.teamSlugs,
+    teamSlugs: clubs,
     startsAt: cal.rounds[0]!.firstKickoff,
     leagueId: input.leagueId,
     financeRule: "finance/3",
@@ -73,6 +78,10 @@ export async function createPhase2Season(db: Db, input: Phase2SeasonInput) {
       r.fixtures.map((f) => ({ round: r.round, home: f.home, away: f.away, kickoff: f.kickoff })),
     ),
   });
+  if (input.divisions)
+    for (const [i, g] of groups.entries())
+      await db`update season_teams st set division = ${i + 1} from teams t
+        where st.season_id = ${seasonId} and t.id = st.team_id and t.slug = any(${g})`;
   const pre = cal.windows.find((w) => w.kind === "preseason")!;
   const mid = cal.windows.find((w) => w.kind === "midseason")!;
   await openMarketWindow(db, seasonId, "preseason", pre.opens, pre.closes);

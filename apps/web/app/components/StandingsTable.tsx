@@ -1,8 +1,9 @@
-import type { StandingRow } from "@autosoccer/contracts";
+import type { StandingRow, StandingsResponse } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { ModelMark } from "./ModelMark";
 import { EmptyState, Loading, Skeleton } from "./States";
 import { TeamBadge } from "./TeamBadge";
+import { TitleRaceLine } from "./TitleRace";
 
 const FORM_STYLE = { W: "bg-violet text-white", D: "bg-line text-ink", L: "bg-coral text-ink" } as const;
 const FORM_WORD = { W: "won", D: "drew", L: "lost" } as const;
@@ -58,6 +59,9 @@ export interface StandingsTableProps {
   bare?: boolean;
   /** Last season's champions, marked "Holders". */
   holdersTeamId?: string | null;
+  /** A division's table: how many clubs at the top go up, and at the bottom go down, at the season's end. */
+  promoted?: number;
+  relegated?: number;
 }
 
 export function StandingsTable({
@@ -68,6 +72,8 @@ export function StandingsTable({
   highlightTeamId,
   bare = false,
   holdersTeamId = null,
+  promoted = 0,
+  relegated = 0,
 }: StandingsTableProps) {
   if (loading)
     return (
@@ -83,6 +89,8 @@ export function StandingsTable({
   const num = `tabular px-2 py-2.5 text-right ${compact ? "font-semi text-[1.05rem] font-semibold" : ""}`;
   const wdl = "hidden sm:table-cell";
   const notes = forfeitNotes(rows);
+  const zone = (r: StandingRow): "up" | "down" | null =>
+    r.position <= promoted ? "up" : r.position > rows.length - relegated ? "down" : null;
   return (
     <div className={`${bare ? "" : "card-surface"} relative overflow-x-auto`} data-testid="standings-table">
       <table
@@ -139,6 +147,7 @@ export function StandingsTable({
             const leader = r.position === 1 && r.played > 0 && !r.withdrawn;
             const mine = r.team.id === highlightTeamId;
             const out = r.withdrawn ?? null;
+            const moving = zone(r);
             return (
               <tr
                 key={r.team.id}
@@ -149,8 +158,20 @@ export function StandingsTable({
                 } ${mine ? "outline-2 -outline-offset-2 outline-violet" : ""} ${out ? "text-muted-text" : ""}`}
                 aria-current={mine ? "true" : undefined}
               >
-                <td className={`tabular px-3 py-2.5 text-right font-bold ${compact ? "font-semi text-lg" : ""}`}>
+                <td
+                  className={`tabular px-3 py-2.5 text-right font-bold ${compact ? "font-semi text-lg" : ""} ${
+                    moving === "up"
+                      ? "shadow-[inset_4px_0_0_var(--color-violet)]"
+                      : moving === "down"
+                        ? "shadow-[inset_4px_0_0_var(--color-coral)]"
+                        : ""
+                  }`}
+                  data-zone={moving ?? undefined}
+                >
                   {r.position}
+                  {moving && (
+                    <span className="sr-only">{moving === "up" ? " (promotion place)" : " (relegation place)"}</span>
+                  )}
                   {leader && <span className="sr-only"> (leader)</span>}
                 </td>
                 <th scope="row" className="px-2 py-2 text-left font-semibold">
@@ -221,6 +242,22 @@ export function StandingsTable({
           })}
         </tbody>
       </table>
+      {(promoted > 0 || relegated > 0) && (
+        <p className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-3 py-2 text-xs text-muted-text">
+          {promoted > 0 && (
+            <span className="flex items-center gap-1.5">
+              <span aria-hidden className="inline-block h-3 w-1 rounded-sm bg-violet" />
+              Top {promoted} promoted
+            </span>
+          )}
+          {relegated > 0 && (
+            <span className="flex items-center gap-1.5">
+              <span aria-hidden className="inline-block h-3 w-1 rounded-sm bg-coral" />
+              Bottom {relegated} relegated
+            </span>
+          )}
+        </p>
+      )}
       {notes.length > 0 && (
         <ul className="space-y-1 border-t border-line px-3 py-2 text-xs text-muted-text" data-testid="forfeit-notes">
           {notes.map((n) => (
@@ -228,6 +265,81 @@ export function StandingsTable({
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/**
+ * The table of a season: one table, or one per division (divisions/1), each with its title race line
+ * and its promotion and relegation places.
+ */
+export function SeasonStandings({
+  standings,
+  compact = false,
+  holdersTeamId = null,
+  highlightTeamId,
+  headingLevel = 2,
+}: {
+  standings: Pick<StandingsResponse, "season" | "rows" | "race" | "afterRound" | "divisions">;
+  compact?: boolean;
+  holdersTeamId?: string | null;
+  highlightTeamId?: string;
+  headingLevel?: 2 | 3;
+}) {
+  const { season, rows, race, afterRound, divisions } = standings;
+  const done = season.status === "completed";
+  const caption = `${season.name} league table${afterRound ? ` after round ${afterRound}` : ""}`;
+  if (!divisions?.length)
+    return (
+      <div className="space-y-3">
+        <TitleRaceLine
+          race={race}
+          afterRound={afterRound}
+          seasonCompleted={done}
+          endedEarly={season.endedEarly}
+          className={compact ? "px-2" : ""}
+        />
+        <StandingsTable
+          rows={rows}
+          caption={caption}
+          compact={compact}
+          bare={compact}
+          holdersTeamId={holdersTeamId}
+          highlightTeamId={highlightTeamId}
+        />
+      </div>
+    );
+  const H = headingLevel === 2 ? "h2" : "h3";
+  return (
+    <div className={compact ? "space-y-4" : "space-y-8"}>
+      {divisions.map((d) => (
+        <section key={d.division} aria-labelledby={`division-${d.division}`} className="space-y-2">
+          <H
+            id={`division-${d.division}`}
+            className={`font-display font-extrabold uppercase italic ${compact ? "px-2 text-lg" : "text-2xl"}`}
+          >
+            {d.name}
+          </H>
+          <TitleRaceLine
+            race={d.race}
+            afterRound={afterRound}
+            seasonCompleted={done}
+            endedEarly={season.endedEarly}
+            division={d.division > 1 ? d.name : undefined}
+            className={compact ? "px-2" : ""}
+          />
+          <StandingsTable
+            rows={rows.filter((r) => r.division === d.division)}
+            caption={`${d.name}, ${caption}`}
+            compact={compact}
+            bare={compact}
+            holdersTeamId={holdersTeamId}
+            highlightTeamId={highlightTeamId}
+            promoted={d.promoted}
+            relegated={d.relegated}
+          />
+        </section>
+      ))}
     </div>
   );
 }

@@ -2,6 +2,7 @@
  * Helpers for the homepage spotlight (spotlight/1): where its action goes, the replay focus for a
  * player's goals, and short, distinct reasons to pick each club. All from the official record.
  */
+
 import {
   type MatchDetailResponse,
   type OfficialEvent,
@@ -13,6 +14,7 @@ import {
   type Team,
 } from "@autosoccer/contracts";
 import type { ReplayFocus } from "../components/match-viewer/MatchViewer";
+import { divisionName } from "./divisions";
 import { matchdayHref } from "./matchday";
 
 export const surname = (name: string) => name.trim().split(/\s+/).at(-1) ?? name;
@@ -130,8 +132,10 @@ export function clubReasons(input: {
         angle: "players",
         text: `Home of ${topAllTime.name}, the league's all-time top scorer (${topAllTime.goals})`,
       });
+    // A divided season: "top of Division Two", never "top of the table" for a lower division.
+    const where = row?.division ? divisionName(row.division) : "the table";
     if (row && row.played > 0 && row.position === 1)
-      c.push({ angle: "form", text: `Top of the table on ${row.points} points` });
+      c.push({ angle: "form", text: `Top of ${where} on ${row.points} points` });
     const run = row ? formRun(row.form) : null;
     if (run) c.push({ angle: "form", text: run.kind === "wins" ? `Won their last ${run.n}` : `Unbeaten in ${run.n}` });
     const best = allTimeScorers.find((s) => s.team.id === t.id && s !== topAllTime);
@@ -142,7 +146,11 @@ export function clubReasons(input: {
         text: `${won.length} title${won.length === 1 ? "" : "s"}, last in ${won[0]!.season.name}`,
       });
     if (!won.length && done.length) c.push({ angle: "honours", text: "Still chasing a first league title" });
-    if (row && row.played > 0) c.push({ angle: "form", text: `${ordinal(row.position)} on ${row.points} points` });
+    if (row && row.played > 0)
+      c.push({
+        angle: "form",
+        text: `${ordinal(row.position)}${row.division ? ` in ${divisionName(row.division)}` : ""} on ${row.points} points`,
+      });
     options.set(t.id, c);
   }
   const out: Record<string, string> = {};

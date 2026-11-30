@@ -13,6 +13,9 @@
  * 4. Ratings develop from last season's record and age, for club players and the league's free agents.
  * 5. Each graduate signs an academy contract at the market wage; every club gets an opening setup.
  *
+ * In a divided league (league/divisions.ts) the new season keeps the divisions, with the bottom clubs
+ * of each division relegated and the top clubs of the one below promoted.
+ *
  * Cash, debt, administration, honours and each club's manager (and its model) carry over unchanged:
  * the lender's season end has already run when the season completed. Each step is idempotent, and the
  * rollover is a league phase (`league_phases` kind 'rollover', round = the new season's number), so an
@@ -24,6 +27,7 @@ import { createPhase2Season } from "../contracts/scheduler.ts";
 import { marketWage, signContract, yearsFor } from "../contracts/service.ts";
 import { developmentRate, retireAndPromote } from "../league/ageing.ts";
 import { developSeason } from "../league/careers.ts";
+import { divisionTables, nextDivisions } from "../league/divisions.ts";
 import { concludeIfFinal } from "../league/leagues.ts";
 import { nextSeasonSeed, seasonNumber } from "../league/rollover.ts";
 import { type InauguralSettings, seedOpeningTactics } from "./inaugural.ts";
@@ -103,8 +107,14 @@ async function rolloverLeague(
   await retireAndPromote(db, newest.id, n + 1);
   await db`update player_contracts set status = 'expired', ended_at = now()
     where status = 'active' and player_id in (select id from players where retired_season_id = ${newest.id})`;
-  const teams = await db<{ slug: string }[]>`
-    select t.slug from season_teams st join teams t on t.id = st.team_id where st.season_id = ${newest.id} order by t.slug`;
+  const teams = await db<{ id: string; slug: string }[]>`
+    select t.id, t.slug from season_teams st join teams t on t.id = st.team_id where st.season_id = ${newest.id} order by t.slug`;
+  // divisions/1: the bottom clubs of each division swap with the top of the one below.
+  const tables = await divisionTables(db, newest.id);
+  const promoted = l.inaugural.divisions?.promoted ?? 0;
+  const slugOf = new Map(teams.map((t) => [t.id, t.slug]));
+  const divisions =
+    tables && promoted ? nextDivisions(tables, promoted).map((g) => g.map((id) => slugOf.get(id)!)) : undefined;
   const { seasonId, created } = await createPhase2Season(db, {
     leagueId: l.id,
     slug: `${l.slug}-season-${n + 1}`,
@@ -116,6 +126,7 @@ async function rolloverLeague(
     budgetPerTeamMicroUsd: Number(newest.budget_per_team_micro_usd),
     editorialBudgetMicroUsd: Number(newest.editorial_budget_micro_usd),
     calendar: l.inaugural.calendar,
+    divisions,
   });
   const [next] = await db<SeasonRow[]>`
     select id, slug, name, seed::text, status, budget_per_team_micro_usd::text, editorial_budget_micro_usd::text

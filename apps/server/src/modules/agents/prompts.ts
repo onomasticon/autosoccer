@@ -77,6 +77,8 @@ export interface ManagerFacts {
   }>;
   current: { tactics: TacticalConfigV1 | null; starters: number[] };
   table: Array<{ position: number; team: string; played: number; points: number; goalDifference: number }>;
+  /** A divided season (league/divisions.ts): the club's division; `table` is that division's. */
+  division?: { name: string; promoted: number; relegated: number };
   recent: MatchSummaryFact[];
   opponentRecent: MatchSummaryFact[];
   /** The club's fictional treasury (finance/1), when the season has club finances. */
@@ -129,13 +131,22 @@ function squadLine(p: ManagerFacts["squad"][number]): string {
 const fmtMatch = (m: MatchSummaryFact) =>
   `R${m.round} ${m.venue === "home" ? "vs" : "at"} ${m.opponent}: ${m.result} ${m.goalsFor}–${m.goalsAgainst} · possession ${Math.round(m.possession * 100)}% · shots ${m.shots}–${m.shotsAgainst} · passes completed ${m.passesCompleted} · team height ${m.avgTeamHeight.toFixed(1)} m · our tactics: ${m.tactics} · their tactics: ${m.opponentTactics}`;
 
+function divisionNote(d: ManagerFacts["division"]): string {
+  if (!d) return "";
+  const moves = [
+    d.promoted ? `the top ${d.promoted} are promoted` : "",
+    d.relegated ? `the bottom ${d.relegated} are relegated` : "",
+  ].filter(Boolean);
+  return ` (${d.name}${moves.length ? `: at the season's end ${moves.join(" and ")}` : ""})`;
+}
+
 function commonFacts(f: ManagerFacts): string {
   return `## Your memory
 Summary: ${f.manager.memory.summary || "(none yet — first match of the season)"}
 Notes:
 ${f.manager.memory.notes.map((n) => `- ${n}`).join("\n") || "- (none)"}
 
-## League table
+## League table${divisionNote(f.division)}
 ${f.table.map((r) => `${r.position}. ${r.team} — P${r.played} Pts ${r.points} GD ${r.goalDifference >= 0 ? "+" : ""}${r.goalDifference}`).join("\n")}
 
 ## Your recent matches (official records)

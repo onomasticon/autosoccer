@@ -21,6 +21,7 @@ import { currentInjuries } from "../injuries/injuries.ts";
 import { type PlayerRow, type RevisionRow, TEAMS, type TeamRow, toTeam } from "../mappers.ts";
 import { completedDeals, type Deal, takeoverStories } from "../transfers/history.ts";
 import { ratedPlayer, seasonRatings, teamCareers } from "./careers.ts";
+import { divisionName, promotedIn } from "./divisions.ts";
 import { leagueBySlug, publicLeagues } from "./leagues.ts";
 import {
   currentSeason,
@@ -28,6 +29,7 @@ import {
   leagueRecords,
   scorers,
   seasonBySlug,
+  seasonDivisions,
   seasonRace,
   seasonSummaries,
   seasonTeams,
@@ -79,7 +81,18 @@ export function leagueRoutes({ db }: { db: Db }) {
     const [rounds] = await db<
       { n: number }[]
     >`select coalesce(max(round), 0)::int as n from fixtures where season_id = ${s.id}`;
-    return contractJson(c, SeasonResponse, { season: toSeason(s), teams, rounds: rounds!.n });
+    const division = await seasonDivisions(db, s.id);
+    const divisions = [...new Set(division.values())].sort().map((d) => ({
+      division: d,
+      name: divisionName(d),
+      teams: teams.filter((t) => division.get(t.id) === d).map((t) => t.id),
+    }));
+    return contractJson(c, SeasonResponse, {
+      season: toSeason(s),
+      teams,
+      rounds: rounds!.n,
+      ...(divisions.length ? { divisions } : {}),
+    });
   });
 
   r.get("/seasons/:season/standings", async (c) => {
@@ -88,7 +101,30 @@ export function leagueRoutes({ db }: { db: Db }) {
     const { rows, afterRound } = await standingRows(db, s.id);
     const race = await seasonRace(db, s.id, rows, afterRound);
     const withdrawals = await seasonWithdrawals(db, s.id);
-    return contractJson(c, StandingsResponse, { season: toSeason(s), afterRound, rows, race, withdrawals });
+    const numbers = [...new Set(rows.map((r) => r.division).filter((d): d is number => !!d))].sort();
+    const promoted = numbers.length ? await promotedIn(db, s.id) : 0;
+    const divisions = [];
+    for (const d of numbers)
+      divisions.push({
+        division: d,
+        name: divisionName(d),
+        promoted: d > 1 ? promoted : 0,
+        relegated: d < numbers.length ? promoted : 0,
+        race: await seasonRace(
+          db,
+          s.id,
+          rows.filter((r) => r.division === d),
+          afterRound,
+        ),
+      });
+    return contractJson(c, StandingsResponse, {
+      season: toSeason(s),
+      afterRound,
+      rows,
+      race,
+      withdrawals,
+      ...(divisions.length ? { divisions } : {}),
+    });
   });
 
   r.get("/seasons/:season/fixtures", async (c) => {
@@ -152,7 +188,8 @@ export function leagueRoutes({ db }: { db: Db }) {
           position: row.position,
           points: row.points,
           played: row.played,
-          champion: row.position === 1 && !w,
+          champion: row.position === 1 && (row.division ?? 1) === 1 && !w,
+          ...(row.division ? { division: row.division, divisionWinner: row.position === 1 && !w } : {}),
           ...(row.team.name !== t.name ? { name: row.team.name } : {}),
           ...(w ? { withdrawn: { round: w.effective_round, reason: w.reason } } : {}),
         });

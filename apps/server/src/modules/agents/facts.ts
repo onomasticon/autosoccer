@@ -10,6 +10,7 @@ import type { Db } from "@autosoccer/db";
 import { clubPosition } from "../finance/settle.ts";
 import { injuredFor } from "../injuries/injuries.ts";
 import { ratedPlayer, seasonRatings } from "../league/careers.ts";
+import { divisionName, promotedIn } from "../league/divisions.ts";
 import { seasonTeamSize, standingRows } from "../league/read.ts";
 import type { PlayerRow } from "../mappers.ts";
 import { defaultLineup } from "../matches/lineup.ts";
@@ -156,7 +157,12 @@ export async function managerFacts(
   const parsed = rev && rev.deployment.kind === "tactical" ? TacticalConfigV1.safeParse(rev.deployment.config) : null;
   const upTo = opts.includeRound ? fixture.round : fixture.round - 1;
   const form = await squadForm(db, fixture.season_id, teamId, upTo);
-  const { rows } = await standingRows(db, fixture.season_id);
+  const { rows: all } = await standingRows(db, fixture.season_id);
+  // A divided season: the club's own division's table (league/divisions.ts).
+  const mine = all.find((r) => r.team.id === teamId)?.division ?? null;
+  const rows = all.filter((r) => (r.division ?? null) === mine);
+  const divisions = Math.max(0, ...all.map((r) => r.division ?? 0));
+  const promoted = mine ? await promotedIn(db, fixture.season_id) : 0;
   const injured = await injuredFor(db, fixture.season_id, teamId, fixture.round);
   return {
     manager: { name: manager.name, persona: manager.persona, philosophy: manager.philosophy, memory: manager.memory },
@@ -180,6 +186,15 @@ export async function managerFacts(
       points: r.points,
       goalDifference: r.goalDifference,
     })),
+    ...(mine
+      ? {
+          division: {
+            name: divisionName(mine),
+            promoted: mine > 1 ? promoted : 0,
+            relegated: mine < divisions ? promoted : 0,
+          },
+        }
+      : {}),
     recent: (await completedMatches(db, fixture.season_id, teamId, upTo)).map((m) => matchFact(m, teamId)),
     opponentRecent: (await completedMatches(db, fixture.season_id, oppId, upTo)).map((m) => matchFact(m, oppId)),
     finances: await clubPosition(db, fixture.season_id, teamId),

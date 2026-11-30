@@ -84,6 +84,11 @@ export interface InauguralSettings {
   firstPreseasonHours?: number;
   /** founding/2: the operator approves every club identity before it is founded (review.ts). */
   review?: boolean;
+  /**
+   * Set once the league is divided (league/divisions.ts): how many clubs go up and down between
+   * neighbouring divisions at each rollover.
+   */
+  divisions?: { promoted: number };
 }
 
 interface League {

@@ -15,6 +15,7 @@
 import type { Db } from "@autosoccer/db";
 import { withdrawals } from "../insolvency/check.ts";
 import { ratedPlayer, seasonRatings } from "../league/careers.ts";
+import { divisionName } from "../league/divisions.ts";
 import { standingRows } from "../league/read.ts";
 import { seasonNumber } from "../league/rollover.ts";
 import type { PlayerRow } from "../mappers.ts";
@@ -46,10 +47,13 @@ async function write(db: Db, rule: string, entries: Entry[]): Promise<number> {
 
 /** The finance numbers a season is settled by (its rule version, scaled to its length). */
 export async function seasonRules(db: Db, seasonId: string): Promise<FinanceRules> {
-  const [s] = await db<{ finance_rule: string | null; rounds: number }[]>`
-    select s.finance_rule, (select count(distinct round)::int from fixtures f where f.season_id = s.id) as rounds
+  const [s] = await db<{ finance_rule: string | null; rounds: number; clubs: number; divided: boolean }[]>`
+    select s.finance_rule, (select count(distinct round)::int from fixtures f where f.season_id = s.id) as rounds,
+      (select count(*)::int from season_teams st where st.season_id = s.id) as clubs,
+      exists (select 1 from season_teams st where st.season_id = s.id and st.division is not null) as divided
     from seasons s where s.id = ${seasonId}`;
-  return rulesFor(s?.finance_rule, s?.rounds ?? 6);
+  // A divided season's prize table runs over every club, Division One's first (league/divisions.ts).
+  return rulesFor(s?.finance_rule, s?.rounds ?? 6, s?.divided ? s.clubs : undefined);
 }
 
 /**
@@ -234,20 +238,30 @@ export async function settleFinances(db: Db, seasonId: string): Promise<number> 
         basis: { fixtureId: r.fixture_id, goalsFor: gf, goalsAgainst: ga },
       });
     }
-  // Finishing-position prize once the season is complete.
+  // Finishing-position prize once the season is complete. In a divided season the prize goes by
+  // place across the divisions: Division Two's winner is placed after Division One's last club.
   if (season.status === "completed") {
     const { rows } = await standingRows(db, seasonId);
-    for (const row of rows.filter((r) => !gone.has(r.team.id)))
+    const above = (d: number | null | undefined) => rows.filter((r) => (r.division ?? 0) < (d ?? 0)).length;
+    const seasonName = season.slug.replace("season-", "Season ");
+    for (const row of rows.filter((r) => !gone.has(r.team.id))) {
+      const place = above(row.division) + row.position;
+      const where = row.division ? `${divisionName(row.division)}, ${seasonName}` : seasonName;
       entries.push({
         teamId: row.team.id,
         seasonId,
         round: null,
         kind: "prize",
-        amount: prizeFor(row.position, R),
+        amount: prizeFor(place, R),
         key: `prize:${seasonId}:${row.team.id}`,
-        memo: `Finishing ${row.position}${["th", "st", "nd", "rd"][row.position] ?? "th"} in ${season.slug.replace("season-", "Season ")}`,
-        basis: { position: row.position, points: row.points },
+        memo: `Finishing ${row.position}${["th", "st", "nd", "rd"][row.position] ?? "th"} in ${where}`,
+        basis: {
+          position: row.position,
+          points: row.points,
+          ...(row.division ? { division: row.division, place } : {}),
+        },
       });
+    }
   }
   return write(db, rule, entries);
 }

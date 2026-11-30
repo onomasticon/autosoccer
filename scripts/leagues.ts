@@ -41,6 +41,11 @@
  *       # records stay; the old name stays on past seasons. A new slug keeps the old one as a redirect.
  *       # Re-running in the same season amends its rename. Refused once the club has played in it.
  *
+ *   bun run leagues divide --league founders --season founders-season-2 --by founders-season-1 --promoted 2 [--divisions 2] [--slots 20] [--confirm founders]
+ *       # divides a season before its first round (league/divisions.ts): clubs split by the --by season's
+ *       # final table, the calendar redrawn for the divisions (--slots: matchday UTC hours), and later
+ *       # seasons promote and relegate --promoted clubs between neighbouring divisions.
+ *
  *   bun run leagues pace --league founders --season founders-season-1 (--asap-gap 20 | --calendar) --confirm founders
  *       # as soon as ready (league/pace.ts): each round starts 20 minutes after the previous one's last
  *       # match, and windows open as soon as their round is next. --calendar restores calendar pace.
@@ -65,6 +70,7 @@ import {
   reject,
   setReview,
 } from "../apps/server/src/modules/founding/review.ts";
+import { divideSeason } from "../apps/server/src/modules/league/divisions.ts";
 import {
   apply,
   inventory,
@@ -291,6 +297,28 @@ try {
     console.log(
       `  ${r.applied ? "renamed" : "would rename"} ${r.from.name} (${r.from.shortName}, ${r.from.city}, /${r.from.slug}) as ${r.to.name} (${r.to.shortName}, crest ${r.to.glyph}, ${r.to.city}, /${r.to.slug}) from ${r.season}${r.amended ? " (amending this season's rename)" : ""}`,
     );
+    if (!r.applied) console.log(`  dry run: re-run with --confirm ${slug} to apply`);
+  } else if (cmd === "divide") {
+    const slug = opt("league") ?? "";
+    const slots = opt("slots");
+    const r = await divideSeason(db, {
+      league: slug,
+      season: opt("season") ?? "",
+      by: opt("by") ?? "",
+      divisions: Number(opt("divisions") ?? 2),
+      promoted: Number(opt("promoted") ?? 0),
+      ...(slots ? { slotHoursUtc: slots.split(",").map(Number) } : {}),
+      dryRun: opt("confirm") !== slug,
+    });
+    console.log(`  ${r.applied ? "divided" : "would divide"} ${r.season} (by ${opt("by")}'s final table):`);
+    for (const d of r.divisions) console.log(`    ${d.name}: ${d.teams.join(", ")}`);
+    console.log(
+      `  ${r.fixtures} fixtures over ${r.rounds} rounds, ${r.firstKickoff} to ${r.lastKickoff}; ${r.promoted} up and ${r.promoted} down each season`,
+    );
+    if (r.midseason)
+      console.log(
+        `  midseason window ${r.midseason.opens} to ${r.midseason.closes}, before round ${r.midseason.effectiveRound}`,
+      );
     if (!r.applied) console.log(`  dry run: re-run with --confirm ${slug} to apply`);
   } else if (cmd === "pace") {
     const slug = opt("league") ?? "";

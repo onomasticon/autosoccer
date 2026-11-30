@@ -15,6 +15,7 @@ import {
 import type { Db } from "@autosoccer/db";
 import { formatCredits } from "../finance/rules.ts";
 import { absencesFor } from "../injuries/injuries.ts";
+import { divisionName } from "../league/divisions.ts";
 import { seasonRace, standingRows } from "../league/read.ts";
 import { completedDeals, takeoverStories } from "../transfers/history.ts";
 
@@ -72,41 +73,53 @@ async function loadMatch(db: Db, matchId: string): Promise<MatchRow> {
  */
 export async function standingFacts(db: Db, seasonId: string, round: number): Promise<Fact[]> {
   const { rows } = await standingRows(db, seasonId, { throughRound: round });
-  return rows.map((r) => ({
-    id: `standing:${seasonId}:r${round}:${r.team.slug}`,
-    kind: "standing" as const,
-    statement: `${r.team.name} are ${ordinal(r.position)} with ${r.points} point${r.points === 1 ? "" : "s"} from ${r.played} match${r.played === 1 ? "" : "es"} (W${r.won} D${r.drawn} L${r.lost}, goal difference ${r.goalDifference >= 0 ? "+" : ""}${r.goalDifference}); form ${r.form.join("") || "–"}`,
-    value: {
-      team: { id: r.team.id, name: r.team.name },
-      afterRound: round,
-      teams: rows.length,
-      position: r.position,
-      points: r.points,
-      played: r.played,
-      won: r.won,
-      drawn: r.drawn,
-      lost: r.lost,
-      goalDifference: r.goalDifference,
-      form: r.form,
-    },
-    source: { table: "matches", id: `season:${seasonId}` },
-  }));
+  return rows.map((r) => {
+    // A divided season (league/divisions.ts): the position is within the club's division.
+    const where = r.division ? ` in ${divisionName(r.division)}` : "";
+    return {
+      id: `standing:${seasonId}:r${round}:${r.team.slug}`,
+      kind: "standing" as const,
+      statement: `${r.team.name} are ${ordinal(r.position)}${where} with ${r.points} point${r.points === 1 ? "" : "s"} from ${r.played} match${r.played === 1 ? "" : "es"} (W${r.won} D${r.drawn} L${r.lost}, goal difference ${r.goalDifference >= 0 ? "+" : ""}${r.goalDifference}); form ${r.form.join("") || "–"}`,
+      value: {
+        team: { id: r.team.id, name: r.team.name },
+        afterRound: round,
+        teams: rows.filter((x) => x.division === r.division).length,
+        position: r.position,
+        ...(r.division ? { division: r.division, divisionName: divisionName(r.division) } : {}),
+        points: r.points,
+        played: r.played,
+        won: r.won,
+        drawn: r.drawn,
+        lost: r.lost,
+        goalDifference: r.goalDifference,
+        form: r.form,
+      },
+      source: { table: "matches", id: `season:${seasonId}` },
+    };
+  });
 }
 
-/** The title race after a round: who can still win it, or who already has (from the table and fixtures left). */
+/**
+ * The title race after a round: who can still win it, or who already has (from the table and fixtures
+ * left). A divided season has one race per division; Division One's is the title.
+ */
 export async function raceFact(db: Db, seasonId: string, round: number): Promise<Fact[]> {
-  const { rows } = await standingRows(db, seasonId, { throughRound: round });
-  if (!rows.length || rows.every((r) => r.played === 0)) return [];
-  const race = await seasonRace(db, seasonId, rows, round);
+  const { rows: all } = await standingRows(db, seasonId, { throughRound: round });
+  if (!all.length || all.every((r) => r.played === 0)) return [];
   const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0]!);
-  const statement = race.clinched
-    ? race.roundsLeft > 0
-      ? `After round ${round}, ${race.clinched.name} can no longer be caught: they have won the title with ${race.roundsLeft} round${race.roundsLeft === 1 ? "" : "s"} to spare`
-      : `${race.clinched.name} finished top and won the title`
-    : `After round ${round}, with ${race.roundsLeft} round${race.roundsLeft === 1 ? "" : "s"} left, ${race.contenders.length === rows.length ? "every club" : list(race.contenders.map((t) => t.name))} can still win the title`;
-  return [
-    {
-      id: `race:${seasonId}:r${round}`,
+  const divisions = [...new Set(all.map((r) => r.division ?? null))];
+  const out: Fact[] = [];
+  for (const d of divisions) {
+    const rows = all.filter((r) => (r.division ?? null) === d);
+    const race = await seasonRace(db, seasonId, rows, round);
+    const prize = d === null ? "the title" : d === 1 ? `the title (${divisionName(d)})` : divisionName(d);
+    const statement = race.clinched
+      ? race.roundsLeft > 0
+        ? `After round ${round}, ${race.clinched.name} can no longer be caught: they have won ${prize} with ${race.roundsLeft} round${race.roundsLeft === 1 ? "" : "s"} to spare`
+        : `${race.clinched.name} finished top and won ${prize}`
+      : `After round ${round}, with ${race.roundsLeft} round${race.roundsLeft === 1 ? "" : "s"} left, ${race.contenders.length === rows.length ? `every club${d === null ? "" : ` in ${divisionName(d)}`}` : list(race.contenders.map((t) => t.name))} can still win ${prize}`;
+    out.push({
+      id: d === null || d === 1 ? `race:${seasonId}:r${round}` : `race:${seasonId}:r${round}:d${d}`,
       kind: "standing",
       statement,
       value: {
@@ -114,10 +127,12 @@ export async function raceFact(db: Db, seasonId: string, round: number): Promise
         roundsLeft: race.roundsLeft,
         contenders: race.contenders.map((t) => t.name),
         clinched: race.clinched?.name ?? null,
+        ...(d === null ? {} : { division: d, divisionName: divisionName(d) }),
       },
       source: { table: "matches", id: `season:${seasonId}` },
-    },
-  ];
+    });
+  }
+  return out;
 }
 
 const ordinal = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;

@@ -22,6 +22,7 @@ import { enqueue } from "../../jobs/queue.ts";
 import { formatCredits } from "../finance/rules.ts";
 import { clubPosition } from "../finance/settle.ts";
 import { teamsAsOf } from "../insolvency/takeover.ts";
+import { divisionName, divisionTables, promotedIn } from "../league/divisions.ts";
 import { scorers, standingRows } from "../league/read.ts";
 import { managerName } from "../mappers.ts";
 import { teamModel } from "../models/display.ts";
@@ -173,6 +174,41 @@ async function champions(db: Db, s: SeasonRow): Promise<NewsStory | null> {
         "matches",
       ),
     );
+  // A divided season (league/divisions.ts): the other divisions' winners, and who goes up and down.
+  const tables = await divisionTables(db, s.id);
+  const promoted = tables ? await promotedIn(db, s.id) : 0;
+  if (tables && promoted) {
+    const name = new Map(rows.map((r) => [r.team.id, r.team.name]));
+    const names = (ids: string[]) => {
+      const xs = ids.map((id) => name.get(id)!);
+      return xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0]!;
+    };
+    for (const [i, t] of tables.entries()) {
+      const d = i + 1;
+      if (d > 1)
+        facts.push(
+          fact(
+            `news:champions:${s.id}:d${d}`,
+            `${name.get(t[0]!)} won ${divisionName(d)}; ${names(t.slice(0, promoted))} are promoted to ${divisionName(d - 1)} for next season`,
+            {
+              division: divisionName(d),
+              winner: name.get(t[0]!),
+              promoted: t.slice(0, promoted).map((id) => name.get(id)),
+            },
+            "seasons",
+          ),
+        );
+      if (d < tables.length)
+        facts.push(
+          fact(
+            `news:champions:${s.id}:d${d}:relegated`,
+            `${names(t.slice(-promoted))} finished in the bottom ${promoted} of ${divisionName(d)} and are relegated to ${divisionName(d + 1)} for next season`,
+            { division: divisionName(d), relegated: t.slice(-promoted).map((id) => name.get(id)) },
+            "seasons",
+          ),
+        );
+    }
+  }
   facts.push(...(await standingFacts(db, s.id, clock.lastRound)), ...(await raceFact(db, s.id, clock.lastRound)));
   const last = clock.kickoffs.get(clock.lastRound);
   return {

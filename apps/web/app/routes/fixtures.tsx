@@ -5,6 +5,7 @@ import { RouteError } from "../components/RouteError";
 import { SectionHeader } from "../components/SectionHeader";
 import { EmptyState } from "../components/States";
 import { apiMaybe, apiOr404, seasonSlugFrom } from "../lib/api.server";
+import { divisionName } from "../lib/divisions";
 import { formatDate } from "../lib/format";
 import { seo } from "../lib/seo";
 import type { Route } from "./+types/fixtures";
@@ -47,27 +48,38 @@ export default function Fixtures({ loaderData }: Route.ComponentProps) {
               {formatDate(r.fixtures[0]?.scheduledAt ?? null, { weekday: true })}
             </span>
           </div>
-          <div className="grid gap-2">
-            {r.fixtures.map((f) => (
-              <div key={f.id} className="grid gap-2">
-                <FixtureCard fixture={f} />
-                {r.round === nextRound && stories[f.id] && (
-                  <StoryCard
-                    story={stories[f.id]!}
-                    mode="before"
-                    max={3}
-                    headingId={`story-${f.id}`}
-                    as="h3"
-                    linkMatchday
-                  />
-                )}
-              </div>
-            ))}
-          </div>
+          {byDivision(r.fixtures).map(([division, fixtures]) => (
+            <div key={division ?? 0} className="grid gap-2 [&+&]:mt-4">
+              {division !== null && (
+                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-text">{divisionName(division)}</h3>
+              )}
+              {fixtures.map((f) => (
+                <div key={f.id} className="grid gap-2">
+                  <FixtureCard fixture={f} />
+                  {r.round === nextRound && stories[f.id] && (
+                    <StoryCard
+                      story={stories[f.id]!}
+                      mode="before"
+                      max={3}
+                      headingId={`story-${f.id}`}
+                      as="h3"
+                      linkMatchday
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          ))}
         </section>
       ))}
     </div>
   );
+}
+
+/** A round's fixtures by division (divisions/1), top division first; one group when the season isn't divided. */
+function byDivision<T extends { division?: number | null }>(fixtures: T[]): Array<[number | null, T[]]> {
+  const keys = [...new Set(fixtures.map((f) => f.division ?? null))].sort((a, b) => (a ?? 0) - (b ?? 0));
+  return keys.map((k) => [k, fixtures.filter((f) => (f.division ?? null) === k)]);
 }
 
 export function ErrorBoundary() {

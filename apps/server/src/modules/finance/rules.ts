@@ -91,8 +91,11 @@ export function finance3Prizes(clubs: number, f = FINANCE_3): number[] {
   });
 }
 
-/** finance/3's numbers for a season of `rounds` (a double round robin of rounds / 2 + 1 clubs). */
-export function finance3(rounds: number, f = FINANCE_3): FinanceRules {
+/**
+ * finance/3's numbers for a season of `rounds` (a double round robin of rounds / 2 + 1 clubs). A
+ * divided season (league/divisions.ts) has more clubs than that: its prize table runs over all of them.
+ */
+export function finance3(rounds: number, f = FINANCE_3, clubs = Math.round(rounds / 2) + 1): FinanceRules {
   const k = REFERENCE_ROUNDS / Math.max(1, rounds);
   const r1000 = (n: number) => Math.round(n / 1000) * 1000;
   return {
@@ -100,7 +103,7 @@ export function finance3(rounds: number, f = FINANCE_3): FinanceRules {
     opening: f.opening,
     distribution: f.distribution,
     result: { win: r1000(f.winSeason / rounds), draw: r1000(f.drawSeason / rounds), loss: 0 },
-    prize: finance3Prizes(Math.round(rounds / 2) + 1, f),
+    prize: finance3Prizes(clubs, f),
     wage: {
       base: RULES.wage.base * k,
       perPoint: RULES.wage.perPoint * k,
@@ -115,8 +118,8 @@ export function finance3(rounds: number, f = FINANCE_3): FinanceRules {
  * fixed; finance/2 scales wages and result income to the season's length; finance/3 also sizes the
  * prize table to the league.
  */
-export function rulesFor(version: string | null | undefined, rounds: number): FinanceRules {
-  if (version === "finance/3") return finance3(rounds);
+export function rulesFor(version: string | null | undefined, rounds: number, clubs?: number): FinanceRules {
+  if (version === "finance/3") return finance3(rounds, FINANCE_3, clubs);
   if (version !== "finance/2") return RULES;
   const k = REFERENCE_ROUNDS / Math.max(1, rounds);
   const r1000 = (n: number) => Math.round((n * k) / 1000) * 1000;
