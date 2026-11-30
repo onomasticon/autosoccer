@@ -311,7 +311,14 @@ describe("divisions/1: a league divided from its second season", () => {
     const all = ScorersResponse.parse(await get("/scorers?league=relay"));
     const two = ScorersResponse.parse(await get("/scorers?league=relay&division=2"));
     expect(all.items.length).toBeGreaterThan(0);
-    expect(two.items.length).toBeGreaterThan(0);
+    // Each division's scorers only count goals in that division's matches (a short test match can have none).
+    const [goals] = await t.db<{ n: number }[]>`
+      select count(*)::int as n from matches m join fixtures f on f.id = m.fixture_id
+      join season_teams st on st.season_id = f.season_id and st.team_id = f.home_team_id and st.division = 2
+      cross join lateral jsonb_array_elements(m.events) g
+      where m.status = 'completed' and g->>'type' = 'goal' and coalesce((g->>'ownGoal')::boolean, false) = false`;
+    expect(two.items.reduce((n, x) => n + x.goals, 0)).toBeLessThanOrEqual(goals!.n);
+    if (goals!.n > 0) expect(two.items.length).toBeGreaterThan(0);
     // Division Two's goals are a part of each player's league goals.
     const total = new Map(all.items.map((x) => [x.playerId, x.goals]));
     for (const x of two.items) if (total.has(x.playerId)) expect(x.goals).toBeLessThanOrEqual(total.get(x.playerId)!);
