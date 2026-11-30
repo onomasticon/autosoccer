@@ -377,7 +377,11 @@ export async function writeNews(
     fixtureId: null,
     teamIds: story.teamIds,
     requireFact: story.lead,
-    publishAt: story.publishAt,
+    // A rewrite goes out now, not back where the story first sat in the news cycle.
+    publishAt:
+      subject.notBefore && new Date(subject.notBefore) > story.publishAt
+        ? new Date(subject.notBefore)
+        : story.publishAt,
     priority: story.priority,
   });
 }
@@ -426,7 +430,12 @@ export function editorialJobHandlers(deps: EditorialDeps) {
     },
     [NEWS_JOB]: async (job: { payload: Record<string, unknown> }) => {
       const p = job.payload as unknown as NewsSubject;
-      const out = await writeNews(deps, { topic: p.topic, seasonId: p.seasonId, teamId: p.teamId ?? null });
+      const out = await writeNews(deps, {
+        topic: p.topic,
+        seasonId: p.seasonId,
+        teamId: p.teamId ?? null,
+        ...(p.notBefore ? { notBefore: p.notBefore } : {}),
+      });
       return { result: out, artifacts: out.status === "published" ? [{ kind: "article", id: out.articleId }] : [] };
     },
     [ROUND_JOB]: async (job: { payload: Record<string, unknown> }) => {

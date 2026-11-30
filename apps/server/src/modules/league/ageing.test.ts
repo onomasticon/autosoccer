@@ -3,7 +3,9 @@ import { createTestDatabase, type TestDatabase } from "@autosoccer/db/testing";
 import { MemoryReplayStore } from "@autosoccer/sim-adapter";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../app.ts";
-import { newsStory } from "../editorial/news.ts";
+import { newsKey, newsStory, rewriteNews } from "../editorial/news.ts";
+import { offlineEditorialLlm } from "../editorial/offline.ts";
+import { writeNews } from "../editorial/service.ts";
 import { AGEING, ageDeltas, ageEffect, developmentRate, retireAndPromote, retires, startingAge } from "./ageing.ts";
 import { develop, MAX_STEP } from "./careers.ts";
 import { rolloverSeason } from "./rollover.ts";
@@ -205,5 +207,38 @@ describe("ageing through the season lifecycle", () => {
     const text = stories.flatMap((s) => s!.facts.map((f) => f.statement)).join("\n");
     expect(text).toMatch(/retires at 3\d after \d+ seasons? in the league, with \d+ league goals?/);
     expect(text).toMatch(/promote .+, 1[789], a (goalkeeper|defender|midfielder|forward) from their academy/);
+  });
+
+  it("names a club renamed since as it was and as it is now; an operator can have the story rewritten", async () => {
+    // A club that lost a player in the first rollover takes a new name from the season after.
+    const [r] = await t.db<{ team_id: string; name: string }[]>`
+      select p.team_id, t.name from players p join teams t on t.id = p.team_id
+      where p.retired_season_id = ${seasons[0]!} limit 1`;
+    await t.db`update teams set name = 'Renamed Rovers' where id = ${r!.team_id}`;
+    await t.db`insert into team_identities (team_id, from_season_id, name, short_name, city, primary_color, secondary_color, crest, reason, memo)
+      select id, ${seasons[1]!}, 'Renamed Rovers', 'RNR', city, primary_color, secondary_color, crest, 'rebrand', 'test' from teams where id = ${r!.team_id}`;
+    const subject = { topic: "retirements" as const, seasonId: seasons[1]! };
+    const story = await newsStory(t.db, subject);
+    const retired = story!.facts.filter(
+      (f) => f.id.includes(":retired:") && (f.value as { clubNow: string }).clubNow === "Renamed Rovers",
+    );
+    expect(retired.length).toBeGreaterThan(0);
+    for (const f of retired) expect(f.statement).toContain(`${r!.name}'s (now Renamed Rovers)`.replace("s's", "s'"));
+
+    // Written once, then rewritten: the first version is withdrawn, the new one goes out now.
+    const deps = { db: t.db, llm: offlineEditorialLlm("claude-sonnet-5-5") };
+    const first = await writeNews(deps, subject);
+    expect(first.status).toBe("published");
+    expect(await rewriteNews(t.db, subject)).toBe(1);
+    const [job] = await t.db<
+      { payload: { notBefore?: string } }[]
+    >`select payload from jobs where idempotency_key = ${newsKey(subject)}`;
+    const before = Date.now();
+    const second = await writeNews(deps, { ...subject, notBefore: job!.payload.notBefore });
+    expect(second.status).toBe("published");
+    const rows = await t.db<{ status: string; published_at: Date | null }[]>`
+      select status, published_at from articles where kind = 'news' and topic = 'retirements' and season_id = ${seasons[1]!} order by created_at`;
+    expect(rows.map((x) => x.status)).toEqual(["rejected", "published"]);
+    expect(rows[1]!.published_at!.getTime()).toBeGreaterThanOrEqual(before - 60_000);
   });
 });
