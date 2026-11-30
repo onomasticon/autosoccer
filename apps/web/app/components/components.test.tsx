@@ -129,6 +129,24 @@ describe("match cards", () => {
     expect(screen.getByRole("group", { name: "Saltmarsh Athletic versus Harbour City" })).toBeTruthy();
     await expectNoAxeViolations(container);
   });
+
+  it("show each club's AI model under its name on a fixture card", async () => {
+    const opus = {
+      slug: "anthropic/claude-opus-5-5",
+      name: "Claude Opus 5.5",
+      provider: "anthropic",
+      providerName: "Anthropic",
+    };
+    const haiku = { ...opus, slug: "anthropic/claude-haiku-5-5", name: "Claude Haiku 5.5" };
+    const f = mockFixtures[4]!;
+    const { container } = inRouter(
+      <FixtureCard fixture={{ ...f, home: { ...f.home, model: opus }, away: { ...f.away, model: haiku } }} />,
+    );
+    const marks = screen.getAllByTestId("model-mark");
+    expect(marks.map((m) => m.textContent)).toEqual(["Claude Opus 5.5", "Claude Haiku 5.5"]);
+    expect(marks[0]!.querySelector("img")!.getAttribute("src")).toBe("/model-icons/anthropic.svg");
+    await expectNoAxeViolations(container);
+  });
 });
 
 describe("editorial components", () => {

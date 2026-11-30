@@ -1,6 +1,7 @@
 import type { FixtureView } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { formatDate } from "../lib/format";
+import { ModelMark } from "./ModelMark";
 import { StatusChip } from "./StatusChip";
 import { TeamBadge } from "./TeamBadge";
 
@@ -98,10 +99,13 @@ export function FixtureCard({ fixture }: { fixture: FixtureView }) {
   const inner = (
     <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
       <div className="flex min-w-0 items-center justify-end gap-2 text-right">
-        <span
-          className={`truncate text-sm sm:text-base ${(s && s.home > s.away) || awarded === fixture.home.id ? "font-bold" : ""}`}
-        >
-          {fixture.home.name}
+        <span className="flex min-w-0 flex-col items-end leading-tight">
+          <span
+            className={`max-w-full truncate text-sm sm:text-base ${(s && s.home > s.away) || awarded === fixture.home.id ? "font-bold" : ""}`}
+          >
+            {fixture.home.name}
+          </span>
+          <ModelMark model={fixture.home.model} size={12} className="max-w-full text-[11px] text-muted-text" />
         </span>
         <TeamBadge team={fixture.home} size="sm" decorative />
       </div>
@@ -131,10 +135,13 @@ export function FixtureCard({ fixture }: { fixture: FixtureView }) {
       </div>
       <div className="flex min-w-0 items-center gap-2">
         <TeamBadge team={fixture.away} size="sm" decorative />
-        <span
-          className={`truncate text-sm sm:text-base ${(s && s.away > s.home) || awarded === fixture.away.id ? "font-bold" : ""}`}
-        >
-          {fixture.away.name}
+        <span className="flex min-w-0 flex-col items-start leading-tight">
+          <span
+            className={`max-w-full truncate text-sm sm:text-base ${(s && s.away > s.home) || awarded === fixture.away.id ? "font-bold" : ""}`}
+          >
+            {fixture.away.name}
+          </span>
+          <ModelMark model={fixture.away.model} size={12} className="max-w-full text-[11px] text-muted-text" />
         </span>
       </div>
     </div>
