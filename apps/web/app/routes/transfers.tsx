@@ -17,8 +17,9 @@ import type { Route } from "./+types/transfers";
 
 /**
  * The transfers of a league's season: the player market (transfer/2: recruitment, contracts, free
- * agency, forced auctions) for a league that has one, else the transfer window (transfer/1: fees
- * between clubs). The current league's newest season by default; earlier leagues and seasons by filter.
+ * agency, forced auctions) for a league that has one, and the transfer window (fees between clubs:
+ * transfer/1, or transfer/2's fee window with refusals and counter-offers) when the season has one.
+ * The current league's newest season by default; earlier leagues and seasons by filter.
  */
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -31,14 +32,13 @@ export async function loader({ request }: Route.LoaderArgs) {
   const season = seasons.find((s) => s.season.slug === url.searchParams.get("season"))?.season ?? seasons[0]?.season;
   if (!season)
     return { leagues, league, seasons, season: null, market: null, window: null, divisions: [], division: null };
-  const [market, standings] = await Promise.all([
+  const [market, standings, fees] = await Promise.all([
     apiMaybe<SeasonMarketResponse>(`/api/v1/seasons/${season.slug}/market`),
     apiMaybe<StandingsResponse>(`/api/v1/seasons/${season.slug}/standings`),
+    apiMaybe<TransferWindowResponse>(`/api/v1/transfers?season=${encodeURIComponent(season.slug)}`),
   ]);
   const hasMarket = !!market && (market.windows.length > 0 || market.auctions.length > 0);
-  const window = hasMarket
-    ? null
-    : await apiMaybe<TransferWindowResponse>(`/api/v1/transfers?season=${encodeURIComponent(season.slug)}`);
+  const window = fees?.window ? fees : null;
   // A divided season: each club's division, to filter the moves by.
   const divisions = (standings?.divisions ?? []).map((d) => ({
     division: d.division,
@@ -55,6 +55,16 @@ export const meta: Route.MetaFunction = ({ data }) =>
     data?.season ? `${data.season.name} transfers` : "Transfers",
     "Who signed, renewed, left and was sold, with each AI manager's stated reasons.",
   );
+
+/** A transfer window's bids limited to the clubs of one division (the buying or the selling club). */
+export function bidsInDivision(data: TransferWindowResponse, teams: string[]): TransferWindowResponse {
+  const ids = new Set(teams);
+  return {
+    ...data,
+    bids: data.bids.filter((b) => ids.has(b.seller.id) || ids.has(b.buyer.id)),
+    listings: data.listings.filter((l) => ids.has(l.team.id)),
+  };
+}
 
 /** A market's moves and auctions limited to the clubs of one division (the club a player joined, or left). */
 export function inDivision(market: SeasonMarketResponse, teams: string[]): SeasonMarketResponse {
@@ -107,7 +117,7 @@ export default function Transfers({ loaderData }: Route.ComponentProps) {
             }))}
           />
         )}
-        {market && divisions.length > 0 && (
+        {(market || window) && divisions.length > 0 && (
           <FilterTabs
             label="Division"
             options={[
@@ -133,12 +143,27 @@ export default function Transfers({ loaderData }: Route.ComponentProps) {
       </div>
       {!season ? (
         <EmptyState title="No seasons yet" />
-      ) : market ? (
-        <SeasonMarket data={shown ? inDivision(market, shown.teams) : market} />
-      ) : window ? (
-        <TransferWindow data={window} />
-      ) : (
+      ) : !market && !window ? (
         <EmptyState title="No transfers this season">This season had no transfer window.</EmptyState>
+      ) : (
+        <>
+          {window && (
+            <section aria-labelledby="fees" className="space-y-3">
+              {market && (
+                <SectionHeader id="fees" title="Transfer fees" meta="Players sold between clubs" tone="coral" />
+              )}
+              <TransferWindow data={shown ? bidsInDivision(window, shown.teams) : window} />
+            </section>
+          )}
+          {market && (
+            <section aria-labelledby="market" className="space-y-3">
+              {window && (
+                <SectionHeader id="market" title="Contracts" meta="Signings, renewals and releases" tone="violet" />
+              )}
+              <SeasonMarket data={shown ? inDivision(market, shown.teams) : market} />
+            </section>
+          )}
+        </>
       )}
     </div>
   );

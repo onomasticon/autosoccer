@@ -1,5 +1,6 @@
 /**
- * Transfer window ("transfer-window/1"): the market between two seasons (transfer/1). Listings,
+ * Transfer window ("transfer-window/1"): the market between two seasons (transfer/1), and transfer/2's
+ * fee window (bids, refusals and counter-offers). Listings,
  * every bid with its fee, status and both clubs' stated reasons, and the deals that settled. Fees
  * are fictional credits (Ȼ) from the club treasury (club-finances/1).
  */
@@ -9,8 +10,23 @@ import { Team } from "./domain.ts";
 
 export const TRANSFERS_CONTRACT = "transfer-window/1";
 
-export const TransferPhase = z.enum(["listing", "bidding", "replying", "closed"]);
-export const BidStatus = z.enum(["pending", "accepted", "rejected", "lapsed", "outbid", "completed", "failed"]);
+export const TransferPhase = z.enum(["listing", "bidding", "replying", "answering", "closed"]);
+/**
+ * 'rejected': the seller refused (transfer/2: not for sale at any price). 'countered': the seller
+ * asked for a different fee and the bidder hasn't answered yet; 'withdrawn': the bidder declined the
+ * counter.
+ */
+export const BidStatus = z.enum([
+  "pending",
+  "accepted",
+  "rejected",
+  "countered",
+  "withdrawn",
+  "lapsed",
+  "outbid",
+  "completed",
+  "failed",
+]);
 export type BidStatus = z.infer<typeof BidStatus>;
 
 const PlayerRef = z.object({ id: Id, name: z.string(), position: Position, overall: z.number().int() });
@@ -20,7 +36,14 @@ export const TransferBid = z.object({
   player: PlayerRef,
   seller: Team,
   buyer: Team,
+  /** The fee bid. */
   fee: z.number().int().positive(),
+  /** The selling club's counter-offer, if it countered (transfer/2). */
+  counterFee: z.number().int().positive().nullable(),
+  /** The fee the deal was agreed at: the bid, or the counter the bidder accepted. */
+  agreedFee: z.number().int().positive().nullable(),
+  /** The bidding manager's stated reason for accepting or declining a counter. */
+  buyerAnswer: z.string().nullable(),
   /** The player's wage per round at the buying club (finance rules, at this season's rating). */
   wage: z.number().int().nonnegative(),
   status: BidStatus,

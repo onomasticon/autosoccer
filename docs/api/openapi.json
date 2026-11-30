@@ -25363,6 +25363,7 @@
                       "listing",
                       "bidding",
                       "replying",
+                      "answering",
                       "closed"
                     ]
                   },
@@ -25935,6 +25936,40 @@
                   "exclusiveMinimum": 0,
                   "maximum": 9007199254740991
                 },
+                "counterFee": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "agreedFee": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "buyerAnswer": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "wage": {
                   "type": "integer",
                   "minimum": 0,
@@ -25946,6 +25981,8 @@
                     "pending",
                     "accepted",
                     "rejected",
+                    "countered",
+                    "withdrawn",
                     "lapsed",
                     "outbid",
                     "completed",
@@ -26001,6 +26038,9 @@
                 "seller",
                 "buyer",
                 "fee",
+                "counterFee",
+                "agreedFee",
+                "buyerAnswer",
                 "wage",
                 "status",
                 "buyerReason",

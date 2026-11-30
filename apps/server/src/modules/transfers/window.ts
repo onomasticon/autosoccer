@@ -13,6 +13,10 @@
  * released while a window is open (advanceSeason closes it first). A manager who is unavailable
  * (failed run, exhausted compute budget, or a reply after the phase ended) simply doesn't list,
  * doesn't bid, or keeps the player: unanswered offers lapse at the deadline.
+ *
+ * transfer/2 seasons have a fee window too, once the preseason market window has closed (rules.ts
+ * TRANSFER_2.fees): bidding, then replying (accept, refuse outright, or counter with a fee), then
+ * answering (each bidder accepts a counter or walks away). No listings.
  */
 import type { Db } from "@autosoccer/db";
 import { enqueue } from "../../jobs/queue.ts";
@@ -40,37 +44,47 @@ import {
 } from "./market.ts";
 import {
   BidDecision,
+  CounterAnswer,
   ListingDecision,
+  NegotiatedReply,
   ReplyDecision,
-  TRANSFER_TASKS,
   type TransferFacts,
   type TransferPhase,
   type TransferPlayerFact,
   transferPrompt,
   transferSystem,
+  transferTask,
 } from "./prompts.ts";
-import { minSquad, TRANSFER, TRANSFER_RULE } from "./rules.ts";
+import { minSquad, TRANSFER, TRANSFER_2, TRANSFER_RULE, windowLimits, windowPhases } from "./rules.ts";
 import { settleWindow } from "./settle.ts";
 
 export const TRANSFER_JOB = "manager.transfer";
 export const transferKey = (windowId: string, phase: TransferPhase, teamId: string) =>
   `${TRANSFER_JOB}:${windowId}:${phase}:${teamId}`;
 
-const PHASES = TRANSFER.window.phases;
-
 /**
  * Opens the window for a season if it qualifies: it has a transfer rule, hasn't kicked off, and
- * follows a completed season with club finances. Idempotent (one window per season).
+ * follows a completed season with club finances. A transfer/2 season's fee window also waits for its
+ * preseason market window (renewals and free agency) to close. Idempotent (one window per season).
  */
 export async function openWindow(db: Db, seasonId: string, now = new Date()): Promise<WindowRow | null> {
   const [s] = await db<{ id: string; status: string; transfer_rule: string | null; starts_at: Date | null }[]>`
     select id, status, transfer_rule, starts_at from seasons where id = ${seasonId}`;
-  // transfer/1 only: transfer/2 seasons use market windows (contracts/scheduler.ts).
-  if (s?.transfer_rule !== TRANSFER_RULE || s.status !== "scheduled") return null;
+  if (!s) return null;
+  const fees = s.transfer_rule === TRANSFER_2.version;
+  if (!fees && (s.transfer_rule !== TRANSFER_RULE || s.status !== "scheduled")) return null;
+  // A transfer/2 season is 'active' from its preseason window; nothing is released before round 1.
+  if (fees && s.status !== "scheduled" && s.status !== "active") return null;
   const [existing] = await db<WindowRow[]>`select * from transfer_windows where season_id = ${seasonId}`;
   if (existing) return existing;
   const [released] = await db`select 1 from fixtures where season_id = ${seasonId} and status <> 'scheduled' limit 1`;
   if (released) return null;
+  if (fees) {
+    const [pre] = await db<{ phase: string }[]>`
+      select phase from market_windows where season_id = ${seasonId} and kind = 'preseason'`;
+    if (pre && pre.phase !== "closed") return null;
+  }
+  const PHASES = windowPhases(s.transfer_rule!);
   const prev = await previousSeason(db, seasonId);
   if (!prev || prev.status !== "completed" || !prev.finance_rule) return null;
   const [first] = await db<{ at: Date | null }[]>`
@@ -83,7 +97,7 @@ export async function openWindow(db: Db, seasonId: string, now = new Date()): Pr
   const phaseEnds = new Date(now.getTime() + (deadline.getTime() - now.getTime()) / PHASES.length);
   const [w] = await db<WindowRow[]>`
     insert into transfer_windows (season_id, rule, opens_at, deadline, phase, phase_ends_at)
-    values (${seasonId}, ${s.transfer_rule}, ${now}, ${deadline}, 'listing', ${phaseEnds})
+    values (${seasonId}, ${s.transfer_rule}, ${now}, ${deadline}, ${PHASES[0]!}, ${phaseEnds})
     on conflict (season_id) do nothing returning *`;
   return w ?? (await db<WindowRow[]>`select * from transfer_windows where season_id = ${seasonId}`)[0]!;
 }
@@ -106,6 +120,11 @@ async function enqueuePhase(db: Db, w: WindowRow, phase: TransferPhase) {
       const [has] = await db`
         select 1 from transfer_bids where window_id = ${w.id} and seller_team_id = ${team_id} and status = 'pending' limit 1`;
       if (!has) continue; // nothing to reply to
+    }
+    if (phase === "answering") {
+      const [has] = await db`
+        select 1 from transfer_bids where window_id = ${w.id} and buyer_team_id = ${team_id} and status = 'countered' limit 1`;
+      if (!has) continue; // no counter-offers to answer
     }
     await enqueue(db, {
       kind: TRANSFER_JOB,
@@ -134,6 +153,9 @@ export async function advanceWindow(
   opts: { now?: Date; force?: boolean; faults?: SettleFaults } = {},
 ): Promise<WindowState> {
   const now = opts.now ?? new Date();
+  const first = await windowById(db, windowId);
+  if (!first) return { state: "none" };
+  const PHASES = windowPhases(first.rule);
   for (let step = 0; step < PHASES.length + 1; step++) {
     const w = await windowById(db, windowId);
     if (!w) return { state: "none" };
@@ -173,6 +195,10 @@ async function closeWindow(db: Db, w: WindowRow, faults?: SettleFaults) {
   await db`update transfer_bids set status = 'lapsed', decided_at = now(),
       seller_reason = coalesce(seller_reason, 'No reply by the deadline: the player stays.')
     where window_id = ${w.id} and status = 'pending'`;
+  // Counter-offers the bidder never answered lapse too.
+  await db`update transfer_bids set status = 'lapsed', decided_at = now(),
+      buyer_answer = coalesce(buyer_answer, 'No answer to the counter-offer by the deadline: the player stays.')
+    where window_id = ${w.id} and status = 'countered'`;
   const summary = await settleWindow(db, w, faults);
   await db`update transfer_windows set phase = 'closed', closed_at = now(), summary = ${db.json(summary as never)}
     where id = ${w.id} and phase <> 'closed'`;
@@ -215,6 +241,7 @@ export async function transferFacts(
   teamId: string,
   manager: ManagerRow,
 ): Promise<{ facts: TransferFacts; market: Market; club: ClubState; offers: Map<string, string> }> {
+  const limits = windowLimits(w.rule);
   const market = await loadMarket(db, w);
   const club = market.clubs.get(teamId);
   if (!club) throw new PermanentJobError("club is not in this season");
@@ -227,14 +254,13 @@ export async function transferFacts(
   const offers = new Map<string, string>(); // label → bid id
   const facts: TransferFacts = {
     phase,
+    rule: w.rule,
     manager: { name: manager.name, persona: manager.persona, philosophy: manager.philosophy, memory: manager.memory },
     team: { name: club.name },
     format: { playersPerTeam: market.size },
     window: { season: market.seasonName, deadline: w.deadline.toISOString() },
     rules: {
-      maxListings: TRANSFER.maxListings,
-      maxBids: TRANSFER.maxBids,
-      minFee: TRANSFER.minFee,
+      ...limits,
       minSquad: minSquad(market.size),
       maxSquad: TRANSFER.squad.max,
       goalkeepers: TRANSFER.squad.goalkeepers,
@@ -276,6 +302,35 @@ export async function transferFacts(
       };
     });
   }
+  if (phase === "answering") {
+    const bids = await db<
+      {
+        id: string;
+        player_id: string;
+        seller_team_id: string;
+        fee: string;
+        counter_fee: string;
+        seller_reason: string | null;
+      }[]
+    >`
+      select id, player_id, seller_team_id, fee::text, counter_fee::text, seller_reason from transfer_bids
+      where window_id = ${w.id} and buyer_team_id = ${teamId} and status = 'countered'
+      order by created_at, id`;
+    facts.counters = bids.map((b, i) => {
+      const label = `C${i + 1}`;
+      offers.set(label, b.id);
+      const p = market.players.get(b.player_id)!;
+      return {
+        label,
+        ref: p.ref,
+        player: p.name,
+        seller: market.clubs.get(b.seller_team_id)?.name ?? "another club",
+        bid: Number(b.fee),
+        counter: Number(b.counter_fee),
+        sellerReason: b.seller_reason ?? "",
+      };
+    });
+  }
   return { facts, market, club, offers };
 }
 
@@ -292,7 +347,7 @@ async function apply(
   phase: TransferPhase,
   teamId: string,
   runId: string,
-  output: ListingDecision | BidDecision | ReplyDecision,
+  output: ListingDecision | BidDecision | ReplyDecision | NegotiatedReply | CounterAnswer,
   ctx: { market: Market; club: ClubState; offers: Map<string, string> },
 ): Promise<{ late: boolean; stored: number; dropped: string[] }> {
   return db.begin(async (tx) => {
@@ -301,6 +356,28 @@ async function apply(
     const dropped: string[] = [];
     let stored = 0;
     const { market, club } = ctx;
+    const limits = windowLimits(w.rule);
+    if (phase === "answering") {
+      const d = output as CounterAnswer;
+      const answered = new Map<string, { decision: "accept" | "decline"; reason: string }>();
+      for (const x of d.answers) {
+        const id = ctx.offers.get(x.counter.trim().toUpperCase());
+        if (!id) dropped.push(`${x.counter}: no such counter-offer`);
+        else if (!answered.has(id)) answered.set(id, { decision: x.decision, reason: x.reason });
+      }
+      const bids = await tx<{ id: string }[]>`
+        select id from transfer_bids where window_id = ${w.id} and buyer_team_id = ${teamId} and status = 'countered'`;
+      for (const b of bids) {
+        const a = answered.get(b.id);
+        const accept = a?.decision === "accept";
+        await tx`update transfer_bids set status = ${accept ? "accepted" : "withdrawn"},
+            agreed_fee = ${accept ? tx`counter_fee` : null}, decided_at = now(), buyer_answer_run_id = ${runId},
+            buyer_answer = ${a?.reason ?? "No answer given: the bid is withdrawn."}
+          where id = ${b.id} and status = 'countered'`;
+        stored++;
+      }
+      return { late: false, stored, dropped };
+    }
     if (phase === "listing") {
       const d = output as ListingDecision;
       for (const l of d.listings.slice(0, TRANSFER.maxListings)) {
@@ -322,10 +399,10 @@ async function apply(
       let room = TRANSFER.squad.max - club.squad.length;
       for (const b of d.bids) {
         const p = byRef.get(b.player.trim().toUpperCase());
-        if (stored >= TRANSFER.maxBids) dropped.push(`${b.player}: only ${TRANSFER.maxBids} bids allowed`);
+        if (stored >= limits.maxBids) dropped.push(`${b.player}: only ${limits.maxBids} bids allowed`);
         else if (!p) dropped.push(`${b.player}: no such player`);
         else if (p.teamId === teamId) dropped.push(`${b.player}: already your player`);
-        else if (b.fee < TRANSFER.minFee) dropped.push(`${b.player}: below the minimum bid`);
+        else if (b.fee < limits.minFee) dropped.push(`${b.player}: below the minimum bid`);
         else if (b.fee > club.cash)
           dropped.push(`${b.player}: more than your cash (Ȼ${club.cash.toLocaleString("en-GB")})`);
         else if (room <= 0) dropped.push(`${b.player}: your squad would exceed ${TRANSFER.squad.max}`);
@@ -339,12 +416,24 @@ async function apply(
         }
       }
     } else {
-      const d = output as ReplyDecision;
-      const decided = new Map<string, { decision: "accept" | "reject"; reason: string }>();
+      // transfer/1 answers accept/reject; transfer/2 accept/refuse/counter (a counter at or below the bid
+      // is an acceptance of the bid; a counter without a fee is a refusal).
+      const d = output as ReplyDecision | NegotiatedReply;
+      const decided = new Map<
+        string,
+        { decision: "accept" | "reject" | "counter"; reason: string; counterFee: number | null }
+      >();
       for (const x of d.decisions) {
         const id = ctx.offers.get(x.offer.trim().toUpperCase());
         if (!id) dropped.push(`${x.offer}: no such offer`);
-        else if (!decided.has(id)) decided.set(id, { decision: x.decision, reason: x.reason });
+        else if (!decided.has(id)) {
+          const counterFee = "counterFee" in x ? x.counterFee : null;
+          const decision = x.decision === "refuse" ? "reject" : x.decision;
+          if (decision === "counter" && !counterFee) {
+            dropped.push(`${x.offer}: a counter needs a fee (refused instead)`);
+            decided.set(id, { decision: "reject", reason: x.reason, counterFee: null });
+          } else decided.set(id, { decision, reason: x.reason, counterFee });
+        }
       }
       const bids = await tx<{ id: string; player_id: string; fee: string; created_at: Date; buyer_slug: string }[]>`
         select b.id, b.player_id, b.fee::text, b.created_at, t.slug as buyer_slug from transfer_bids b
@@ -352,6 +441,10 @@ async function apply(
         where b.window_id = ${w.id} and b.seller_team_id = ${teamId} and b.status = 'pending'`;
       // Tie resolution: at most one accepted offer per player — the highest fee, then the earliest
       // bid, then the buying club's slug. Acceptances that would break the squad rules are refused.
+      for (const b of bids) {
+        const x = decided.get(b.id);
+        if (x?.decision === "counter" && (x.counterFee ?? 0) <= Number(b.fee)) x.decision = "accept";
+      }
       const accepted = bids
         .filter((b) => decided.get(b.id)?.decision === "accept")
         .sort(
@@ -380,9 +473,20 @@ async function apply(
       for (const b of bids) {
         const dec = decided.get(b.id);
         const won = winner.get(b.player_id);
-        const status = won === b.id ? "accepted" : won ? "outbid" : "rejected";
+        let status = won === b.id ? "accepted" : won ? "outbid" : "rejected";
+        let counter: number | null = null;
+        if (!won && dec?.decision === "counter") {
+          const p = market.players.get(b.player_id)!;
+          const problem = squadProblem(club.squad, market.size, { out: [...leaving, p] });
+          if (problem) outcome.set(b.id, `refused under squad rules: ${problem}`);
+          else {
+            status = "countered";
+            counter = dec.counterFee;
+          }
+        }
         await tx`update transfer_bids set status = ${status}, decided_at = now(), seller_run_id = ${runId},
-            seller_reason = ${dec?.reason ?? "No decision given: the player stays."}, outcome = ${outcome.get(b.id) ?? null}
+            seller_reason = ${dec?.reason ?? "No decision given: the player stays."}, outcome = ${outcome.get(b.id) ?? null},
+            counter_fee = ${counter}, agreed_fee = ${status === "accepted" ? tx`fee` : null}
           where id = ${b.id} and status = 'pending'`;
         stored++;
       }
@@ -391,7 +495,14 @@ async function apply(
   });
 }
 
-const SCHEMAS = { listing: ListingDecision, bidding: BidDecision, replying: ReplyDecision } as const;
+const SCHEMAS = {
+  listing: ListingDecision,
+  bidding: BidDecision,
+  replying: ReplyDecision,
+  answering: CounterAnswer,
+} as const;
+const schemaFor = (phase: TransferPhase, rule: string) =>
+  phase === "replying" && rule === TRANSFER_2.version ? NegotiatedReply : SCHEMAS[phase];
 
 /** One manager's decision for one phase: grounded facts → model → validate → store. */
 export async function runTransferDecision(
@@ -439,8 +550,8 @@ export async function runTransferDecision(
     const res = await llm.complete({
       system,
       prompt,
-      schema: SCHEMAS[phase] as never,
-      task: TRANSFER_TASKS[phase],
+      schema: schemaFor(phase, w.rule) as never,
+      task: transferTask(phase, w.rule),
       context: ctx.facts,
       maxTokens: deps.maxOutputTokens ?? 4000,
     });
@@ -498,9 +609,15 @@ export function transferJobHandlers(deps: ManagerDeps) {
 
 /** Scheduler hook: opens a qualifying upcoming season's window and moves every open window along. */
 export async function tickTransfers(db: Db, opts: { now?: Date } = {}) {
+  // transfer/1 seasons before kick-off, and transfer/2 seasons (scheduled, or active in preseason) for the fee window.
   const upcoming = await db<{ id: string }[]>`
     select s.id from seasons s join leagues l on l.id = s.league_id
-    where s.status = 'scheduled' and s.transfer_rule = ${TRANSFER_RULE} and l.status = 'active' order by s.created_at`;
+    where l.status = 'active' and (
+      (s.status = 'scheduled' and s.transfer_rule = ${TRANSFER_RULE}) or
+      (s.status in ('scheduled', 'active') and s.transfer_rule = ${TRANSFER_2.version}
+        and not exists (select 1 from transfer_windows w where w.season_id = s.id)
+        and not exists (select 1 from fixtures f where f.season_id = s.id and f.status <> 'scheduled')))
+    order by s.created_at`;
   for (const s of upcoming) await openWindow(db, s.id, opts.now);
   const open = await db<{ id: string }[]>`select id from transfer_windows where phase <> 'closed' order by created_at`;
   const out: WindowState[] = [];

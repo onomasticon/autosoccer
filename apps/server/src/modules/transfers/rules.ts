@@ -32,7 +32,7 @@ export const TRANSFER = {
   },
 } as const;
 
-export type WindowPhase = (typeof TRANSFER.window.phases)[number] | "closed";
+export type WindowPhase = (typeof TRANSFER.window.phases)[number] | "answering" | "closed";
 
 /** Fewest players a squad may keep for a team size (7-a-side: 9). */
 export const minSquad = (playersPerTeam: number) => playersPerTeam + TRANSFER.squad.reservesAtLeast;
@@ -56,6 +56,11 @@ export function guideFee(overall: number, goalsLastSeason = 0): number {
  *    sale with no veto. Off by default: in the harness it let rich clubs pick up listed players
  *    cheaply and concentrated money (Gini 0.47 against 0.41 without), for little extra liquidity.
  *  - Two windows a season: preseason and midseason (calendar/1).
+ *  - Fees (added for the Founders League's season 2): a fee window between clubs once the preseason
+ *    market window has closed. Clubs bid for other clubs' players; the seller accepts, refuses outright
+ *    (not for sale at any price) or counters with its own fee; the bidder accepts the counter or walks
+ *    away. Accepted deals settle at the deadline (transfer/1's settlement), and the player's contract
+ *    moves with him, at the same wage and term.
  */
 export const TRANSFER_2 = {
   version: "transfer/2",
@@ -69,4 +74,21 @@ export const TRANSFER_2 = {
   midseasonWindow: true,
   /** Renewal: a club keeps (at least) its best players by rating, and young players worth developing. */
   renewal: { keepBest: 10, keepYoungUpTo: 23 },
+  fees: {
+    /** Bidding, the sellers' replies (accept, refuse or counter), then the bidders' answers to counters. */
+    phases: ["bidding", "replying", "answering"] as const,
+    /** Bids a club may make per window (one per player). */
+    maxBids: 2,
+    minFee: TRANSFER.minFee,
+  },
 } as const;
+
+/** The phases of a transfer window under its rule. */
+export const windowPhases = (rule: string): readonly Exclude<WindowPhase, "closed">[] =>
+  rule === TRANSFER_2.version ? TRANSFER_2.fees.phases : TRANSFER.window.phases;
+
+/** A window's bid allowance and listings under its rule (transfer/2's fee window has no listings). */
+export const windowLimits = (rule: string) =>
+  rule === TRANSFER_2.version
+    ? { maxListings: 0, maxBids: TRANSFER_2.fees.maxBids, minFee: TRANSFER_2.fees.minFee }
+    : { maxListings: TRANSFER.maxListings, maxBids: TRANSFER.maxBids, minFee: TRANSFER.minFee };

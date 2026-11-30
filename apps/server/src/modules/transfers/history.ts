@@ -54,7 +54,7 @@ export async function completedDeals(
     }[]
   >`
     select b.id, s.id as season_id, s.slug, s.name, p.id as player_id, p.name as player, p.position,
-      b.seller_team_id as seller, b.buyer_team_id as buyer, b.fee::text, b.buyer_reason, b.seller_reason,
+      b.seller_team_id as seller, b.buyer_team_id as buyer, coalesce(b.agreed_fee, b.fee)::text as fee, b.buyer_reason, b.seller_reason,
       (select name from manager_agents m where m.team_id = b.buyer_team_id) as buyer_manager,
       (select name from manager_agents m where m.team_id = b.seller_team_id) as seller_manager,
       b.settled_at
@@ -64,7 +64,7 @@ export async function completedDeals(
       and (${where.teamId ?? null}::uuid is null or ${where.teamId ?? null}::uuid in (b.seller_team_id, b.buyer_team_id))
       and (${where.playerId ?? null}::uuid is null or b.player_id = ${where.playerId ?? null}::uuid)
       and (${where.seasonId ?? null}::uuid is null or s.id = ${where.seasonId ?? null}::uuid)
-    order by s.created_at desc, b.fee desc limit ${limit}`;
+    order by s.created_at desc, coalesce(b.agreed_fee, b.fee) desc limit ${limit}`;
   const names = new Map<string, Map<string, Team>>();
   const asOf = async (seasonId: string) => {
     if (!names.has(seasonId)) names.set(seasonId, await teamsAsOf(db, seasonId));

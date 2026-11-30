@@ -82,8 +82,8 @@ export async function previousSeason(db: Db, seasonId: string) {
 }
 
 export async function loadMarket(db: Db, window: WindowRow): Promise<Market> {
-  const [season] = await db<{ id: string; name: string; players_per_team: number }[]>`
-    select id, name, players_per_team from seasons where id = ${window.season_id}`;
+  const [season] = await db<{ id: string; name: string; players_per_team: number; transfer_rule: string | null }[]>`
+    select id, name, players_per_team, transfer_rule from seasons where id = ${window.season_id}`;
   const size = season!.players_per_team as TeamSize;
   const prev = await previousSeason(db, window.season_id);
   const snapshot = await seasonRatings(db, window.season_id);
@@ -97,6 +97,18 @@ export async function loadMarket(db: Db, window: WindowRow): Promise<Market> {
   const rows = await db<PlayerRow[]>`
     select p.* from players p join season_teams st on st.team_id = p.team_id
     where st.season_id = ${window.season_id} and p.retired_season_id is null order by p.team_id, p.shirt_number`;
+  const [r] = await db<{ n: number }[]>`
+    select count(distinct round)::int as n from fixtures where season_id = ${window.season_id}`;
+  const rounds = r?.n ?? 0;
+  // transfer/2 pays contracts: a round's share of each player's contract wage (finance/settle.ts).
+  const contractWage = new Map<string, number>();
+  if (season!.transfer_rule === "transfer/2")
+    for (const c of await db<{ player_id: string; wage: string }[]>`
+      select c.player_id, c.wage_per_season::text as wage from player_contracts c
+      join players p on p.id = c.player_id and p.team_id = c.team_id
+      join season_teams st on st.team_id = c.team_id and st.season_id = ${window.season_id}
+      where c.status = 'active'`)
+      contractWage.set(c.player_id, Math.round(Number(c.wage) / Math.max(1, rounds)));
   const players = new Map<string, MarketPlayer>();
   for (const row of rows) {
     const p = ratedPlayer(row, snapshot);
@@ -109,14 +121,11 @@ export async function loadMarket(db: Db, window: WindowRow): Promise<Market> {
       shirt: p.shirtNumber,
       position: p.position,
       overall: p.overall,
-      wage: wageFor(p.overall, FINANCE),
+      wage: contractWage.get(p.id) ?? wageFor(p.overall, FINANCE),
       guide: guideFee(p.overall, rec?.goals ?? 0),
       lastSeason: rec,
     });
   }
-  const [r] = await db<{ n: number }[]>`
-    select count(distinct round)::int as n from fixtures where season_id = ${window.season_id}`;
-  const rounds = r?.n ?? 0;
   const cash = new Map(
     (
       await db<{ team_id: string; b: string }[]>`
