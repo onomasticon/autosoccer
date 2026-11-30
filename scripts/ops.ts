@@ -2,17 +2,23 @@
  * Operator CLI against DATABASE_URL.
  *   bun run ops status                       # seasons, queue, failures, workers, spend
  *   bun run ops requeue [--kind match.play]  # retry permanently failed jobs (after fixing the cause)
+ *   bun run ops news:rewrite --topic retirements --season founders-season-2 [--team <slug>] [--confirm]
+ *                                            # withdraw a published news story and write it again from
+ *                                            # its current facts (the old version stays on record, rejected)
  *   bun run ops tick [--ignore-kickoff]      # run one scheduler tick by hand
  *   bun run ops editorial:audit [--json]     # re-check published articles against the fact checker (read-only)
  *   bun run ops reschedule --cadence weekly [--season season-1] [--from ISO] [--dry-run]
  *                                            # move rounds that haven't started onto a cadence (UTC);
  *                                            # started rounds keep their recorded kickoffs
  */
+
+import type { NewsTopic } from "@autosoccer/contracts";
 import { createDb } from "@autosoccer/db";
 import { loadConfig } from "../apps/server/src/config.ts";
 import { createLogger } from "../apps/server/src/log.ts";
 import { formatUsd } from "../apps/server/src/modules/agents/pricing.ts";
 import { auditPublishedArticles } from "../apps/server/src/modules/editorial/audit.ts";
+import { newsKey, rewriteNews } from "../apps/server/src/modules/editorial/news.ts";
 import { parseCadence, rescheduleUnplayed } from "../apps/server/src/modules/league/cadence.ts";
 import { seasonBySlug } from "../apps/server/src/modules/league/read.ts";
 import { schedulerTick } from "../apps/server/src/modules/ops/scheduler.ts";
@@ -51,6 +57,26 @@ try {
         `\neditorial budget (${s.budget.season}): ${formatUsd(e.spentMicroUsd)} spent of ${formatUsd(e.grantedMicroUsd)} · ${formatUsd(e.remainingMicroUsd)} left${e.reservedMicroUsd ? ` · ${formatUsd(e.reservedMicroUsd)} reserved` : ""}`,
       );
     }
+  } else if (cmd === "news:rewrite") {
+    const topic = opt("topic") as NewsTopic | undefined;
+    const season = await seasonBySlug(db, opt("season") ?? "");
+    if (!topic || !season) throw new Error("give --topic and --season");
+    let teamId: string | null = null;
+    if (opt("team")) {
+      const [t] = await db<{ id: string }[]>`select id from teams where slug = ${opt("team")!}`;
+      if (!t) throw new Error(`no team ${opt("team")}`);
+      teamId = t.id;
+    }
+    const subject = { topic, seasonId: season.id, teamId };
+    const [a] = await db<{ headline: string }[]>`
+      select a.headline from articles a join agent_runs r on r.id = a.agent_run_id
+      where r.idempotency_key = ${newsKey(subject)} and a.status = 'published'`;
+    console.log(`  ${topic} news for ${season.slug}: ${a ? `"${a.headline}"` : "nothing published yet"}`);
+    if (!flag("confirm")) console.log("  dry run: re-run with --confirm to withdraw it and write it again");
+    else
+      console.log(
+        `  withdrew ${await rewriteNews(db, subject)} published version(s); the story is queued to be written again`,
+      );
   } else if (cmd === "requeue") {
     console.log(`requeued ${await requeueFailed(db, { kind: opt("kind") })} failed job(s)`);
   } else if (cmd === "tick") {

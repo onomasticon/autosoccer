@@ -36,6 +36,8 @@ export interface NewsSubject {
   topic: NewsTopic;
   seasonId: string;
   teamId?: string | null;
+  /** A rewrite (rewriteNews): publish no earlier than this (ISO), not back in the story's cycle. */
+  notBefore?: string;
 }
 
 export const newsKey = (s: NewsSubject) => `${NEWS_JOB}:${s.topic}:${s.seasonId}${s.teamId ? `:${s.teamId}` : ""}`;
@@ -724,6 +726,14 @@ async function retirements(db: Db, s: SeasonRow): Promise<NewsStory | null> {
            where m.status = 'completed' and e->>'type' = 'goal' and e->>'scorerId' = ${playerId}
              and coalesce((e->>'ownGoal')::boolean, false) = false) as goals`
     )[0]!;
+  // A club renamed since (a takeover or rebrand) is named as it was, with its name now, so the story
+  // can tie a retiree to the club its graduate joins: "Thistlewick Lanterns' (now Haiku Harbour FC) forward".
+  const club = (teamId: string) => {
+    const was = teams.get(teamId)?.name;
+    const is = now.get(teamId)?.name;
+    if (!was) return "a club's";
+    return is && is !== was ? `${possessive(was)} (now ${is})` : possessive(was);
+  };
   const lead = `news:retirements:${s.id}`;
   const facts: Fact[] = [
     fact(
@@ -740,8 +750,15 @@ async function retirements(db: Db, s: SeasonRow): Promise<NewsStory | null> {
     facts.push(
       fact(
         `${lead}:retired:${p.id}`,
-        `${p.name}, ${possessive(teams.get(p.team_id)?.name ?? "a club")} ${POSITION[p.position] ?? "player"}, retires${age !== null ? ` at ${age}` : ""} after ${plural(r.seasons, "season")} in the league, with ${plural(r.goals, "league goal")}`,
-        { player: p.name, age, seasons: r.seasons, goals: r.goals },
+        `${p.name}, ${club(p.team_id)} ${POSITION[p.position] ?? "player"}, retires${age !== null ? ` at ${age}` : ""} after ${plural(r.seasons, "season")} in the league, with ${plural(r.goals, "league goal")}`,
+        {
+          player: p.name,
+          age,
+          seasons: r.seasons,
+          goals: r.goals,
+          club: teams.get(p.team_id)?.name ?? null,
+          clubNow: now.get(p.team_id)?.name ?? null,
+        },
         "players",
       ),
     );
@@ -764,6 +781,30 @@ async function retirements(db: Db, s: SeasonRow): Promise<NewsStory | null> {
     teamIds: [...new Set(gone.map((p) => p.team_id))],
     round: 1,
   };
+}
+
+/**
+ * Operator: writes a published news story again from its current facts (e.g. after a fix to them).
+ * The old version is withdrawn (rejected, kept for audit), its run is set aside, and the job is
+ * queued again. Returns how many published versions were withdrawn.
+ */
+export async function rewriteNews(db: Db, subject: NewsSubject): Promise<number> {
+  const key = newsKey(subject);
+  return db.begin(async (tx) => {
+    const t = tx as unknown as Db;
+    const [job] = await t`select 1 from jobs where idempotency_key = ${key} and status in ('queued', 'running')`;
+    if (job) throw new Error(`${key} is already queued or running`);
+    const withdrawn = await t`update articles set status = 'rejected'
+      where status <> 'rejected' and agent_run_id in (select id from agent_runs where idempotency_key = ${key}) returning id`;
+    await t`update agent_runs set idempotency_key = ${key} || ':superseded:' || id::text where idempotency_key = ${key}`;
+    const payload = { ...subject, notBefore: new Date().toISOString() };
+    const requeued = await t`update jobs set status = 'queued', attempts = 0, run_at = now(), result = null,
+        payload = ${t.json(payload as never)},
+        last_error = null, finished_at = null, locked_by = null, locked_at = null, updated_at = now()
+      where idempotency_key = ${key} returning id`;
+    if (!requeued.length) await enqueue(t, { kind: NEWS_JOB, key, payload, maxAttempts: 3 });
+    return withdrawn.length;
+  });
 }
 
 /** The facts and placement of one news story, or null when there's nothing to report. */
