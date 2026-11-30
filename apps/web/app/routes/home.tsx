@@ -25,9 +25,8 @@ import { MatchViewer } from "../components/match-viewer/MatchViewer";
 import { PlayerSpotlight } from "../components/PlayerSpotlight";
 import { RouteError } from "../components/RouteError";
 import { Panel, SectionHeader } from "../components/SectionHeader";
-import { StandingsTable } from "../components/StandingsTable";
+import { SeasonStandings, StandingsTable } from "../components/StandingsTable";
 import { EmptyState, ErrorState } from "../components/States";
-import { TitleRaceLine } from "../components/TitleRace";
 import { apiMaybe, apiOptional } from "../lib/api.server";
 import { formatDate } from "../lib/format";
 import { seo } from "../lib/seo";
@@ -324,16 +323,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel id="table-heading" title="League table" tone="coral" meta={season.name} bodyClassName="p-2 sm:p-3">
-          {standings && (
-            <TitleRaceLine
-              race={standings.race}
-              afterRound={standings.afterRound}
-              seasonCompleted={season.status === "completed"}
-              endedEarly={season.endedEarly}
-              className="px-2 pb-2"
-            />
+          {standings ? (
+            <SeasonStandings standings={standings} compact headingLevel={3} />
+          ) : (
+            <StandingsTable rows={null} caption={`${season.name} league table`} compact bare />
           )}
-          <StandingsTable rows={standings?.rows ?? null} caption={`${season.name} league table`} compact bare />
           <Link
             to="/table"
             className="mt-2 block px-2 text-right text-sm font-semibold underline-offset-4 hover:underline"

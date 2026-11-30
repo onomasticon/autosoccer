@@ -223,6 +223,13 @@ export async function seasonTeams(db: Db, seasonId: string): Promise<Map<string,
   return new Map([...all].filter(([id]) => ids.has(id)).sort((a, b) => a[1].name.localeCompare(b[1].name)));
 }
 
+/** Each club's division in a divided season (empty when the season isn't divided). */
+export async function seasonDivisions(db: Db, seasonId: string): Promise<Map<string, number>> {
+  const rows = await db<{ team_id: string; division: number }[]>`
+    select team_id, division from season_teams where season_id = ${seasonId} and division is not null`;
+  return new Map(rows.map((r) => [r.team_id, r.division]));
+}
+
 /** Clubs declared bankrupt in a season, in the order they withdrew. */
 export async function seasonWithdrawals(db: Db, seasonId: string): Promise<Withdrawal[]> {
   const teams = await seasonTeams(db, seasonId);
@@ -257,7 +264,12 @@ export async function fixtureViews(db: Db, seasonId: string, teamId?: string): P
     where f.season_id = ${seasonId}
       and (${teamId ?? null}::uuid is null or ${teamId ?? null}::uuid in (f.home_team_id, f.away_team_id))
     order by f.round, f.scheduled_at, f.id`;
-  return rows.map((r) => ({ ...toFixtureView(r, teams), forfeit: forfeitOf(r, gone) }));
+  const division = await seasonDivisions(db, seasonId);
+  return rows.map((r) => ({
+    ...toFixtureView(r, teams),
+    forfeit: forfeitOf(r, gone),
+    ...(division.size ? { division: division.get(r.home_team_id) ?? null } : {}),
+  }));
 }
 
 /** The title race after `afterRound`: remaining fixtures are the ones in later rounds. */
@@ -274,9 +286,13 @@ export async function seasonRace(
   const [r] = await db<
     { n: number }[]
   >`select coalesce(max(round), 0)::int as n from fixtures where season_id = ${seasonId}`;
-  // A withdrawn club can't win the title (and is already placed last).
+  // A withdrawn club can't win the title (and is already placed last). In a divided season the race
+  // is the first row's division's (the top division's, given the whole table).
+  const division = rows[0]?.division ?? null;
   const race = titleRace({
-    rows: rows.filter((x) => !x.withdrawn).map((x) => ({ teamId: x.team.id, points: x.points })),
+    rows: rows
+      .filter((x) => !x.withdrawn && (x.division ?? null) === division)
+      .map((x) => ({ teamId: x.team.id, points: x.points })),
     remaining: new Map(left.map((l) => [l.team_id, l.n])),
   });
   const team = new Map(rows.map((x) => [x.team.id, x.team]));
@@ -305,8 +321,9 @@ export async function standingRows(
   const { rows, afterRound } = await seasonStandings(db, seasonId, opts);
   return {
     afterRound,
-    rows: rows.map(({ team, withdrawnFrom, ...r }) => ({
+    rows: rows.map(({ team, withdrawnFrom, division, ...r }) => ({
       ...r,
+      ...(division === null ? {} : { division }),
       team: teams.get(team)!,
       withdrawn: withdrawnFrom === null ? null : { round: withdrawnFrom },
     })),

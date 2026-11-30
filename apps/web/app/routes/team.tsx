@@ -32,6 +32,7 @@ import { FormGuide } from "../components/StandingsTable";
 import { EmptyState, ErrorState } from "../components/States";
 import { TeamBadge } from "../components/TeamBadge";
 import { apiMaybe, apiOr404 } from "../lib/api.server";
+import { divisionName } from "../lib/divisions";
 import { seo } from "../lib/seo";
 import { describeDeployment } from "../lib/tactics";
 import type { Route } from "./+types/team";
@@ -134,7 +135,10 @@ export default function Team({ loaderData }: Route.ComponentProps) {
             {standing ? (
               <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
                 {[
-                  ["Position", `${standing.position}`],
+                  [
+                    standing.division ? `Position · ${divisionName(standing.division)}` : "Position",
+                    `${standing.position}`,
+                  ],
                   ["Points", `${standing.points}`],
                   ["Record", `${standing.won}W ${standing.drawn}D ${standing.lost}L`],
                   [
@@ -398,6 +402,10 @@ export function FormerNames({ identities }: { identities: NonNullable<TeamDetail
 export function Honours({ history }: { history: TeamDetailResponse["history"] }) {
   if (!history.length) return null;
   const titles = history.filter((h) => h.champion).map((h) => h.season.name.replace(/^Season /, ""));
+  // A lower division won (divisions/1): an honour, but not the title.
+  const won = history
+    .filter((h) => h.divisionWinner && !h.champion && h.division)
+    .map((h) => `${divisionName(h.division!)} (${h.season.name})`);
   const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0]);
   return (
     <div className="mt-4 space-y-1 text-sm">
@@ -406,6 +414,7 @@ export function Honours({ history }: { history: TeamDetailResponse["history"] })
         {titles.length
           ? `${titles.length} title${titles.length === 1 ? "" : "s"} (Season${titles.length === 1 ? "" : "s"} ${list([...titles].reverse())})`
           : "no titles yet"}
+        {won.length > 0 && `; won ${list([...won].reverse())}`}
       </p>
       <p className="text-muted-text">
         <span className="font-semibold text-ink">Finishes: </span>
@@ -414,7 +423,7 @@ export function Honours({ history }: { history: TeamDetailResponse["history"] })
             .reverse()
             .map(
               (h) =>
-                `${h.season.name.replace(/^Season /, "S")} ${h.withdrawn ? `withdrawn (bankrupt, round ${h.withdrawn.round})` : ordinal(h.position)}${h.name ? ` as ${h.name}` : ""}`,
+                `${h.season.name.replace(/^Season /, "S")} ${h.withdrawn ? `withdrawn (bankrupt, round ${h.withdrawn.round})` : ordinal(h.position)}${h.division && !h.withdrawn ? ` in ${divisionName(h.division)}` : ""}${h.name ? ` as ${h.name}` : ""}`,
             ),
         )}
       </p>

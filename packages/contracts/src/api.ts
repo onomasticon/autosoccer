@@ -29,7 +29,10 @@ import { TransferWindowResponse } from "./transfers.ts";
 export const FormResult = z.enum(["W", "D", "L"]);
 
 export const StandingRow = z.object({
+  /** Position within the club's division (or the whole league when the season isn't divided). */
   position: z.number().int().positive(),
+  /** The club's division (1 is the top one); null or absent when the season isn't divided. */
+  division: z.number().int().positive().nullable().optional(),
   team: Team,
   played: z.number().int().nonnegative(),
   won: z.number().int().nonnegative(),
@@ -71,6 +74,8 @@ export const FixtureView = Fixture.extend({
   away: Team,
   score: z.object({ home: z.number().int(), away: z.number().int() }).nullable(),
   forfeit: Forfeit.nullable().optional(),
+  /** The division the fixture is played in, when the season is divided. */
+  division: z.number().int().positive().nullable().optional(),
 });
 export type FixtureView = z.infer<typeof FixtureView>;
 
@@ -84,7 +89,15 @@ export const PublicManager = ManagerAgent.pick({
   memory: true,
 });
 
-export const SeasonResponse = z.object({ season: Season, teams: z.array(Team), rounds: z.number().int() });
+export const SeasonResponse = z.object({
+  season: Season,
+  teams: z.array(Team),
+  rounds: z.number().int(),
+  /** Set when the season is divided: each division's name and clubs (ids), top first. */
+  divisions: z
+    .array(z.object({ division: z.number().int().positive(), name: z.string(), teams: z.array(Id) }))
+    .optional(),
+});
 /** Who can still win the league after the last completed round, and whether it's settled. */
 export const TitleRace = z.object({
   roundsLeft: z.number().int().nonnegative(),
@@ -105,12 +118,27 @@ export const Withdrawal = z.object({
 });
 export type Withdrawal = z.infer<typeof Withdrawal>;
 
+/** One division of a divided season: its name, how many clubs go up and down, and its title race. */
+export const Division = z.object({
+  division: z.number().int().positive(),
+  name: z.string(),
+  /** Clubs promoted from the top / relegated from the bottom at the season's end (0 for the top / bottom division). */
+  promoted: z.number().int().nonnegative(),
+  relegated: z.number().int().nonnegative(),
+  race: TitleRace,
+});
+export type Division = z.infer<typeof Division>;
+
 export const StandingsResponse = z.object({
   season: Season,
   afterRound: z.number().int().nonnegative(),
+  /** Every club, ordered by division then position. */
   rows: z.array(StandingRow),
+  /** The title race (the top division's, when the season is divided). */
   race: TitleRace,
   withdrawals: z.array(Withdrawal).optional(),
+  /** Set when the season is divided: one entry per division, top first. */
+  divisions: z.array(Division).optional(),
 });
 /** One line of the roll of honour: a season and, once played, who won it and who scored most. */
 export const SeasonSummary = z.object({
@@ -243,6 +271,10 @@ export const TeamDetailResponse = z.object({
       points: z.number().int().nonnegative(),
       played: z.number().int().nonnegative(),
       champion: z.boolean(),
+      /** The club's division that season, when it was divided (position is within it). */
+      division: z.number().int().positive().nullable().optional(),
+      /** Won its division (any division, the top one included). */
+      divisionWinner: z.boolean().optional(),
       /** The club's name that season, when it differs from today's (before a takeover). */
       name: z.string().optional(),
       /** Set when the club withdrew from that season (bankrupt). */

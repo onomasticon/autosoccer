@@ -287,9 +287,9 @@ export async function seasonStandings(
   db: Db,
   seasonId: string,
   opts: { throughRound?: number } = {},
-): Promise<{ rows: Standing[]; afterRound: number }> {
-  const teams = await db<{ id: string; name: string }[]>`
-    select t.id, t.name from season_teams st join teams t on t.id = st.team_id where st.season_id = ${seasonId}`;
+): Promise<{ rows: Array<Standing & { division: number | null }>; afterRound: number }> {
+  const teams = await db<{ id: string; name: string; division: number | null }[]>`
+    select t.id, t.name, st.division from season_teams st join teams t on t.id = st.team_id where st.season_id = ${seasonId}`;
   const names = new Map(teams.map((t) => [t.id, t.name]));
   const all = await seasonResults(db, seasonId);
   const results = opts.throughRound === undefined ? all : all.filter((r) => r.round <= opts.throughRound!);
@@ -300,13 +300,19 @@ export async function seasonStandings(
   const gone = await withdrawals(db, seasonId);
   const through = opts.throughRound ?? Number.POSITIVE_INFINITY;
   const out = withdrawnBy(gone, through);
-  return {
-    rows: computeStandings(
-      teams.map((t) => t.id),
-      results,
+  // A divided season (league/divisions.ts) has a table per division, top division first.
+  const divisions = [...new Set(teams.map((t) => t.division))].sort((a, b) => (a ?? 0) - (b ?? 0));
+  const rows = divisions.flatMap((d) => {
+    const ids = new Set(teams.filter((t) => t.division === d).map((t) => t.id));
+    return computeStandings(
+      [...ids],
+      results.filter((r) => ids.has(r.home) && ids.has(r.away)),
       (id) => names.get(id) ?? id,
-      new Map([...gone].filter(([t]) => out.has(t))),
-    ),
+      new Map([...gone].filter(([t]) => out.has(t) && ids.has(t))),
+    ).map((r) => ({ ...r, division: d }));
+  });
+  return {
+    rows,
     afterRound: Math.min(done?.round ?? 0, opts.throughRound ?? Number.POSITIVE_INFINITY),
   };
 }

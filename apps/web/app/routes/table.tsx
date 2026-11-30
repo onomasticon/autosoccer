@@ -3,8 +3,7 @@ import { Link } from "react-router";
 import { RouteError } from "../components/RouteError";
 import { ScorersTable } from "../components/ScorersTable";
 import { SectionHeader } from "../components/SectionHeader";
-import { StandingsTable } from "../components/StandingsTable";
-import { TitleRaceLine } from "../components/TitleRace";
+import { SeasonStandings } from "../components/StandingsTable";
 import { apiMaybe, apiOr404, holdersBefore, seasonSlugFrom } from "../lib/api.server";
 import { seo } from "../lib/seo";
 import type { Route } from "./+types/table";
@@ -23,7 +22,7 @@ export const meta: Route.MetaFunction = ({ data }) =>
   seo(data ? `${data.season.name} table` : "Table", "The official league table: points, goal difference and form.");
 
 export default function Table({ loaderData }: Route.ComponentProps) {
-  const { season, rows, afterRound, race, scorers, holders } = loaderData;
+  const { season, afterRound, scorers, holders } = loaderData;
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <SectionHeader
@@ -45,20 +44,13 @@ export default function Table({ loaderData }: Route.ComponentProps) {
           Past seasons and champions
         </Link>
       </p>
-      <TitleRaceLine
-        race={race}
-        afterRound={afterRound}
-        seasonCompleted={season.status === "completed"}
-        endedEarly={season.endedEarly}
-      />
-      <StandingsTable
-        holdersTeamId={holders}
-        rows={rows}
-        caption={`${season.name} league table${afterRound ? ` after round ${afterRound}` : ""}`}
-      />
+      <SeasonStandings standings={loaderData} holdersTeamId={holders} />
       <p className="text-sm text-muted-text">
         Three points for a win, one for a draw. Ties are split by goal difference, then goals scored, then the
         head-to-head record between the tied clubs.
+        {loaderData.divisions?.length
+          ? " Each division plays its own home-and-away round robin. The Division One winner is champion; at the season's end the bottom clubs of each division swap places with the top clubs of the one below."
+          : ""}
       </p>
       <section aria-labelledby="scorers" className="space-y-3">
         <SectionHeader id="scorers" title="Top scorers" tone="coral" />
