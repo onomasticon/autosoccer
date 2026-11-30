@@ -32,6 +32,11 @@ export interface RebrandInput {
   glyph?: string;
   /** Shown on the club's page under its former names. */
   memo: string;
+  /**
+   * Amend the club's latest rename wherever it applies from (e.g. one backdated to Season 1), rather
+   * than renaming from the current season: the new name then applies from that season on.
+   */
+  amendLatest?: boolean;
   dryRun?: boolean;
 }
 
@@ -109,17 +114,30 @@ export async function rebrand(db: Db, input: RebrandInput): Promise<RebrandResul
           and t.id in (select team_id from season_teams st join seasons s on s.id = st.season_id where s.league_id = ${l.id})
         for update of t`;
       if (!team) throw new Error(`no club ${input.team} in ${input.league}`);
-      const [season] = await t<{ id: string; slug: string; name: string }[]>`
-        select s.id, s.slug, s.name from seasons s join season_teams st on st.season_id = s.id and st.team_id = ${team.id}
-        where s.league_id = ${l.id} and s.status in ('draft', 'scheduled', 'active') order by s.created_at desc limit 1`;
-      if (!season) throw new Error(`${team.name} has no season to come: a club takes a new name from a season on`);
-      const [played] = await t<{ n: number }[]>`
-        select count(*)::int as n from fixtures where season_id = ${season.id} and status = 'completed'
-          and ${team.id} in (home_team_id, away_team_id)`;
-      if (played!.n > 0)
-        throw new Error(`${team.name} has already played in ${season.name}: a club isn't renamed part-way through one`);
-      const [already] = await t<{ id: string; reason: string }[]>`
-        select id, reason from team_identities where team_id = ${team.id} and from_season_id = ${season.id}`;
+      let season: { id: string; slug: string; name: string } | undefined;
+      let already: { id: string; reason: string } | undefined;
+      if (input.amendLatest) {
+        const [latest] = await t<{ id: string; reason: string; season_id: string; slug: string; name: string }[]>`
+          select i.id, i.reason, s.id as season_id, s.slug, s.name from team_identities i
+          join seasons s on s.id = i.from_season_id where i.team_id = ${team.id} order by s.created_at desc limit 1`;
+        if (latest?.reason !== "rebrand") throw new Error(`${team.name} has no rename to amend`);
+        season = { id: latest.season_id, slug: latest.slug, name: latest.name };
+        already = latest;
+      } else {
+        [season] = await t<{ id: string; slug: string; name: string }[]>`
+          select s.id, s.slug, s.name from seasons s join season_teams st on st.season_id = s.id and st.team_id = ${team.id}
+          where s.league_id = ${l.id} and s.status in ('draft', 'scheduled', 'active') order by s.created_at desc limit 1`;
+        if (!season) throw new Error(`${team.name} has no season to come: a club takes a new name from a season on`);
+        const [played] = await t<{ n: number }[]>`
+          select count(*)::int as n from fixtures where season_id = ${season.id} and status = 'completed'
+            and ${team.id} in (home_team_id, away_team_id)`;
+        if (played!.n > 0)
+          throw new Error(
+            `${team.name} has already played in ${season.name}: a club isn't renamed part-way through one`,
+          );
+        [already] = await t<{ id: string; reason: string }[]>`
+          select id, reason from team_identities where team_id = ${team.id} and from_season_id = ${season.id}`;
+      }
       if (already && already.reason !== "rebrand")
         throw new Error(`${team.name} already has a new identity from ${season.name} (${already.reason})`);
       // Other clubs' names and short names, now or before (the club may keep or reuse its own).

@@ -205,4 +205,21 @@ describe("rebrand/1: the operator renames a club from a season on", () => {
     expect(rows[1]!.headline).toBe("Harbour City top the table"); // a withdrawn version stays as written
     expect(await renameInArticles(t.db, { seasonIds: [s1], pairs })).toBe(0);
   });
+
+  it("amends a backdated rename where it applies from, so the new name applies from that season too", async () => {
+    const team = (await t.db<{ id: string }[]>`select id from teams where slug = 'harbour-city'`)[0]!.id;
+    const input = { ...base, name: "Haiku Bay FC", shortName: "HBF", glyph: "HB", amendLatest: true };
+    const r = await rebrand(t.db, input);
+    expect(r).toMatchObject({ amended: true, season: "relay-season-1", to: { name: "Haiku Bay FC", glyph: "HB" } });
+    expect((await teamsAsOf(t.db, s1)).get(team)!.name).toBe("Haiku Bay FC");
+    expect((await teamsAsOf(t.db, s2)).get(team)!.name).toBe("Haiku Bay FC");
+    const [n] = await t.db<{ n: number }[]>`
+      select count(*)::int as n from team_identities where team_id = ${team} and reason = 'rebrand'`;
+    expect(n!.n).toBe(1);
+    // A club never renamed has nothing to amend.
+    const other = SEED_TEAMS.find((x) => x.slug !== "harbour-city")!;
+    await expect(rebrand(t.db, { ...input, team: other.slug, name: "Other FC", shortName: "OFC" })).rejects.toThrow(
+      /no rename to amend/,
+    );
+  });
 });

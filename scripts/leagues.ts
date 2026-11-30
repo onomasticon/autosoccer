@@ -36,14 +36,14 @@
  *       # live calls, one per manager (up to 3 if a name is turned down). The dry run lists who'd be asked.
  *       # --again clears those models' chosen names first, so they choose again.
  *
- *   bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC [--city "…"] [--slug new-slug] [--glyph AB] --memo "…" [--confirm founders]
+ *   bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC [--city "…"] [--slug new-slug] [--glyph AB] --memo "…" [--amend-latest] [--confirm founders]
  *       # renames a club from the league's current season on (league/rebrand.ts): id, slug, squad and
  *       # records stay; the old name stays on past seasons. A new slug keeps the old one as a redirect.
  *       # Re-running in the same season amends its rename. Refused once the club has played in it.
  *
  *   bun run leagues backdate-renames --league founders --from founders-season-2 --to founders-season-1 --memo "…" [--confirm founders]
  *       # the renames of one season apply from an earlier one instead (league/rebrand.ts)
- *   bun run leagues rename-articles --league founders --seasons founders-season-1,founders-season-2 [--confirm founders]
+ *   bun run leagues rename-articles --league founders --seasons founders-season-1,founders-season-2 [--was "…" --now "…"] [--confirm founders]
  *       # swaps clubs' founding names for their names now in those seasons' articles (rejected versions stay)
  *
  *   bun run leagues divide --league founders --season founders-season-2 --by founders-season-1 --promoted 2 [--divisions 2] [--slots 20] [--confirm founders]
@@ -297,6 +297,7 @@ try {
       ...(opt("slug") ? { slug: opt("slug")! } : {}),
       ...(opt("glyph") ? { glyph: opt("glyph")! } : {}),
       memo: opt("memo") ?? "",
+      amendLatest: process.argv.includes("--amend-latest"),
       dryRun: opt("confirm") !== slug,
     });
     console.log(
@@ -321,8 +322,11 @@ try {
       select s.id, s.slug from seasons s join leagues l on l.id = s.league_id
       where l.slug = ${slug} and s.slug = any(${(opt("seasons") ?? "").split(",")})`;
     if (!seasons.length) throw new Error("no such seasons (--seasons a,b)");
-    // Each club's founding name against its name now.
-    const pairs = await db<{ was: string; now: string }[]>`
+    // Each club's founding name against its name now, or one name given (--was "…" --now "…").
+    const pairs =
+      opt("was") && opt("now")
+        ? [{ was: opt("was")!, now: opt("now")! }]
+        : await db<{ was: string; now: string }[]>`
       select i.name as was, t.name as now from team_identities i join teams t on t.id = i.team_id
       where i.from_season_id is null and i.name <> t.name
         and t.id in (select team_id from season_teams where season_id = any(${seasons.map((x) => x.id)}))`;
