@@ -111,7 +111,10 @@ export async function divideSeason(db: Db, input: DivideInput): Promise<DivideRe
       const [refs] = await t<{ n: number }[]>`
         select (select count(*) from jobs j where j.payload->>'fixtureId' in (select id::text from fixtures where season_id = ${s.id})
                   and j.status in ('queued', 'running'))::int
-             + (select count(*) from agent_runs r where r.fixture_id in (select id from fixtures where season_id = ${s.id}))::int as n`;
+             -- A failed run (e.g. a preview that hit a provider error) changed nothing: its fixture link is
+             -- cleared when the fixture is redrawn (on delete set null), and the run stays on record.
+             + (select count(*) from agent_runs r where r.fixture_id in (select id from fixtures where season_id = ${s.id})
+                  and r.status <> 'failed')::int as n`;
       if (refs!.n) throw new Error(`${s.slug} has match work queued or done for its fixtures: it can't be redrawn`);
       const [already] = await t`select 1 from season_teams where season_id = ${s.id} and division is not null`;
       if (already) throw new Error(`${s.slug} is already divided`);

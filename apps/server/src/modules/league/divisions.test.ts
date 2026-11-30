@@ -85,6 +85,7 @@ describe("divisions/1: a league divided from its second season", () => {
   let s1Table: string[] = [];
   let s2Tables: string[][] = [];
   let again = "";
+  let failedRun = "";
 
   beforeAll(async () => {
     t = await createTestDatabase();
@@ -132,6 +133,15 @@ describe("divisions/1: a league divided from its second season", () => {
         // Divided before its first round, by season 1's final table.
         s1Table = (await standingRows(db, s1.id)).rows.map((r) => r.team.slug);
         const input = { league: "relay", season: s2.slug, by: s1.slug, promoted: 1, now };
+        // A preview that failed before the split (a provider error) doesn't block it.
+        const [mgr] = await db<{ id: string }[]>`select id from manager_agents limit 1`;
+        const [fx] = await db<{ id: string }[]>`select id from fixtures where season_id = ${s2.id} limit 1`;
+        failedRun = (
+          await db<{ id: string }[]>`
+            insert into agent_runs (agent_kind, agent_id, season_id, fixture_id, purpose, status, idempotency_key, error)
+            values ('editorial', ${mgr!.id}, ${s2.id}, ${fx!.id}, 'article', 'failed', ${`divide-test-${fx!.id}`}, 'credit')
+            returning id`
+        )[0]!.id;
         dry = await divideSeason(db, { ...input, dryRun: true });
         divided = await divideSeason(db, input);
         again = await divideSeason(db, input).then(
