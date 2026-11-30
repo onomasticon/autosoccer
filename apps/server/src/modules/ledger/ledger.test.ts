@@ -9,7 +9,7 @@ import { offlineManagerLlm } from "../agents/offline.ts";
 import { managerRoundHook, seedManagers } from "../agents/service.ts";
 import { SEED_TEAMS } from "../league/seed-data.ts";
 import { advanceSeason, createSeason, seedTeams } from "../league/service.ts";
-import { budgetSummary, ledgerGate } from "./service.ts";
+import { budgetSummary, editorialBudgetSummary, editorialGate, ledgerGate, topUp } from "./service.ts";
 
 async function season(t: TestDatabase, slug: string, budget: number) {
   await seedTeams(t.db);
@@ -225,5 +225,49 @@ describe("budget enforcement across a managed season", () => {
     expect(await ledgerGate(t.db).reserve({ seasonId: next, teamId: team, runId: r1, estimateMicroUsd: 50_000 })).toBe(
       true,
     );
+  });
+
+  it("tops up a spent editorial budget with a recorded entry, so the newsroom can spend again", async () => {
+    const s2 = await season(t, "ledger-topup", 100_000);
+    await t.db`update seasons set editorial_budget_micro_usd = 50000 where id = ${s2}`;
+    const gate = editorialGate(t.db);
+    const runId = async (key: string) =>
+      (
+        await t.db<{ id: string }[]>`
+        insert into agent_runs (agent_kind, agent_id, purpose, season_id, idempotency_key, attempt)
+        values ('editorial', gen_random_uuid(), 'article', ${s2}, ${key}, 1) returning id`
+      )[0]!.id;
+    const r1 = await runId("topup-a");
+    expect(await gate.reserve({ seasonId: s2, runId: r1, estimateMicroUsd: 40_000 })).toBe(true);
+    await gate.settle({
+      seasonId: s2,
+      runId: r1,
+      costMicroUsd: 45_000,
+      inputTokens: 1,
+      outputTokens: 1,
+      provider: "x",
+      model: "y",
+    });
+    const r2 = await runId("topup-b");
+    expect(await gate.reserve({ seasonId: s2, runId: r2, estimateMicroUsd: 40_000 })).toBe(false); // spent
+
+    await expect(topUp(t.db, { seasonId: s2, toMicroUsd: 150_000, memo: " " })).rejects.toThrow(/reason/);
+    const dry = await topUp(t.db, { seasonId: s2, toMicroUsd: 150_000, memo: "Rewrites", dryRun: true });
+    expect(dry).toEqual({ from: 50_000, to: 150_000, added: 100_000, applied: false });
+    expect(await topUp(t.db, { seasonId: s2, toMicroUsd: 150_000, memo: "Rewrites" })).toMatchObject({
+      added: 100_000,
+      applied: true,
+    });
+    // Idempotent for the same target, and never lowers the budget.
+    expect((await topUp(t.db, { seasonId: s2, toMicroUsd: 150_000, memo: "Rewrites" })).added).toBe(0);
+    await expect(topUp(t.db, { seasonId: s2, toMicroUsd: 100_000, memo: "Less" })).rejects.toThrow(/never lowers/);
+
+    const [entry] =
+      await t.db`select amount_micro_usd::int as amount, memo from compute_transactions where season_id = ${s2} and kind = 'topup'`;
+    expect(entry).toEqual({ amount: 100_000, memo: "Rewrites" });
+    const [setting] = await t.db`select editorial_budget_micro_usd::int as b from seasons where id = ${s2}`;
+    expect(setting!.b).toBe(150_000);
+    expect(await editorialBudgetSummary(t.db, s2)).toMatchObject({ grantedMicroUsd: 150_000, spentMicroUsd: 45_000 });
+    expect(await gate.reserve({ seasonId: s2, runId: r2, estimateMicroUsd: 40_000 })).toBe(true); // can spend again
   });
 });

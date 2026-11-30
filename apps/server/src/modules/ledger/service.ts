@@ -164,7 +164,7 @@ export async function editorialBudgetSummary(db: Db, seasonId: string): Promise<
     }[]
   >`
     select s.editorial_budget_micro_usd as budget,
-      sum(c.amount_micro_usd) filter (where c.kind = 'grant')::bigint as granted,
+      sum(c.amount_micro_usd) filter (where c.kind in ('grant', 'topup'))::bigint as granted,
       (-sum(c.amount_micro_usd) filter (where c.kind = 'charge'))::bigint as spent,
       (-sum(c.amount_micro_usd) filter (where c.kind = 'reserve'))::bigint as reserve,
       sum(c.amount_micro_usd) filter (where c.kind = 'release')::bigint as released,
@@ -216,7 +216,7 @@ export async function budgetSummary(
     }[]
   >`
     select st.team_id, s.budget_per_team_micro_usd as budget,
-      sum(c.amount_micro_usd) filter (where c.kind = 'grant')::bigint as granted,
+      sum(c.amount_micro_usd) filter (where c.kind in ('grant', 'topup'))::bigint as granted,
       (-sum(c.amount_micro_usd) filter (where c.kind = 'charge'))::bigint as spent,
       (-sum(c.amount_micro_usd) filter (where c.kind = 'reserve'))::bigint as reserve,
       sum(c.amount_micro_usd) filter (where c.kind = 'release')::bigint as released,
@@ -240,5 +240,56 @@ export async function budgetSummary(
       runs: r.runs,
       exhausted: remaining < minCallMicroUsd,
     };
+  });
+}
+
+export interface TopUp {
+  /** The budget before and after, in micro-USD (granted plus earlier top-ups). */
+  from: number;
+  to: number;
+  /** What was added (0 when the budget was already there). */
+  added: number;
+  applied: boolean;
+}
+
+/**
+ * Raises a season's budget (the editorial pool, or one club's) to `toMicroUsd` (operator). Once the
+ * season's grant is on the ledger, the difference is recorded as a 'topup' transaction with the
+ * reason; before then, the grant itself will carry the new budget. The season's budget setting is
+ * raised to match. Never lowers a budget; idempotent for the same target.
+ */
+export async function topUp(
+  db: Db,
+  input: { seasonId: string; teamId?: string | null; toMicroUsd: number; memo: string; dryRun?: boolean },
+): Promise<TopUp> {
+  const memo = input.memo.trim();
+  if (!memo) throw new Error("give a reason for the top-up");
+  if (!Number.isInteger(input.toMicroUsd) || input.toMicroUsd <= 0) throw new Error("the new budget must be positive");
+  const a: Account = input.teamId
+    ? { seasonId: input.seasonId, teamId: input.teamId }
+    : { seasonId: input.seasonId, teamId: null };
+  return db.begin(async (tx) => {
+    await lockAccount(tx, a);
+    const [s] = await tx<{ budget: number }[]>`
+      select ${a.teamId === null ? tx`editorial_budget_micro_usd` : tx`budget_per_team_micro_usd`}::bigint as budget
+      from seasons where id = ${a.seasonId}`;
+    if (!s) throw new Error(`no season ${a.seasonId}`);
+    const [g] = await tx<{ granted: number | null; grants: number }[]>`
+      select sum(amount_micro_usd)::bigint as granted, count(*) filter (where kind = 'grant')::int as grants
+      from compute_transactions where season_id = ${a.seasonId} and kind in ('grant', 'topup')
+        and ${a.teamId === null ? tx`pool = 'editorial'` : tx`team_id = ${a.teamId}`}`;
+    const from = g!.grants ? Number(g!.granted) : Number(s.budget);
+    if (input.toMicroUsd < from) throw new Error(`the budget is already ${from} micro-USD: a top-up never lowers it`);
+    const added = input.toMicroUsd - from;
+    const result = { from, to: input.toMicroUsd, added, applied: !input.dryRun };
+    if (input.dryRun || added === 0) return result;
+    if (g!.grants)
+      await tx`insert into compute_transactions (season_id, team_id, pool, kind, amount_micro_usd, memo)
+        values (${a.seasonId}, ${a.teamId}, ${poolOf(a)}, 'topup', ${added}, ${memo})`;
+    // Keep the season's setting in step (a club's top-up raises only its own ledger, not the setting).
+    if (a.teamId === null)
+      await tx`update seasons set editorial_budget_micro_usd = greatest(editorial_budget_micro_usd, ${input.toMicroUsd})
+        where id = ${a.seasonId}`;
+    return result;
   });
 }
