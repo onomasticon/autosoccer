@@ -10,6 +10,9 @@
  * both squads stay within the rules (minimum size and a goalkeeper; maximum size). A deal that fails
  * a check is marked failed with the reason and moves no money.
  *
+ * transfer/2 (the fee window): the fee is the agreed one (the bid, or the counter the bidder accepted),
+ * and the player's contract moves with him at the same wage and term (the old one ends 'transferred').
+ *
  * Deals settle highest fee first (then earliest bid), so when one club's bids together exceed its
  * cash, the bigger deal goes through and the other fails. Afterwards each club whose squad changed
  * gets a valid lineup for round 1 (its manager can still change it before kick-off).
@@ -17,6 +20,7 @@
 import type { Position, TeamSize } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { ratedPlayer, seasonRatings } from "../league/careers.ts";
+import { seasonNumber } from "../league/rollover.ts";
 import type { PlayerRow } from "../mappers.ts";
 import { SLOT_POSITIONS } from "../matches/lineup.ts";
 import { createRevision, latestValidRevision } from "../tactics/service.ts";
@@ -35,12 +39,15 @@ interface AcceptedBid {
 }
 
 export async function settleWindow(db: Db, w: WindowRow, faults?: SettleFaults) {
-  const [season] = await db<{ players_per_team: number; finance_rule: string | null; slug: string }[]>`
-    select players_per_team, finance_rule, slug from seasons where id = ${w.season_id}`;
+  const [season] = await db<
+    { players_per_team: number; finance_rule: string | null; transfer_rule: string | null; slug: string }[]
+  >`select players_per_team, finance_rule, transfer_rule, slug from seasons where id = ${w.season_id}`;
+  const contracts = season!.transfer_rule === "transfer/2";
+  const number = seasonNumber(season!.slug) ?? 1;
   const size = season!.players_per_team as TeamSize;
   const accepted = await db<AcceptedBid[]>`
-    select id, player_id, seller_team_id, buyer_team_id, fee::text from transfer_bids
-    where window_id = ${w.id} and status = 'accepted' order by fee desc, created_at, id`;
+    select id, player_id, seller_team_id, buyer_team_id, coalesce(agreed_fee, fee)::text as fee from transfer_bids
+    where window_id = ${w.id} and status = 'accepted' order by coalesce(agreed_fee, fee) desc, created_at, id`;
   const changed = new Map<string, { in: string[]; out: string[] }>();
   const mark = (team: string, dir: "in" | "out", name: string) => {
     const c = changed.get(team) ?? { in: [], out: [] };
@@ -89,6 +96,17 @@ export async function settleWindow(db: Db, w: WindowRow, faults?: SettleFaults) 
               ${`Sold ${p.name} to ${teams!.buyer}`}, ${basis})
           on conflict (key) do nothing`;
         await tx`update players set team_id = ${bid.buyer_team_id}, shirt_number = ${shirt} where id = ${p.id}`;
+        if (contracts) {
+          // The contract moves with him, at the same wage and term.
+          const [c] = await tx<{ wage_per_season: string; ends_season: number }[]>`
+            select wage_per_season::text, ends_season from player_contracts where player_id = ${p.id} and status = 'active'`;
+          await tx`update player_contracts set status = 'transferred', ended_at = now()
+            where player_id = ${p.id} and status = 'active'`;
+          if (c)
+            await tx`insert into player_contracts (player_id, team_id, season_id, wage_per_season, starts_season, ends_season, via, rule)
+              values (${p.id}, ${bid.buyer_team_id}, ${w.season_id}, ${c.wage_per_season}, ${number},
+                ${Math.max(number, c.ends_season)}, 'transfer', ${w.rule})`;
+        }
         await tx`
           insert into player_registrations (season_id, player_id, team_id, transfer_id)
           values (${w.season_id}, ${p.id}, ${bid.buyer_team_id}, ${bid.id})

@@ -71,7 +71,7 @@ export function transferPriority(fees: number[], previousRecord: number): number
 /** The biggest fee paid in any earlier window (0 when there's none). */
 async function recordFeeBefore(db: Db, windowId: string): Promise<number> {
   const [r] = await db<{ fee: string | null }[]>`
-    select max(b.fee)::text as fee from transfer_bids b join transfer_windows w on w.id = b.window_id
+    select max(coalesce(b.agreed_fee, b.fee))::text as fee from transfer_bids b join transfer_windows w on w.id = b.window_id
     where b.status = 'completed' and w.id <> ${windowId}
       and w.created_at < (select created_at from transfer_windows where id = ${windowId})`;
   return Number(r?.fee ?? 0);
@@ -556,11 +556,20 @@ async function transfers(db: Db, s: SeasonRow): Promise<NewsStory | null> {
   const w = await windowRow(db, s.id);
   if (!w) return null;
   const deals = await db<
-    { id: string; player: string; position: string; seller: string; buyer: string; fee: string }[]
+    {
+      id: string;
+      player: string;
+      position: string;
+      seller: string;
+      buyer: string;
+      fee: string;
+      counter: string | null;
+    }[]
   >`
-    select b.id, p.name as player, p.position, b.seller_team_id as seller, b.buyer_team_id as buyer, b.fee::text
+    select b.id, p.name as player, p.position, b.seller_team_id as seller, b.buyer_team_id as buyer,
+      coalesce(b.agreed_fee, b.fee)::text as fee, b.counter_fee::text as counter
     from transfer_bids b join players p on p.id = b.player_id
-    where b.window_id = ${w.id} and b.status = 'completed' order by b.fee desc, p.name`;
+    where b.window_id = ${w.id} and b.status = 'completed' order by coalesce(b.agreed_fee, b.fee) desc, p.name`;
   const statuses = await db<{ status: string; n: number }[]>`
     select status, count(*)::int as n from transfer_bids where window_id = ${w.id} group by status`;
   const count = (s: string) => statuses.find((x) => x.status === s)?.n ?? 0;
@@ -568,6 +577,7 @@ async function transfers(db: Db, s: SeasonRow): Promise<NewsStory | null> {
   const outcomes = [
     [count("completed"), "completed"],
     [count("rejected"), "turned down"],
+    [count("withdrawn"), "dropped by the bidder after a counter-offer"],
     [count("outbid"), "beaten by a rival offer"],
     [count("lapsed"), "left unanswered"],
     [count("failed"), "fell through at the last check"],
@@ -609,8 +619,15 @@ async function transfers(db: Db, s: SeasonRow): Promise<NewsStory | null> {
     ...deals.map((d) =>
       fact(
         `${lead}:deal:${d.id}`,
-        `${d.player} moves from ${name(d.seller)} to ${name(d.buyer)} for ${formatCredits(Number(d.fee))}`,
-        { player: d.player, position: d.position, from: name(d.seller), to: name(d.buyer), fee: Number(d.fee) },
+        `${d.player} moves from ${name(d.seller)} to ${name(d.buyer)} for ${formatCredits(Number(d.fee))}${d.counter ? `, the fee ${name(d.seller)} asked for in a counter-offer` : ""}`,
+        {
+          player: d.player,
+          position: d.position,
+          from: name(d.seller),
+          to: name(d.buyer),
+          fee: Number(d.fee),
+          countered: !!d.counter,
+        },
         "transfer_bids",
       ),
     ),

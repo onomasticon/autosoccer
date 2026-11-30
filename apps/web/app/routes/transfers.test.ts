@@ -1,7 +1,7 @@
-import type { SeasonMarketResponse } from "@autosoccer/contracts";
+import type { SeasonMarketResponse, TransferWindowResponse } from "@autosoccer/contracts";
 import { describe, expect, it } from "vitest";
 import { mockTeams } from "../lib/mocks";
-import { inDivision } from "./transfers";
+import { bidsInDivision, inDivision } from "./transfers";
 
 const [a, b, c] = mockTeams;
 const player = (id: string) => ({ id, slug: id, name: id, position: "FW" });
@@ -28,5 +28,20 @@ describe("transfers by division", () => {
     const two = inDivision(market, [c!.id]);
     expect(two.moves.map((m) => m.player.id)).toEqual(["p2"]);
     expect(two.auctions.map((x) => x.player.id)).toEqual(["p3", "p4"]);
+  });
+});
+
+describe("transfer fees by division", () => {
+  it("keeps the bids a division's club made or received", () => {
+    const window = {
+      bids: [
+        { id: "b1", seller: c, buyer: a },
+        { id: "b2", seller: c, buyer: c },
+        { id: "b3", seller: b, buyer: c },
+      ],
+      listings: [],
+    } as unknown as TransferWindowResponse;
+    expect(bidsInDivision(window, [a!.id]).bids.map((x) => x.id)).toEqual(["b1"]);
+    expect(bidsInDivision(window, [b!.id]).bids.map((x) => x.id)).toEqual(["b3"]);
   });
 });

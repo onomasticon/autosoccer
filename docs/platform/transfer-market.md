@@ -86,9 +86,23 @@ These apply only to seasons whose `transfer_rule` is `transfer/2`. The original 
 **Evidence.** `contracts.test.ts` runs a full preseason window and a midseason move on a real database:
 - a manager that never answers gets the defaults, and decisions are idempotent;
 - releases become free agents, and free agency settles once;
-- no fees, unique shirts, and one active contract per player;
+- no fees in the contract windows (fees are the fee window's, below), unique shirts, and one active contract per player;
 - late answers are refused;
 - round 3 reads the old club and round 4 the new one.
+
+## Transfer fees: the fee window (added for the Founders League's season 2)
+
+Free agency moved players without fees. Since season 2, clubs can also buy each other's players, in a **fee window** that runs before kick-off (`transfers/window.ts`, rule `TRANSFER_2.fees`, migration 0033). It reuses transfer/1's window and settlement, with no listings and one round of negotiation:
+
+1. **Bidding.** Each club may bid for up to 2 players at other clubs (one bid per player, at least 100k cr, never more than its cash).
+2. **Replying.** The selling club answers each bid. It can accept it, refuse it outright (the player isn't for sale at any price), or counter with the fee it would sell for. A counter at or below the bid counts as accepting the bid. A counter the squad rules wouldn't allow is refused.
+3. **Answering.** Each club with a counter-offer accepts it, and the deal is agreed at the counter fee, or walks away (`withdrawn`).
+
+At the deadline (15 minutes before round 1), every agreed deal settles as in transfer/1, highest agreed fee first. The buyer pays the fee from cash and the seller receives it. The player is registered with the new club for the season, and his contract moves with him at the same wage and length: the old contract ends `transferred` and a new one starts with `via = 'transfer'`. Bids nobody replied to, and counters nobody answered, lapse. A manager who is unavailable makes no bids and keeps its players.
+
+- **When it opens.** The scheduler opens the window once the season's preseason market window has closed and before any fixture is released. The season must follow a completed season. Each phase ends when every club involved has answered, or at its share of the time left.
+- **Where it shows.** The Transfers page shows a "Transfer fees" section above the contract moves, with every bid, counter and refusal and both managers' reasons. Fees also appear in club finances (ledger kind `transfer`) and in the window's news story.
+- **Evidence.** `transfers/fees.test.ts`: on a real database, one bid is accepted, one refused outright, one countered and accepted, and one countered and declined. The fees reconcile in the ledger, contracts move, and the new club pays the signings' wages from round 1.
 
 ## Not yet
 

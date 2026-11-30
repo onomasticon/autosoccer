@@ -5,9 +5,19 @@ import type { Db } from "@autosoccer/db";
 import { teamsAsOf } from "../insolvency/takeover.ts";
 import { overallRating, playerAttributes } from "../league/attributes.ts";
 import type { WindowRow } from "./market.ts";
-import { minSquad, TRANSFER } from "./rules.ts";
+import { minSquad, TRANSFER, windowLimits } from "./rules.ts";
 
-const ORDER: BidStatus[] = ["completed", "accepted", "failed", "pending", "outbid", "rejected", "lapsed"];
+const ORDER: BidStatus[] = [
+  "completed",
+  "accepted",
+  "failed",
+  "countered",
+  "pending",
+  "withdrawn",
+  "outbid",
+  "rejected",
+  "lapsed",
+];
 
 export async function transferWindow(db: Db, seasonSlug?: string): Promise<TransferWindowResponse> {
   const [w] = seasonSlug
@@ -18,9 +28,7 @@ export async function transferWindow(db: Db, seasonSlug?: string): Promise<Trans
         select w.*, s.slug, s.name, s.players_per_team from transfer_windows w join seasons s on s.id = w.season_id
         order by w.created_at desc limit 1`;
   const rules = {
-    maxListings: TRANSFER.maxListings,
-    maxBids: TRANSFER.maxBids,
-    minFee: TRANSFER.minFee,
+    ...windowLimits(w?.rule ?? TRANSFER.version),
     minSquad: minSquad(w?.players_per_team ?? 7),
     maxSquad: TRANSFER.squad.max,
     goalkeepers: TRANSFER.squad.goalkeepers,
@@ -65,6 +73,9 @@ export async function transferWindow(db: Db, seasonSlug?: string): Promise<Trans
       seller_team_id: string;
       buyer_team_id: string;
       fee: string;
+      counter_fee: string | null;
+      agreed_fee: string | null;
+      buyer_answer: string | null;
       wage: string;
       status: BidStatus;
       buyer_reason: string;
@@ -99,6 +110,9 @@ export async function transferWindow(db: Db, seasonSlug?: string): Promise<Trans
         seller: teams.get(b.seller_team_id)!,
         buyer: teams.get(b.buyer_team_id)!,
         fee: Number(b.fee),
+        counterFee: b.counter_fee === null ? null : Number(b.counter_fee),
+        agreedFee: b.agreed_fee === null ? null : Number(b.agreed_fee),
+        buyerAnswer: b.buyer_answer,
         wage: Number(b.wage),
         status: b.status,
         buyerReason: b.buyer_reason,

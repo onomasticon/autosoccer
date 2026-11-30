@@ -17,6 +17,9 @@ const bid = (over: Record<string, unknown>) => ({
   seller: harbour,
   buyer: northgate,
   fee: 3_250_000,
+  counterFee: null,
+  agreedFee: null,
+  buyerAnswer: null,
   wage: 117_000,
   status: "completed",
   buyerReason: "Jae Moon scored most of Harbour's goals last season.",
@@ -83,5 +86,50 @@ describe("TransferWindow", () => {
   it("before any window, says when the first one opens", () => {
     renderIn(<TransferWindow data={{ ...data, window: null, bids: [] }} />);
     expect(screen.getByTestId("transfer-window").textContent).toContain("No transfer window yet");
+  });
+});
+
+describe("a transfer/2 fee window: refusals and counter-offers", () => {
+  const fees = TransferWindowResponse.parse({
+    ...data,
+    window: { ...data.window, rule: "transfer/2" },
+    rules: { ...data.rules, maxListings: 0 },
+    bids: [
+      bid({ fee: 1_000_000, counterFee: 1_500_000, agreedFee: 1_500_000, buyerAnswer: "Worth it for our attack." }),
+      bid({
+        id: "00000000-0000-4000-8000-000000000103",
+        buyer: rovers,
+        fee: 800_000,
+        counterFee: 1_400_000,
+        status: "withdrawn",
+        sellerReason: "We would sell for Ȼ1.4m.",
+        buyerAnswer: "Too much for a squad player.",
+      }),
+      bid({
+        id: "00000000-0000-4000-8000-000000000104",
+        buyer: rovers,
+        fee: 5_000_000,
+        status: "rejected",
+        sellerReason: "Not for sale at any price.",
+      }),
+    ],
+  });
+  const view = () =>
+    render(
+      <RouterProvider
+        router={createMemoryRouter([{ path: "/", element: <TransferWindow data={fees} /> }], { initialEntries: ["/"] })}
+      />,
+    );
+
+  it("shows the agreed fee with the negotiation, and how each other bid ended", () => {
+    view();
+    const deal = screen.getByTestId("transfer-deal");
+    expect(within(deal).getByText("Ȼ1.5m")).toBeTruthy();
+    expect(within(deal).getByText(/bid Ȼ1m, countered at Ȼ1.5m/)).toBeTruthy();
+    expect(within(deal).getByText(/accepted the counter/)).toBeTruthy();
+    const others = screen.getAllByTestId("transfer-bid");
+    expect(others[0]!.textContent).toMatch(/countered at Ȼ1.4m.*Too much for a squad player.*Bidder walked away/);
+    expect(others[1]!.textContent).toMatch(/Not for sale at any price.*Refused/);
+    expect(screen.getByText(/refuses outright/)).toBeTruthy();
   });
 });

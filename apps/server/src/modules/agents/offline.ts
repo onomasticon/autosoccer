@@ -6,7 +6,13 @@
  */
 import { defaultTactics, describeTactics, formationsFor, type TacticalConfigV1 } from "@autosoccer/contracts";
 import { type ContractFacts, offlineFreeAgentOffers, offlineRenewals } from "../contracts/decisions.ts";
-import { offlineBidding, offlineListing, offlineReplying } from "../transfers/offline.ts";
+import {
+  offlineAnswering,
+  offlineBidding,
+  offlineListing,
+  offlineNegotiating,
+  offlineReplying,
+} from "../transfers/offline.ts";
 import type { TransferFacts } from "../transfers/prompts.ts";
 import { OfflineLlm } from "./llm.ts";
 import type { ManagerFacts, PostMatchFacts, PostMatchReview, PreMatchDecision } from "./prompts.ts";
@@ -98,6 +104,8 @@ export function offlineManagerLlm(pricedAs: string) {
     "transfer.listing": (c) => offlineListing(c as TransferFacts),
     "transfer.bidding": (c) => offlineBidding(c as TransferFacts),
     "transfer.replying": (c) => offlineReplying(c as TransferFacts),
+    "transfer.negotiating": (c) => offlineNegotiating(c as TransferFacts),
+    "transfer.answering": (c) => offlineAnswering(c as TransferFacts),
     "contracts.renewals": (c) => offlineRenewals(c as ContractFacts),
     "contracts.free_agency": (c) => offlineFreeAgentOffers(c as ContractFacts),
     "manager.name": (c) => offlineManagerName(c as { team: string; rejected: unknown[] }),
