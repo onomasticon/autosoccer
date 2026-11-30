@@ -288,8 +288,10 @@ export async function seasonStandings(
   seasonId: string,
   opts: { throughRound?: number } = {},
 ): Promise<{ rows: Array<Standing & { division: number | null }>; afterRound: number }> {
+  // Names as of the season (a takeover or rename since never reorders a past table on its name tie-break).
   const teams = await db<{ id: string; name: string; division: number | null }[]>`
-    select t.id, t.name, st.division from season_teams st join teams t on t.id = st.team_id where st.season_id = ${seasonId}`;
+    select t.id, team_name_as_of(t.id, st.season_id) as name, st.division
+    from season_teams st join teams t on t.id = st.team_id where st.season_id = ${seasonId}`;
   const names = new Map(teams.map((t) => [t.id, t.name]));
   const all = await seasonResults(db, seasonId);
   const results = opts.throughRound === undefined ? all : all.filter((r) => r.round <= opts.throughRound!);
