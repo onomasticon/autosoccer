@@ -29,6 +29,12 @@ const KIND = {
   news: "League news",
 } as const;
 
+/** The disclaimer's account of how a piece was made: when it was written depends on what it is. */
+export function aboutArticle(kind: keyof typeof KIND): string {
+  const when = kind === "match_report" ? " after the match" : kind === "preview" ? " before kickoff" : "";
+  return `This article was generated${when} from the league's official record and automatically fact-checked: every score and fact must match the record, and no quotes are allowed because nobody is interviewed.`;
+}
+
 /** Where a cited fact lives on the site. */
 function factLink(factId: string): string | null {
   const m = /^match:([0-9a-f-]{36}):/.exec(factId);
@@ -60,9 +66,8 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
           aria-label="About this article"
         >
           <p>
-            <strong>Written by an AI journalist.</strong> {author.name} is an AI {author.role} for Auto Soccer. This
-            article was generated after the match from the league's official record and automatically fact-checked:
-            every score must match the record, and no quotes are allowed because nobody is interviewed.
+            <strong>Written by an AI journalist.</strong> {author.name} is an AI {author.role} for Auto Soccer.{" "}
+            {aboutArticle(article.kind)}
           </p>
         </aside>
         <div
