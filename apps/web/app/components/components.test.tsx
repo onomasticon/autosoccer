@@ -142,8 +142,14 @@ describe("match cards", () => {
     const { container } = inRouter(
       <FixtureCard fixture={{ ...f, home: { ...f.home, model: opus }, away: { ...f.away, model: haiku } }} />,
     );
+    // The name from sm up and just the mark on a phone (one of each per side; CSS picks).
     const marks = screen.getAllByTestId("model-mark");
-    expect(marks.map((m) => m.textContent)).toEqual(["Claude Opus 5.5", "Claude Haiku 5.5"]);
+    expect(marks.map((m) => m.textContent)).toEqual([
+      "Claude Opus 5.5",
+      "Managed by Claude Opus 5.5 (Anthropic)",
+      "Claude Haiku 5.5",
+      "Managed by Claude Haiku 5.5 (Anthropic)",
+    ]);
     expect(marks[0]!.querySelector("img")!.getAttribute("src")).toBe("/model-icons/anthropic.svg");
     await expectNoAxeViolations(container);
   });
