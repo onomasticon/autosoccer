@@ -8,6 +8,7 @@ import {
 import type { Db } from "@autosoccer/db";
 import { Hono } from "hono";
 import { contractJson, isUuid, notFound } from "../http.ts";
+import { currentVersion } from "./rewrite.ts";
 
 interface AgentRow {
   id: string;
@@ -110,7 +111,11 @@ export function editorialRoutes({ db }: { db: Db }) {
 
   r.get("/articles/:slug", async (c) => {
     const [a] = await db<ArticleRow[]>`${base(db)} and a.slug = ${c.req.param("slug")}`;
-    if (!a) return notFound(c, "Article");
+    if (!a) {
+      // A rewritten article's old address leads to its current version (editorial/rewrite.ts).
+      const now = await currentVersion(db, c.req.param("slug"));
+      return now ? c.redirect(`/api/v1/articles/${encodeURIComponent(now)}`, 308) : notFound(c, "Article");
+    }
     const [author] = await db<AgentRow[]>`select * from editorial_agents where id = ${a.editorial_agent_id}`;
     const related = await db<ArticleRow[]>`
       ${base(db)} and a.id <> ${a.id} and a.season_id = ${a.season_id}

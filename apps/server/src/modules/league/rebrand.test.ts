@@ -3,9 +3,10 @@ import { createTestDatabase, type TestDatabase } from "@autosoccer/db/testing";
 import { MemoryReplayStore } from "@autosoccer/sim-adapter";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../app.ts";
+import { seedJournalists } from "../editorial/service.ts";
 import { teamsAsOf } from "../insolvency/takeover.ts";
 import { apply, leagueBySlug } from "./leagues.ts";
-import { glyphFor, rebrand } from "./rebrand.ts";
+import { backdateRenames, glyphFor, rebrand, renameInArticles, replaceNames } from "./rebrand.ts";
 import { SEED_TEAMS } from "./seed-data.ts";
 import { createSeason, seedTeams } from "./service.ts";
 
@@ -151,5 +152,57 @@ describe("rebrand/1: the operator renames a club from a season on", () => {
     await expect(rebrand(t.db, { ...base, team: f!.home, name: "Brand New Rovers", shortName: "BNR" })).rejects.toThrow(
       /already played in Season 2/,
     );
+  });
+
+  it("swaps old names for new ones in one pass", () => {
+    const pairs = [
+      { was: "Harbour City", now: "Haiku Harbour FC" },
+      { was: "Red Rock", now: "Rock Pool" },
+      { was: "Red Rock Rovers", now: "Opus Rovers" },
+    ];
+    expect(replaceNames("Harbour City (now Haiku Harbour FC) beat Red Rock Rovers; Harbour City's win", pairs)).toBe(
+      "Haiku Harbour FC beat Opus Rovers; Haiku Harbour FC's win",
+    );
+    // A new name is never replaced again, whatever it contains.
+    expect(replaceNames("Red Rock", [{ was: "Red Rock", now: "Red Rock Rovers" }, ...pairs.slice(2)])).toBe(
+      "Red Rock Rovers",
+    );
+  });
+
+  it("backdates a season's renames to an earlier one, and swaps the names in that season's articles", async () => {
+    const team = (await t.db<{ id: string }[]>`select id from teams where slug = 'harbour-city'`)[0]!.id;
+    const input = { league: "relay", from: "relay-season-2", to: "relay-season-1", memo: "Applies from Season 1." };
+    const dry = await backdateRenames(t.db, { ...input, dryRun: true });
+    expect(dry).toMatchObject({ applied: false, pairs: [{ was: "Harbour City", now: "Haiku Harbour FC" }] });
+    expect((await teamsAsOf(t.db, s1)).get(team)!.name).toBe("Harbour City");
+    await backdateRenames(t.db, input);
+    expect((await teamsAsOf(t.db, s1)).get(team)!.name).toBe("Haiku Harbour FC");
+    const [founding] = await t.db`select name from team_identities where team_id = ${team} and from_season_id is null`;
+    expect(founding!.name).toBe("Harbour City"); // the founding name stays on record
+    await expect(backdateRenames(t.db, input)).rejects.toThrow(/no renames from relay-season-2/);
+
+    await seedJournalists(t.db, "claude-sonnet-5-5");
+    const [j] = await t.db<{ id: string }[]>`select id from editorial_agents limit 1`;
+    const article = (slug: string, status: string) => t.db`
+      insert into articles (season_id, slug, kind, status, editorial_agent_id, headline, body, citations, published_at)
+      values (${s1}, ${slug}, 'analysis', ${status}, ${j!.id}, 'Harbour City top the table',
+        'Harbour City (now Haiku Harbour FC) won again.', ${t.db.json([{ factId: "x", statement: "Harbour City won" }] as never)}, now())`;
+    await article("a-published", "published");
+    await article("a-rejected", "rejected");
+    const pairs = [{ was: "Harbour City", now: "Haiku Harbour FC" }];
+    expect(await renameInArticles(t.db, { seasonIds: [s1], pairs, dryRun: true })).toBe(1);
+    expect(await renameInArticles(t.db, { seasonIds: [s1], pairs })).toBe(1);
+    const rows = await t.db<
+      { slug: string; headline: string; body: string; citations: Array<{ statement: string }> }[]
+    >`
+      select slug, headline, body, citations from articles where season_id = ${s1} order by slug`;
+    expect(rows[0]).toMatchObject({
+      slug: "a-published",
+      headline: "Haiku Harbour FC top the table",
+      body: "Haiku Harbour FC won again.",
+      citations: [{ statement: "Haiku Harbour FC won" }],
+    });
+    expect(rows[1]!.headline).toBe("Harbour City top the table"); // a withdrawn version stays as written
+    expect(await renameInArticles(t.db, { seasonIds: [s1], pairs })).toBe(0);
   });
 });

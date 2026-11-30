@@ -239,6 +239,13 @@ describe("ageing through the season lifecycle", () => {
     const rows = await t.db<{ status: string; published_at: Date | null }[]>`
       select status, published_at from articles where kind = 'news' and topic = 'retirements' and season_id = ${seasons[1]!} order by created_at`;
     expect(rows.map((x) => x.status)).toEqual(["rejected", "published"]);
+    // The first version's address leads to the new one.
+    const [old, cur] = await t.db<{ slug: string }[]>`
+      select slug from articles where kind = 'news' and topic = 'retirements' and season_id = ${seasons[1]!} order by created_at`;
+    const app = createApp({ db: t.db, store: new MemoryReplayStore() });
+    const res = await app.request(`/api/v1/articles/${old!.slug}`);
+    expect(res.status).toBe(308);
+    expect(res.headers.get("location")).toBe(`/api/v1/articles/${cur!.slug}`);
     expect(rows[1]!.published_at!.getTime()).toBeGreaterThanOrEqual(before - 60_000);
   });
 });

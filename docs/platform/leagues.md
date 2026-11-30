@@ -61,6 +61,13 @@ Exactly one league is the default (`is_default`). It is what `/seasons`, `/seaso
 | `activate --league L` | L is a draft with a scheduled season of at least two clubs. Phase 2 adds viable-squad checks (#95, #96, #99) |
 | `set-default --league L` | L is active or concluded |
 
+### Applying renames from an earlier season
+
+The Founders League's renames were first dated from Season 2, then backdated so the new names apply from Season 1 (2026-11-30).
+- `bun run leagues backdate-renames --league founders --from founders-season-2 --to founders-season-1 --memo "…" [--confirm founders]` moves a season's renames to an earlier season. That season's tables, results and records then show the new names. The founding identity and the founding charter keep the names the clubs were founded under.
+- `bun run leagues rename-articles --league founders --seasons founders-season-1,founders-season-2 [--confirm founders]` swaps each club's founding name for its name now in those seasons' articles: headline, standfirst, body and cited statements. "Old (now New)" becomes "New". Withdrawn versions stay as written.
+- `bun run ops rounds:rewrite --season S [--confirm]` and `bun run ops news:rewrite --topic T --season S [--confirm]` have the newsroom write articles again from their current facts. The old version is withdrawn, and its address redirects to the new one.
+
 ## Divisions
 
 `divisions/1` (`apps/server/src/modules/league/divisions.ts`, migration 0031) splits a season into divisions, the Founders League into two of ten from its second season.

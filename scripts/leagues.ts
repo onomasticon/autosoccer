@@ -41,6 +41,11 @@
  *       # records stay; the old name stays on past seasons. A new slug keeps the old one as a redirect.
  *       # Re-running in the same season amends its rename. Refused once the club has played in it.
  *
+ *   bun run leagues backdate-renames --league founders --from founders-season-2 --to founders-season-1 --memo "…" [--confirm founders]
+ *       # the renames of one season apply from an earlier one instead (league/rebrand.ts)
+ *   bun run leagues rename-articles --league founders --seasons founders-season-1,founders-season-2 [--confirm founders]
+ *       # swaps clubs' founding names for their names now in those seasons' articles (rejected versions stay)
+ *
  *   bun run leagues divide --league founders --season founders-season-2 --by founders-season-1 --promoted 2 [--divisions 2] [--slots 20] [--confirm founders]
  *       # divides a season before its first round (league/divisions.ts): clubs split by the --by season's
  *       # final table, the calendar redrawn for the divisions (--slots: matchday UTC hours), and later
@@ -81,7 +86,7 @@ import {
   planFor,
   verifyArchive,
 } from "../apps/server/src/modules/league/leagues.ts";
-import { rebrand } from "../apps/server/src/modules/league/rebrand.ts";
+import { backdateRenames, rebrand, renameInArticles } from "../apps/server/src/modules/league/rebrand.ts";
 import { missingKeys } from "../apps/server/src/modules/models/gateway.ts";
 import { isAllocated, modelBySlug, REGISTRY } from "../apps/server/src/modules/models/registry.ts";
 
@@ -298,6 +303,38 @@ try {
       `  ${r.applied ? "renamed" : "would rename"} ${r.from.name} (${r.from.shortName}, ${r.from.city}, /${r.from.slug}) as ${r.to.name} (${r.to.shortName}, crest ${r.to.glyph}, ${r.to.city}, /${r.to.slug}) from ${r.season}${r.amended ? " (amending this season's rename)" : ""}`,
     );
     if (!r.applied) console.log(`  dry run: re-run with --confirm ${slug} to apply`);
+  } else if (cmd === "backdate-renames") {
+    const slug = opt("league") ?? "";
+    const r = await backdateRenames(db, {
+      league: slug,
+      from: opt("from") ?? "",
+      to: opt("to") ?? "",
+      memo: opt("memo") ?? "",
+      dryRun: opt("confirm") !== slug,
+    });
+    console.log(`  ${r.applied ? "backdated" : "would backdate"} ${r.pairs.length} renames to ${opt("to")}:`);
+    for (const p of r.pairs) console.log(`    ${p.was} → ${p.now}`);
+    if (!r.applied) console.log(`  dry run: re-run with --confirm ${slug} to apply`);
+  } else if (cmd === "rename-articles") {
+    const slug = opt("league") ?? "";
+    const seasons = await db<{ id: string; slug: string }[]>`
+      select s.id, s.slug from seasons s join leagues l on l.id = s.league_id
+      where l.slug = ${slug} and s.slug = any(${(opt("seasons") ?? "").split(",")})`;
+    if (!seasons.length) throw new Error("no such seasons (--seasons a,b)");
+    // Each club's founding name against its name now.
+    const pairs = await db<{ was: string; now: string }[]>`
+      select i.name as was, t.name as now from team_identities i join teams t on t.id = i.team_id
+      where i.from_season_id is null and i.name <> t.name
+        and t.id in (select team_id from season_teams where season_id = any(${seasons.map((x) => x.id)}))`;
+    const n = await renameInArticles(db, {
+      seasonIds: seasons.map((x) => x.id),
+      pairs,
+      dryRun: opt("confirm") !== slug,
+    });
+    console.log(
+      `  ${opt("confirm") === slug ? "renamed" : "would rename"} clubs in ${n} articles of ${seasons.map((x) => x.slug).join(", ")} (${pairs.length} names)`,
+    );
+    if (opt("confirm") !== slug) console.log(`  dry run: re-run with --confirm ${slug} to apply`);
   } else if (cmd === "divide") {
     const slug = opt("league") ?? "";
     const slots = opt("slots");

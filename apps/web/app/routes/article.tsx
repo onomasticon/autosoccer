@@ -1,5 +1,5 @@
 import type { ArticleDetailResponse } from "@autosoccer/contracts";
-import { Link } from "react-router";
+import { Link, redirect } from "react-router";
 import { ArticleCard } from "../components/ArticleCard";
 import { ArticleThumb } from "../components/ArticleThumb";
 import { AuthorByline } from "../components/AuthorByline";
@@ -10,7 +10,10 @@ import { seo } from "../lib/seo";
 import type { Route } from "./+types/article";
 
 export async function loader({ params }: Route.LoaderArgs) {
-  return apiOr404<ArticleDetailResponse>(`/api/v1/articles/${encodeURIComponent(params.slug)}`);
+  const data = await apiOr404<ArticleDetailResponse>(`/api/v1/articles/${encodeURIComponent(params.slug)}`);
+  // A rewritten article (the API followed its redirect): send the browser to the current address.
+  if (data.article.slug !== params.slug) throw redirect(`/news/${data.article.slug}`, 301);
+  return data;
 }
 
 export const meta: Route.MetaFunction = ({ data }) =>
