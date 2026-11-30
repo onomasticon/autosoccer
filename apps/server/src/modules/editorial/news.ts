@@ -144,17 +144,37 @@ async function champions(db: Db, s: SeasonRow): Promise<NewsStory | null> {
   for (const t of titles) if ((await standingRows(db, t.id)).rows[0]?.team.id === top.team.id) count++;
   const margin = second ? top.points - second.points : null;
   const lead = `news:champions:${s.id}`;
+  // Clubs renamed since (a takeover or rebrand) are named as they were that season, with their name
+  // now, so a story read later still says who they are: "Fenmarsh Town (now Minimor Albion)".
+  const current = new Map(
+    (
+      await db<{ id: string; name: string }[]>`select id, name from teams where id = any(${rows.map((r) => r.team.id)})`
+    ).map((t) => [t.id, t.name]),
+  );
+  const named = (t: { id: string; name: string }) => {
+    const now = current.get(t.id);
+    return now && now !== t.name ? `${t.name} (now ${now})` : t.name;
+  };
+  const renamed = rows.filter((r) => (current.get(r.team.id) ?? r.team.name) !== r.team.name);
   const facts: Fact[] = [
     fact(
       lead,
-      `${top.team.name} are the ${s.name} champions with ${plural(top.points, "point")} from ${plural(top.played, "match", "matches")}${
+      `${named(top.team)} are the ${s.name} champions with ${plural(top.points, "point")} from ${plural(top.played, "match", "matches")}${
         second
           ? margin === 0
-            ? `, level on points with ${second.team.name} and ahead on tie-breaks`
-            : `, ${plural(margin!, "point")} clear of ${second.team.name}`
+            ? `, level on points with ${named(second.team)} and ahead on tie-breaks`
+            : `, ${plural(margin!, "point")} clear of ${named(second.team)}`
           : ""
       }`,
-      { team: { id: top.team.id, name: top.team.name }, points: top.points, margin },
+      {
+        team: {
+          id: top.team.id,
+          name: top.team.name,
+          ...(renamed.length ? { nameNow: current.get(top.team.id) } : {}),
+        },
+        points: top.points,
+        margin,
+      },
       "seasons",
     ),
     fact(
@@ -166,12 +186,21 @@ async function champions(db: Db, s: SeasonRow): Promise<NewsStory | null> {
       "seasons",
     ),
   ];
+  if (renamed.length)
+    facts.push(
+      fact(
+        `news:champions:${s.id}:renamed`,
+        `Since ${s.name}, ${plural(renamed.length, "club")} ${renamed.length === 1 ? "has" : "have"} taken a new name: ${list(renamed.map((r) => `${r.team.name} are now ${current.get(r.team.id)}`))}`,
+        { renamed: renamed.map((r) => ({ was: r.team.name, now: current.get(r.team.id) })) },
+        "teams",
+      ),
+    );
   const [scorer] = await scorers(db, s.id, 1);
   if (scorer)
     facts.push(
       fact(
         `news:champions:${s.id}:scorer`,
-        `${scorer.name} of ${scorer.team.name} finished as the ${s.name} top scorer with ${plural(scorer.goals, "goal")}`,
+        `${scorer.name} of ${named(scorer.team)} finished as the ${s.name} top scorer with ${plural(scorer.goals, "goal")}`,
         { player: scorer.name, team: scorer.team.name, goals: scorer.goals },
         "matches",
       ),
