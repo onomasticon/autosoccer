@@ -5,8 +5,8 @@
  * Topics (one article per topic and subject, keyed like every article):
  *  - champions:  the final table, the margin, the champion's title count and the top scorer.
  *  - league:     changes to the league for a new season (clubs joining, the number of rounds, squad
- *                size, the money, transfer and bankruptcy rules coming into force). Only when
- *                something changed.
+ *                size, the money, transfer and bankruptcy rules coming into force, the league splitting
+ *                into divisions). Only when something changed.
  *  - takeover:   a bankrupt club returning under new owners and a new name.
  *  - withdrawal: a club declared bankrupt mid-season, and what happens to its fixtures.
  *  - transfers:  the transfer window round-up, every completed deal with its fee.
@@ -23,7 +23,7 @@ import { formatCredits } from "../finance/rules.ts";
 import { clubPosition } from "../finance/settle.ts";
 import { teamsAsOf } from "../insolvency/takeover.ts";
 import { divisionName, divisionTables, promotedIn } from "../league/divisions.ts";
-import { scorers, standingRows } from "../league/read.ts";
+import { scorers, seasonDivisions, standingRows } from "../league/read.ts";
 import { managerName } from "../mappers.ts";
 import { teamModel } from "../models/display.ts";
 import { completedDeals, unquote } from "../transfers/history.ts";
@@ -319,14 +319,20 @@ async function league(db: Db, s: SeasonRow): Promise<NewsStory | null> {
         "seasons",
       ),
     );
+  // divisions/1: the league splits into divisions (the first divided season).
+  const split = await divisionsFacts(db, s, prev, lead);
+  facts.push(...split);
   if (!facts.length) return null;
+  const divisions = split.length ? (split[0]!.value as { divisions: number }).divisions : 0;
   facts.unshift(
     fact(
       lead,
-      now.length !== before.length
-        ? `The league ${now.length > before.length ? "expands" : "shrinks"} from ${before.length} to ${now.length} clubs for ${s.name}`
-        : `The league confirms changes for ${s.name}`,
-      { clubs: now.length, previous: before.length, left },
+      divisions
+        ? `The league splits into ${divisions} divisions of ${now.length / divisions} clubs from ${s.name}`
+        : now.length !== before.length
+          ? `The league ${now.length > before.length ? "expands" : "shrinks"} from ${before.length} to ${now.length} clubs for ${s.name}`
+          : `The league confirms changes for ${s.name}`,
+      { clubs: now.length, previous: before.length, left, ...(divisions ? { divisions } : {}) },
       "seasons",
     ),
   );
@@ -334,11 +340,73 @@ async function league(db: Db, s: SeasonRow): Promise<NewsStory | null> {
   return {
     facts,
     lead,
-    priority: now.length > before.length ? 90 : NEWS_PRIORITY.league,
+    priority: now.length > before.length || divisions ? 90 : NEWS_PRIORITY.league,
     publishAt: inCycle(await seasonEnd(db, prev.id), 75, clock.gap, s.created_at),
     teamIds: joined.map((t) => t.id),
     round: 1,
   };
+}
+
+/**
+ * The facts of a league splitting into divisions (divisions/1), for its first divided season: who is in
+ * each division and why (last season's final places, when that's how they were split), the format,
+ * promotion and relegation, and who is champion. Empty unless this season is divided and the last wasn't.
+ */
+async function divisionsFacts(db: Db, s: SeasonRow, prev: SeasonRow, lead: string): Promise<Fact[]> {
+  const division = await seasonDivisions(db, s.id);
+  if (!division.size || (await seasonDivisions(db, prev.id)).size) return [];
+  const teams = await teamsAsOf(db, s.id);
+  const { rows: last } = await standingRows(db, prev.id);
+  const place = new Map(last.map((r, i) => [r.team.id, i + 1]));
+  const count = Math.max(...division.values());
+  const size = division.size / count;
+  const promoted = await promotedIn(db, s.id);
+  const out: Fact[] = [];
+  for (let d = 1; d <= count; d++) {
+    const ids = [...division].filter(([, x]) => x === d).map(([id]) => id);
+    ids.sort((a, b) => (place.get(a) ?? 99) - (place.get(b) ?? 99));
+    const places = ids.map((id) => place.get(id) ?? 0).sort((a, b) => a - b);
+    const from = (d - 1) * size + 1;
+    // Only when the split followed last season's table exactly.
+    const byTable = places.every((p, i) => p === from + i);
+    out.push(
+      fact(
+        `${lead}:division:${d}`,
+        `${divisionName(d)} is ${list(ids.map((id) => teams.get(id)!.name))}${byTable ? `: the clubs who finished ${ordinal(from)} to ${ordinal(from + size - 1)} in ${prev.name}` : ""}`,
+        {
+          divisions: count,
+          division: d,
+          name: divisionName(d),
+          clubs: ids.map((id) => ({ name: teams.get(id)!.name, lastSeason: place.get(id) ?? null })),
+        },
+        "season_teams",
+      ),
+    );
+  }
+  out.push(
+    fact(
+      `${lead}:format`,
+      `Each division plays its own home-and-away round robin: every club meets the other ${size - 1} clubs in its division twice, and clubs in different divisions don't meet`,
+      { clubsPerDivision: size },
+      "fixtures",
+    ),
+    fact(
+      `${lead}:title`,
+      `The ${divisionName(1)} winner is the league champion; prize money is paid by place across all ${division.size} clubs, so the ${divisionName(2)} winner is paid as ${ordinal(size + 1)}`,
+      { champion: divisionName(1) },
+      "seasons",
+    ),
+  );
+  if (promoted)
+    out.push(
+      fact(
+        `${lead}:promotion`,
+        `At the end of each season the bottom ${promoted} clubs of ${divisionName(1)} are relegated to ${divisionName(2)}, and the top ${promoted} of ${divisionName(2)} are promoted in their place`,
+        { promoted, relegated: promoted },
+        "leagues",
+      ),
+    );
+  return out;
 }
 
 async function takeover(db: Db, s: SeasonRow, teamId: string): Promise<NewsStory | null> {
