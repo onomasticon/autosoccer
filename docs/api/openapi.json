@@ -123,7 +123,20 @@
     "/seasons": {
       "get": {
         "operationId": "listSeasons",
-        "summary": "Every season, newest first: champion (or leader), runner-up, margin, top scorers",
+        "summary": "Every season of a league (default: the default league), newest first: champion (or leader), runner-up, margin, top scorers",
+        "parameters": [
+          {
+            "name": "league",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -151,7 +164,20 @@
     "/records": {
       "get": {
         "operationId": "getRecords",
-        "summary": "League records across completed seasons: most points, perfect seasons, most goals, biggest win",
+        "summary": "A league's records (default: the default league) across completed seasons: most points, perfect seasons, most goals, biggest win",
+        "parameters": [
+          {
+            "name": "league",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -179,7 +205,31 @@
     "/scorers": {
       "get": {
         "operationId": "listAllTimeScorers",
-        "summary": "All-time top scorers across every season",
+        "summary": "All-time top scorers: across every season, or one league's seasons (league), or only goals scored in one of its divisions (division)",
+        "parameters": [
+          {
+            "name": "league",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",

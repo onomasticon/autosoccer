@@ -41,7 +41,18 @@ import {
 export function leagueRoutes({ db }: { db: Db }) {
   const r = new Hono();
 
-  r.get("/seasons", async (c) => contractJson(c, SeasonListResponse, { items: await seasonSummaries(db) }));
+  /** The league a request names (?league=slug), else the default league; undefined when it names none that's public. */
+  const leagueParam = async (slug: string | undefined): Promise<string | null | undefined> => {
+    if (!slug) return null;
+    const l = await leagueBySlug(db, slug);
+    return l && l.status !== "draft" ? l.id : undefined;
+  };
+
+  r.get("/seasons", async (c) => {
+    const league = await leagueParam(c.req.query("league"));
+    if (league === undefined) return notFound(c, "League");
+    return contractJson(c, SeasonListResponse, { items: await seasonSummaries(db, league ?? undefined) });
+  });
 
   r.get("/teams/:team/charter", async (c) => {
     const charter = await charterOf(db, c.req.param("team"));
@@ -62,11 +73,22 @@ export function leagueRoutes({ db }: { db: Db }) {
     });
   });
 
-  r.get("/records", async (c) => contractJson(c, RecordsResponse, await leagueRecords(db)));
+  r.get("/records", async (c) => {
+    const league = await leagueParam(c.req.query("league"));
+    if (league === undefined) return notFound(c, "League");
+    return contractJson(c, RecordsResponse, await leagueRecords(db, league ?? undefined));
+  });
 
-  r.get("/scorers", async (c) =>
-    contractJson(c, ScorersResponse, { season: null, items: await scorers(db, null, 10) }),
-  );
+  r.get("/scorers", async (c) => {
+    const league = await leagueParam(c.req.query("league"));
+    if (league === undefined) return notFound(c, "League");
+    const d = Number(c.req.query("division"));
+    const division = Number.isInteger(d) && d > 0 ? d : null;
+    return contractJson(c, ScorersResponse, {
+      season: null,
+      items: await scorers(db, null, 10, { leagueId: league, division }),
+    });
+  });
 
   r.get("/seasons/:season/scorers", async (c) => {
     const s = await seasonBySlug(db, c.req.param("season"));

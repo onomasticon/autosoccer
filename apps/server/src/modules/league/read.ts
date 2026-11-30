@@ -63,11 +63,22 @@ export async function seasonTeamSize(db: Db, seasonId: string): Promise<TeamSize
  * shown is the one the goals were scored for (the side in the match): across all seasons, the club
  * of the player's latest goal, so a transfer never moves past goals to the new club.
  */
-export async function scorers(db: Db, seasonId: string | null, limit = 10): Promise<ScorerRow[]> {
+export async function scorers(
+  db: Db,
+  seasonId: string | null,
+  limit = 10,
+  opts: { leagueId?: string | null; division?: number | null } = {},
+): Promise<ScorerRow[]> {
+  const leagueId = opts.leagueId ?? null;
+  const division = opts.division ?? null;
   const rows = await db<{ player_id: string; name: string; team_id: string; goals: number; matches: number }[]>`
     with done as (
       select m.*, f.home_team_id, f.away_team_id, f.round from matches m join fixtures f on f.id = m.fixture_id
       where m.status = 'completed' and (${seasonId}::uuid is null or f.season_id = ${seasonId}::uuid)
+        and (${leagueId}::uuid is null or f.season_id in (select id from seasons where league_id = ${leagueId}::uuid))
+        -- A division's goals: matches played in it that season (divisions/1), whichever division the club is in now.
+        and (${division}::int is null or exists (select 1 from season_teams st
+          where st.season_id = f.season_id and st.team_id = f.home_team_id and st.division = ${division}::int))
     ), goals as (
       select (g->>'scorerId')::uuid as player_id, count(*)::int as goals,
         (array_agg(case when g->>'side' = 'away' then done.away_team_id else done.home_team_id end
