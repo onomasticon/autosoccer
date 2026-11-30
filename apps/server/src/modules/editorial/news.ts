@@ -28,6 +28,7 @@ import { managerName } from "../mappers.ts";
 import { teamModel } from "../models/display.ts";
 import { completedDeals, unquote } from "../transfers/history.ts";
 import { raceFact, standingFacts } from "./facts.ts";
+import { rewriteByKey } from "./rewrite.ts";
 import { championsAt, inCycle, MATCH_MINUTES, newsAt, seasonClock, seasonEnd } from "./timing.ts";
 
 export const NEWS_JOB = "article.news";
@@ -818,21 +819,10 @@ async function retirements(db: Db, s: SeasonRow): Promise<NewsStory | null> {
  * queued again. Returns how many published versions were withdrawn.
  */
 export async function rewriteNews(db: Db, subject: NewsSubject): Promise<number> {
-  const key = newsKey(subject);
-  return db.begin(async (tx) => {
-    const t = tx as unknown as Db;
-    const [job] = await t`select 1 from jobs where idempotency_key = ${key} and status in ('queued', 'running')`;
-    if (job) throw new Error(`${key} is already queued or running`);
-    const withdrawn = await t`update articles set status = 'rejected'
-      where status <> 'rejected' and agent_run_id in (select id from agent_runs where idempotency_key = ${key}) returning id`;
-    await t`update agent_runs set idempotency_key = ${key} || ':superseded:' || id::text where idempotency_key = ${key}`;
-    const payload = { ...subject, notBefore: new Date().toISOString() };
-    const requeued = await t`update jobs set status = 'queued', attempts = 0, run_at = now(), result = null,
-        payload = ${t.json(payload as never)},
-        last_error = null, finished_at = null, locked_by = null, locked_at = null, updated_at = now()
-      where idempotency_key = ${key} returning id`;
-    if (!requeued.length) await enqueue(t, { kind: NEWS_JOB, key, payload, maxAttempts: 3 });
-    return withdrawn.length;
+  return rewriteByKey(db, {
+    jobKind: NEWS_JOB,
+    key: newsKey(subject),
+    payload: { ...subject, notBefore: new Date().toISOString() },
   });
 }
 

@@ -11,6 +11,7 @@ import { ArticleDraft, checkGrounding } from "./grounding.ts";
 import { SEED_JOURNALISTS } from "./journalists.ts";
 import { NEWS_JOB, type NewsSubject, newsKey, newsStory } from "./news.ts";
 import { type ArticleKind, type EditorialContext, editorialPrompt, editorialSystem } from "./prompts.ts";
+import { rewriteByKey } from "./rewrite.ts";
 import { aheadOfSchedule, MATCH_MINUTES, previewAt, reportAt, roundPieceAt, seasonClock, seasonEnd } from "./timing.ts";
 
 export const REPORT_JOB = "article.match_report";
@@ -291,6 +292,27 @@ export async function writeRoundPiece(deps: EditorialDeps, seasonId: string, rou
     fixtureId: null,
     teamIds: [],
   });
+}
+
+/**
+ * Operator: rewrites a season's published round pieces (analysis and columns) from their current
+ * facts (rewrite.ts). They keep their place in the season: each is published at its round's time.
+ * Returns the rounds queued.
+ */
+export async function rewriteRoundPieces(db: Db, seasonId: string): Promise<number[]> {
+  const rounds = await db<{ round: number }[]>`
+    select distinct split_part(r.idempotency_key, ':', 3)::int as round from articles a
+    join agent_runs r on r.id = a.agent_run_id
+    where a.season_id = ${seasonId} and a.status = 'published' and a.kind in ('analysis', 'column')
+      and r.idempotency_key like ${`${ROUND_JOB}:${seasonId}:%`}
+    order by 1`;
+  for (const { round } of rounds)
+    await rewriteByKey(db, {
+      jobKind: ROUND_JOB,
+      key: `${ROUND_JOB}:${seasonId}:${round}`,
+      payload: { seasonId, round },
+    });
+  return rounds.map((r) => r.round);
 }
 
 /**

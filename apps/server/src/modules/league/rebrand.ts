@@ -14,6 +14,7 @@
  */
 import type { Db } from "@autosoccer/db";
 import { normaliseName, textProblems } from "../founding/validate.ts";
+import { teamsAsOf } from "../insolvency/takeover.ts";
 
 export const REBRAND_RULE = "rebrand/1";
 
@@ -171,4 +172,118 @@ export async function rebrand(db: Db, input: RebrandInput): Promise<RebrandResul
     if (e instanceof DryRun) return { ...e.result, applied: false };
     throw e;
   }
+}
+
+export interface NamePair {
+  team: string;
+  was: string;
+  now: string;
+}
+
+/**
+ * Backdates a season's renames to an earlier season (operator): the new names then apply from
+ * `to`, as if the clubs had taken them then, so tables, results and records of `to` show them.
+ * The founding identity (and the founding charter) keep the names the clubs were founded under.
+ * Returns each club's name before and after, as `to` showed it.
+ */
+export async function backdateRenames(
+  db: Db,
+  input: { league: string; from: string; to: string; memo: string; dryRun?: boolean },
+): Promise<{ pairs: NamePair[]; applied: boolean }> {
+  const memo = input.memo.trim();
+  if (!memo) throw new Error("give a reason (--memo)");
+  try {
+    return await db.begin(async (tx) => {
+      const t = tx as unknown as Db;
+      const seasons = await t<{ id: string; slug: string; created_at: Date }[]>`
+        select s.id, s.slug, s.created_at from seasons s join leagues l on l.id = s.league_id
+        where l.slug = ${input.league} and s.slug = any(${[input.from, input.to]})`;
+      const from = seasons.find((s) => s.slug === input.from);
+      const to = seasons.find((s) => s.slug === input.to);
+      if (!from || !to) throw new Error(`no seasons ${input.from} and ${input.to} in ${input.league}`);
+      if (to.created_at >= from.created_at) throw new Error(`${input.to} must come before ${input.from}`);
+      const rows = await t<{ id: string; team_id: string; name: string }[]>`
+        select id, team_id, name from team_identities where from_season_id = ${from.id} and reason = 'rebrand'`;
+      if (!rows.length) throw new Error(`no renames from ${input.from}`);
+      const [between] = await t`
+        select 1 from team_identities i join seasons s on s.id = i.from_season_id
+        where i.team_id = any(${rows.map((r) => r.team_id)}) and s.created_at >= ${to.created_at} and s.id <> ${from.id}`;
+      if (between) throw new Error(`a club already has another identity from ${input.to} on`);
+      const before = await teamsAsOf(t, to.id);
+      await t`update team_identities set from_season_id = ${to.id}, memo = ${memo} where id = any(${rows.map((r) => r.id)})`;
+      const pairs = rows
+        .map((r) => ({ team: r.team_id, was: before.get(r.team_id)!.name, now: r.name }))
+        .filter((p) => p.was !== p.now)
+        .sort((a, b) => a.was.localeCompare(b.was));
+      const result = { pairs, applied: !input.dryRun };
+      if (input.dryRun) throw new DryRunPairs(result);
+      return result;
+    });
+  } catch (e) {
+    if (e instanceof DryRunPairs) return { ...e.result, applied: false };
+    throw e;
+  }
+}
+
+class DryRunPairs extends Error {
+  constructor(readonly result: { pairs: NamePair[]; applied: boolean }) {
+    super("dry run");
+  }
+}
+
+/**
+ * Replaces old club names with new ones in a text, in one pass (a new name is never replaced again):
+ * "Old (now New)" becomes "New", and longer names win over shorter ones.
+ */
+export function replaceNames(text: string, pairs: Array<Pick<NamePair, "was" | "now">>): string {
+  if (!pairs.length) return text;
+  const to = new Map<string, string>();
+  for (const p of pairs) {
+    to.set(`${p.was} (now ${p.now})`, p.now);
+    to.set(p.was, p.now);
+  }
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(
+    [...to.keys()]
+      .sort((a, b) => b.length - a.length)
+      .map(esc)
+      .join("|"),
+    "g",
+  );
+  return text.replace(re, (m) => to.get(m)!);
+}
+
+/**
+ * Swaps old club names for new ones in the published (and draft) articles of some seasons: headline,
+ * standfirst, body and the statements they cite. Rejected versions are history and stay as written.
+ * Returns how many articles changed.
+ */
+export async function renameInArticles(
+  db: Db,
+  input: { seasonIds: string[]; pairs: Array<Pick<NamePair, "was" | "now">>; dryRun?: boolean },
+): Promise<number> {
+  const rows = await db<{ id: string; headline: string; standfirst: string; body: string; citations: unknown }[]>`
+    select id, headline, standfirst, body, citations from articles
+    where season_id = any(${input.seasonIds}) and status <> 'rejected'`;
+  let changed = 0;
+  for (const a of rows) {
+    const next = {
+      headline: replaceNames(a.headline, input.pairs),
+      standfirst: replaceNames(a.standfirst, input.pairs),
+      body: replaceNames(a.body, input.pairs),
+      citations: JSON.parse(replaceNames(JSON.stringify(a.citations), input.pairs)),
+    };
+    if (
+      next.headline === a.headline &&
+      next.standfirst === a.standfirst &&
+      next.body === a.body &&
+      JSON.stringify(next.citations) === JSON.stringify(a.citations)
+    )
+      continue;
+    changed++;
+    if (!input.dryRun)
+      await db`update articles set headline = ${next.headline}, standfirst = ${next.standfirst}, body = ${next.body},
+        citations = ${db.json(next.citations as never)} where id = ${a.id}`;
+  }
+  return changed;
 }
