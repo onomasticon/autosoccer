@@ -8,6 +8,7 @@ import { createWorker } from "../../jobs/worker.ts";
 import { type FixtureCtx, type ManagerRow, managerFacts } from "../agents/facts.ts";
 import { offlineManagerLlm } from "../agents/offline.ts";
 import { raceFact, standingFacts } from "../editorial/facts.ts";
+import { newsStory } from "../editorial/news.ts";
 import { prizeFor, rulesFor } from "../finance/rules.ts";
 import { startInaugural, tickInaugural } from "../founding/inaugural.ts";
 import { offlineFounder } from "../founding/offline.ts";
@@ -174,6 +175,23 @@ describe("divisions/1: a league divided from its second season", () => {
     const [w] =
       await t.db`select effective_round from market_windows where season_id = ${s2.id} and kind = 'midseason'`;
     expect(w!.effective_round).toBe(4);
+  });
+
+  it("announces the split in the league news, from the record", async () => {
+    const story = await newsStory(t.db, { topic: "league", seasonId: s2.id });
+    expect(story!.priority).toBe(90);
+    const by = new Map(story!.facts.map((f) => [f.id, f.statement]));
+    const lead = `news:league:${s2.id}`;
+    expect(by.get(lead)).toBe("The league splits into 2 divisions of 4 clubs from Season 2");
+    expect(by.get(`${lead}:division:1`)).toMatch(/^Division One is .+: the clubs who finished 1st to 4th in Season 1$/);
+    expect(by.get(`${lead}:division:2`)).toMatch(/finished 5th to 8th in Season 1$/);
+    expect(by.get(`${lead}:promotion`)).toBe(
+      "At the end of each season the bottom 1 clubs of Division One are relegated to Division Two, and the top 1 of Division Two are promoted in their place",
+    );
+    expect(by.get(`${lead}:rounds`)).toMatch(/6 rounds, down from 14/);
+    // Only the first divided season announces a split.
+    const next = await newsStory(t.db, { topic: "league", seasonId: s3!.id });
+    expect(next?.facts.some((f) => f.id.includes(":division:")) ?? false).toBe(false);
   });
 
   it("refuses to divide a season twice, or one that is under way", async () => {
