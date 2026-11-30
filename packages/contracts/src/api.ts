@@ -392,7 +392,8 @@ export const ROUTES: RouteDef[] = [
     method: "get",
     path: "/seasons",
     operationId: "listSeasons",
-    summary: "Every season of a league (default: the default league), newest first: champion (or leader), runner-up, margin, top scorers",
+    summary:
+      "Every season of a league (default: the default league), newest first: champion (or leader), runner-up, margin, top scorers",
     query: { league: Slug.optional() },
     response: SeasonListResponse,
     responseName: "SeasonListResponse",
@@ -401,7 +402,8 @@ export const ROUTES: RouteDef[] = [
     method: "get",
     path: "/records",
     operationId: "getRecords",
-    summary: "A league's records (default: the default league) across completed seasons: most points, perfect seasons, most goals, biggest win",
+    summary:
+      "A league's records (default: the default league) across completed seasons: most points, perfect seasons, most goals, biggest win",
     query: { league: Slug.optional() },
     response: RecordsResponse,
     responseName: "RecordsResponse",

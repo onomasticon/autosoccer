@@ -179,6 +179,9 @@ describe("divisions/1: a league divided from its second season", () => {
       join season_teams a on a.season_id = f.season_id and a.team_id = f.away_team_id
       where f.season_id = ${s2.id} and h.division <> a.division`;
     expect(cross).toHaveLength(0);
+    // The failed run on a redrawn fixture stays on record, without its fixture.
+    const [run] = await t.db`select fixture_id, season_id from agent_runs where id = ${failedRun}`;
+    expect(run).toMatchObject({ fixture_id: null, season_id: s2.id });
     const [w] =
       await t.db`select effective_round from market_windows where season_id = ${s2.id} and kind = 'midseason'`;
     expect(w!.effective_round).toBe(4);
