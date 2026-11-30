@@ -105,7 +105,13 @@ export function FixtureCard({ fixture }: { fixture: FixtureView }) {
           >
             {fixture.home.name}
           </span>
-          <ModelMark model={fixture.home.model} size={12} className="max-w-full text-[11px] text-muted-text" />
+          {/* The model's name from sm up; just its mark on a phone, where the name won't fit. */}
+          <span className="hidden max-w-full sm:block">
+            <ModelMark model={fixture.home.model} size={12} className="max-w-full text-[11px] text-muted-text" />
+          </span>
+          <span className="sm:hidden">
+            <ModelMark model={fixture.home.model} size={12} variant="icon" />
+          </span>
         </span>
         <TeamBadge team={fixture.home} size="sm" decorative />
       </div>
@@ -141,7 +147,13 @@ export function FixtureCard({ fixture }: { fixture: FixtureView }) {
           >
             {fixture.away.name}
           </span>
-          <ModelMark model={fixture.away.model} size={12} className="max-w-full text-[11px] text-muted-text" />
+          {/* The model's name from sm up; just its mark on a phone, where the name won't fit. */}
+          <span className="hidden max-w-full sm:block">
+            <ModelMark model={fixture.away.model} size={12} className="max-w-full text-[11px] text-muted-text" />
+          </span>
+          <span className="sm:hidden">
+            <ModelMark model={fixture.away.model} size={12} variant="icon" />
+          </span>
         </span>
       </div>
     </div>
