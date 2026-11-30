@@ -1,4 +1,10 @@
-import { SeasonResponse, StandingsResponse, TeamDetailResponse } from "@autosoccer/contracts";
+import {
+  ScorersResponse,
+  SeasonListResponse,
+  SeasonResponse,
+  StandingsResponse,
+  TeamDetailResponse,
+} from "@autosoccer/contracts";
 import { createTestDatabase, type TestDatabase } from "@autosoccer/db/testing";
 import { MemoryReplayStore } from "@autosoccer/sim-adapter";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -294,5 +300,21 @@ describe("divisions/1: a league divided from its second season", () => {
     expect(by.get(`news:champions:${s2.id}:renamed`)).toBe(
       `Since Season 2, 1 club has taken a new name: ${champ.name} are now Renamed FC`,
     );
+  });
+
+  it("filters all-time scorers, records and seasons by league, and scorers by division", async () => {
+    const app = createApp({ db: t.db, store: new MemoryReplayStore() });
+    const get = async (path: string) => (await app.request(`/api/v1${path}`)).json();
+    const all = ScorersResponse.parse(await get("/scorers?league=relay"));
+    const two = ScorersResponse.parse(await get("/scorers?league=relay&division=2"));
+    expect(all.items.length).toBeGreaterThan(0);
+    expect(two.items.length).toBeGreaterThan(0);
+    // Division Two's goals are a part of each player's league goals.
+    const total = new Map(all.items.map((x) => [x.playerId, x.goals]));
+    for (const x of two.items) if (total.has(x.playerId)) expect(x.goals).toBeLessThanOrEqual(total.get(x.playerId)!);
+    expect((await app.request("/api/v1/scorers?league=nowhere")).status).toBe(404);
+    const seasons = SeasonListResponse.parse(await get("/seasons?league=relay"));
+    expect(seasons.items.map((x) => x.season.slug)).toContain(s2.slug);
+    expect((await app.request("/api/v1/records?league=relay")).status).toBe(200);
   });
 });

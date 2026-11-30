@@ -3,9 +3,11 @@ import type {
   RecordsResponse,
   ScorersResponse,
   SeasonListResponse,
+  SeasonResponse,
   SeasonSummary,
 } from "@autosoccer/contracts";
 import { Link } from "react-router";
+import { FilterTabs } from "../components/FilterTabs";
 import { Records } from "../components/Records";
 import { RouteError } from "../components/RouteError";
 import { ScorersTable } from "../components/ScorersTable";
@@ -16,14 +18,25 @@ import { apiMaybe, apiOr404 } from "../lib/api.server";
 import { seo } from "../lib/seo";
 import type { Route } from "./+types/history";
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  const url = new URL(request.url);
+  const leagues = (await apiMaybe<LeagueListResponse>("/api/v1/leagues"))?.items ?? [];
+  const fallback = leagues.find((l) => l.isDefault)?.slug ?? null;
+  const league = leagues.some((l) => l.slug === url.searchParams.get("league"))
+    ? url.searchParams.get("league")
+    : fallback;
+  const d = Number(url.searchParams.get("division"));
+  const q = league ? `?league=${encodeURIComponent(league)}` : "";
+  // Divisions to filter the scorers by: the current season's, when this is the league being played.
+  const current = league === fallback ? await apiMaybe<SeasonResponse>("/api/v1/seasons/current") : null;
+  const divisions = current?.divisions?.map((x) => ({ division: x.division, name: x.name })) ?? [];
+  const division = divisions.some((x) => x.division === d) ? d : null;
   const [seasons, scorers, records] = await Promise.all([
-    apiOr404<SeasonListResponse>("/api/v1/seasons"),
-    apiMaybe<ScorersResponse>("/api/v1/scorers"),
-    apiMaybe<RecordsResponse>("/api/v1/records"),
+    apiOr404<SeasonListResponse>(`/api/v1/seasons${q}`),
+    apiMaybe<ScorersResponse>(`/api/v1/scorers${q}${division ? `${q ? "&" : "?"}division=${division}` : ""}`),
+    apiMaybe<RecordsResponse>(`/api/v1/records${q}`),
   ]);
-  const leagues = await apiMaybe<LeagueListResponse>("/api/v1/leagues");
-  return { ...seasons, scorers: scorers?.items ?? [], records, leagues: leagues?.items ?? [] };
+  return { ...seasons, scorers: scorers?.items ?? [], records, leagues, league, divisions, division };
 }
 
 export const meta: Route.MetaFunction = () =>
@@ -118,7 +131,7 @@ export function SeasonCard({ s }: { s: SeasonSummary }) {
 }
 
 export default function History({ loaderData }: Route.ComponentProps) {
-  const { items, scorers, records, leagues } = loaderData;
+  const { items, scorers, records, leagues, league, divisions, division } = loaderData;
   const titles = new Map<string, { name: string; n: number }>();
   for (const s of items)
     if (s.season.status === "completed" && s.leader) {
@@ -126,16 +139,33 @@ export default function History({ loaderData }: Route.ComponentProps) {
       titles.set(s.leader.team.id, { ...t, n: t.n + 1 });
     }
   const honours = [...titles.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  const shown = leagues.find((l) => l.slug === league);
+  const at = (params: Record<string, string | number | null>) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) if (v !== null) q.set(k, String(v));
+    const str = q.toString();
+    return `/history${str ? `?${str}` : ""}`;
+  };
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <SectionHeader as="h1" banner eyebrow="Roll of honour" title="History" />
       {leagues.length > 1 && (
-        <p className="text-sm">
-          This page shows {leagues.find((l) => l.isDefault)?.name ?? "the current league"}.{" "}
-          <Link to="/leagues" className="font-semibold underline underline-offset-4 hover:text-violet-deep">
-            Every league, including archived ones
-          </Link>
-        </p>
+        <div className="space-y-2">
+          <FilterTabs
+            label="League"
+            options={leagues.map((l) => ({
+              label: l.name,
+              to: at({ league: l.isDefault ? null : l.slug }),
+              active: l.slug === league,
+            }))}
+          />
+          <p className="text-sm text-muted-text">
+            {shown ? `Showing ${shown.name}${shown.status === "active" ? "" : ` (${shown.status})`}. ` : ""}
+            <Link to="/leagues" className="font-semibold underline underline-offset-4 hover:text-violet-deep">
+              Every league
+            </Link>
+          </p>
+        </div>
       )}
       {honours.length > 0 && (
         <p className="text-sm">
@@ -149,11 +179,37 @@ export default function History({ loaderData }: Route.ComponentProps) {
           <Records records={records} />
         </section>
       )}
-      {scorers.length > 0 && (
+      {(scorers.length > 0 || division) && (
         <section aria-labelledby="all-time-scorers" className="space-y-3">
           <SectionHeader id="all-time-scorers" title="All-time top scorers" tone="coral" />
+          {divisions.length > 0 && (
+            <FilterTabs
+              label="Division"
+              options={[
+                {
+                  label: "All divisions",
+                  to: at({ league: shown?.isDefault ? null : league, division: null }),
+                  active: !division,
+                },
+                ...divisions.map((d) => ({
+                  label: d.name,
+                  to: at({ league: shown?.isDefault ? null : league, division: d.division }),
+                  active: division === d.division,
+                })),
+              ]}
+            />
+          )}
+          {division && (
+            <p className="text-sm text-muted-text">
+              Goals scored in {divisions.find((d) => d.division === division)?.name} matches, whichever division the
+              club is in now.
+            </p>
+          )}
           <div className="card-surface p-3">
-            <ScorersTable rows={scorers} caption="All-time top scorers, every season" />
+            <ScorersTable
+              rows={scorers}
+              caption={`All-time top scorers, ${shown?.name ?? "every league"}${division ? `, ${divisions.find((d) => d.division === division)?.name}` : ""}`}
+            />
           </div>
         </section>
       )}
