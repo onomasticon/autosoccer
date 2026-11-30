@@ -7,6 +7,9 @@
  *                                            # its current facts (the old version stays on record, rejected)
  *   bun run ops rounds:rewrite --season founders-season-1 [--confirm]
  *                                            # the same for a season's round pieces (analysis, columns)
+ *   bun run ops budget:topup --season founders-season-1 --to 35 [--team <slug>] --memo "…" [--confirm]
+ *                                            # raise a season's editorial (or a club's) budget to $35:
+ *                                            # the difference is a 'topup' entry in the compute ledger
  *   bun run ops tick [--ignore-kickoff]      # run one scheduler tick by hand
  *   bun run ops editorial:audit [--json]     # re-check published articles against the fact checker (read-only)
  *   bun run ops reschedule --cadence weekly [--season season-1] [--from ISO] [--dry-run]
@@ -24,6 +27,7 @@ import { newsKey, rewriteNews } from "../apps/server/src/modules/editorial/news.
 import { rewriteRoundPieces } from "../apps/server/src/modules/editorial/service.ts";
 import { parseCadence, rescheduleUnplayed } from "../apps/server/src/modules/league/cadence.ts";
 import { seasonBySlug } from "../apps/server/src/modules/league/read.ts";
+import { topUp } from "../apps/server/src/modules/ledger/service.ts";
 import { schedulerTick } from "../apps/server/src/modules/ops/scheduler.ts";
 import { opsStatus, requeueFailed } from "../apps/server/src/modules/ops/status.ts";
 
@@ -88,6 +92,28 @@ try {
     console.log(`  ${season.slug}: ${n!.n} published round pieces (analysis and columns)`);
     if (!flag("confirm")) console.log("  dry run: re-run with --confirm to withdraw them and write them again");
     else console.log(`  queued rounds ${(await rewriteRoundPieces(db, season.id)).join(", ")} to be written again`);
+  } else if (cmd === "budget:topup") {
+    const season = await seasonBySlug(db, opt("season") ?? "");
+    if (!season) throw new Error("give --season");
+    const to = Math.round(Number(opt("to")) * 1_000_000);
+    let teamId: string | null = null;
+    if (opt("team")) {
+      const [t] = await db<{ id: string }[]>`select id from teams where slug = ${opt("team")!}`;
+      if (!t) throw new Error(`no team ${opt("team")}`);
+      teamId = t.id;
+    }
+    const r = await topUp(db, {
+      seasonId: season.id,
+      teamId,
+      toMicroUsd: to,
+      memo: opt("memo") ?? "",
+      dryRun: !flag("confirm"),
+    });
+    const usd = (n: number) => `$${(n / 1_000_000).toFixed(2)}`;
+    console.log(
+      `  ${season.slug} ${teamId ? `${opt("team")}'s` : "editorial"} budget: ${usd(r.from)} → ${usd(r.to)} (${r.applied ? "added" : "would add"} ${usd(r.added)})`,
+    );
+    if (!r.applied) console.log("  dry run: re-run with --confirm to record the top-up");
   } else if (cmd === "requeue") {
     console.log(`requeued ${await requeueFailed(db, { kind: opt("kind") })} failed job(s)`);
   } else if (cmd === "tick") {
