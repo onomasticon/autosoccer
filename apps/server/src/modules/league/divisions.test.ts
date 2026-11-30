@@ -18,6 +18,7 @@ import { DEFAULT_CALENDAR, seasonCalendar } from "./calendar.ts";
 import { type DivideResult, divideSeason, divisionName, divisionTables, nextDivisions } from "./divisions.ts";
 import { apply, leagueBySlug } from "./leagues.ts";
 import { standingRows } from "./read.ts";
+import { rebrand } from "./rebrand.ts";
 
 describe("divisions/1: the pieces", () => {
   it("swaps the bottom of each division with the top of the one below", () => {
@@ -279,5 +280,19 @@ describe("divisions/1: a league divided from its second season", () => {
     expect(facts.table).toHaveLength(4);
     const d = div.get(f!.home_team_id)!;
     expect(facts.division).toEqual({ name: divisionName(d), promoted: d === 2 ? 1 : 0, relegated: d === 1 ? 1 : 0 });
+  });
+
+  it("the champions story, read after a rename, names the club as it was and as it is now", async () => {
+    const { rows } = await standingRows(t.db, s2.id);
+    const champ = rows[0]!.team;
+    await rebrand(t.db, { league: "relay", team: champ.slug, name: "Renamed FC", shortName: "RNF", memo: "test" });
+    const story = await newsStory(t.db, { topic: "champions", seasonId: s2.id });
+    const by = new Map(story!.facts.map((f) => [f.id, f.statement]));
+    expect(by.get(`news:champions:${s2.id}`)).toMatch(
+      new RegExp(`^${champ.name} \\(now Renamed FC\\) are the Season 2 champions`),
+    );
+    expect(by.get(`news:champions:${s2.id}:renamed`)).toBe(
+      `Since Season 2, 1 club has taken a new name: ${champ.name} are now Renamed FC`,
+    );
   });
 });
