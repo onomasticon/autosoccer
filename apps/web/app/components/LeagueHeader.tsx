@@ -8,12 +8,12 @@ export const NAV = [
   { to: "/table", label: "Table" },
   { to: "/history", label: "History" },
   { to: "/teams", label: "Teams" },
-  { to: "/journalists", label: "Personalities" },
+  { to: "/transfers", label: "Transfers", also: "/seasons/" },
 ] as const;
 
 /** Secondary destinations, shown in the menu panel only. */
 const MORE = [
-  { to: "/transfers", label: "Transfers" },
+  { to: "/journalists", label: "Personalities" },
   { to: "/search", label: "Search" },
 ] as const;
 
