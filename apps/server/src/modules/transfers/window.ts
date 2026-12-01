@@ -112,8 +112,8 @@ async function insertWindow(
   const deadline = new Date(now.getTime() + Math.max(0, left > 2 * margin ? left - margin : left / 2));
   const phaseEnds = new Date(now.getTime() + (deadline.getTime() - now.getTime()) / PHASES.length);
   const [w] = await db<WindowRow[]>`
-    insert into transfer_windows (season_id, rule, kind, effective_round, opens_at, deadline, phase, phase_ends_at)
-    values (${seasonId}, ${rule}, ${kind}, ${effectiveRound}, ${now}, ${deadline}, ${PHASES[0]!}, ${phaseEnds})
+    insert into transfer_windows (season_id, rule, kind, effective_round, opens_at, deadline, phase, phase_ends_at, phase_started_at)
+    values (${seasonId}, ${rule}, ${kind}, ${effectiveRound}, ${now}, ${deadline}, ${PHASES[0]!}, ${phaseEnds}, ${now})
     on conflict (season_id, kind) do nothing returning *`;
   return (
     w ?? (await db<WindowRow[]>`select * from transfer_windows where season_id = ${seasonId} and kind = ${kind}`)[0]!
@@ -196,6 +196,19 @@ async function pendingJobs(db: Db, w: WindowRow, phase: TransferPhase) {
 }
 
 /**
+ * The soonest a phase may end once every decision is in: transfer/2's minimum phase time from when the
+ * phase began (never past its scheduled end). A phase nobody had a decision to make in (no bids to
+ * reply to, no counters to answer) ends at once, and transfer/1 phases end as soon as everyone answered.
+ */
+async function earliestEnd(db: Db, w: WindowRow, phase: TransferPhase): Promise<Date> {
+  if (w.rule !== TRANSFER_2.version) return w.phase_started_at;
+  const [asked] = await db`
+    select 1 from jobs where kind = ${TRANSFER_JOB} and payload->>'windowId' = ${w.id} and payload->>'phase' = ${phase} limit 1`;
+  if (!asked) return w.phase_started_at;
+  return new Date(w.phase_started_at.getTime() + TRANSFER_2.fees.minPhaseHours * 3_600_000);
+}
+
+/**
  * Moves a window along (call on every scheduler tick; idempotent): enqueues the current phase's
  * manager jobs, ends the phase when they're all done or its time is up, and settles and closes the
  * window after the replies or at the deadline. With `force`, settles and closes now (round 1 is due).
@@ -221,6 +234,8 @@ export async function advanceWindow(
     await enqueuePhase(db, w, phase);
     const pending = await pendingJobs(db, w, phase);
     if (pending > 0 && now < w.phase_ends_at) return { state: "open", phase, pending };
+    // transfer/2: a phase with decisions in it runs for its minimum time, even once everyone answered.
+    if (now < w.phase_ends_at && now < (await earliestEnd(db, w, phase))) return { state: "open", phase, pending };
     // The phase is over: everyone answered, or time is up (late answers are discarded).
     const i = PHASES.indexOf(phase);
     if (i === PHASES.length - 1) {
@@ -229,7 +244,7 @@ export async function advanceWindow(
     }
     const left = w.deadline.getTime() - now.getTime();
     const ends = new Date(now.getTime() + left / (PHASES.length - 1 - i));
-    await db`update transfer_windows set phase = ${PHASES[i + 1]!}, phase_ends_at = ${ends}
+    await db`update transfer_windows set phase = ${PHASES[i + 1]!}, phase_ends_at = ${ends}, phase_started_at = ${now}
       where id = ${w.id} and phase = ${phase}`;
   }
   const w = await windowById(db, windowId);
