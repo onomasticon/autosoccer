@@ -37,11 +37,14 @@ export interface NewsSubject {
   topic: NewsTopic;
   seasonId: string;
   teamId?: string | null;
+  /** transfers: the midseason window's round-up (the preseason window's by default). */
+  window?: "midseason";
   /** A rewrite (rewriteNews): publish no earlier than this (ISO), not back in the story's cycle. */
   notBefore?: string;
 }
 
-export const newsKey = (s: NewsSubject) => `${NEWS_JOB}:${s.topic}:${s.seasonId}${s.teamId ? `:${s.teamId}` : ""}`;
+export const newsKey = (s: NewsSubject) =>
+  `${NEWS_JOB}:${s.topic}:${s.seasonId}${s.teamId ? `:${s.teamId}` : ""}${s.window ? `:${s.window}` : ""}`;
 
 export interface NewsStory {
   facts: Fact[];
@@ -545,16 +548,23 @@ async function withdrawal(db: Db, s: SeasonRow, teamId: string): Promise<NewsSto
 
 const possessive = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 
-async function windowRow(db: Db, seasonId: string) {
+async function windowRow(db: Db, seasonId: string, kind: "preseason" | "midseason" = "preseason") {
   return (
-    await db<{ id: string; closed_at: Date | null; deadline: Date }[]>`
-      select id, closed_at, deadline from transfer_windows where season_id = ${seasonId} and phase = 'closed'`
+    await db<{ id: string; closed_at: Date | null; deadline: Date; effective_round: number }[]>`
+      select id, closed_at, deadline, effective_round from transfer_windows
+      where season_id = ${seasonId} and kind = ${kind} and phase = 'closed'`
   )[0];
 }
 
-async function transfers(db: Db, s: SeasonRow): Promise<NewsStory | null> {
-  const w = await windowRow(db, s.id);
+async function transfers(
+  db: Db,
+  s: SeasonRow,
+  kind: "preseason" | "midseason" = "preseason",
+): Promise<NewsStory | null> {
+  const w = await windowRow(db, s.id, kind);
   if (!w) return null;
+  const mid = kind === "midseason";
+  const windowName = mid ? `${s.name} midseason transfer window` : `${s.name} transfer window`;
   const deals = await db<
     {
       id: string;
@@ -585,13 +595,13 @@ async function transfers(db: Db, s: SeasonRow): Promise<NewsStory | null> {
   const teams = await teamsAsOf(db, s.id);
   const name = (id: string) => teams.get(id)?.name ?? "another club";
   const total = deals.reduce((a, d) => a + Number(d.fee), 0);
-  const lead = `news:transfers:${s.id}`;
+  const lead = `news:transfers:${s.id}${mid ? ":midseason" : ""}`;
   const facts: Fact[] = [
     fact(
       lead,
       deals.length
-        ? `The ${s.name} transfer window has closed with ${plural(deals.length, "completed transfer")} worth ${formatCredits(total)} in all`
-        : `The ${s.name} transfer window has closed without a completed transfer`,
+        ? `The ${windowName} has closed with ${plural(deals.length, "completed transfer")} worth ${formatCredits(total)} in all${mid ? `; the players turn out for their new clubs from round ${w.effective_round}` : ""}`
+        : `The ${windowName} has closed without a completed transfer`,
       {
         deals: deals.length,
         total,
@@ -634,7 +644,7 @@ async function transfers(db: Db, s: SeasonRow): Promise<NewsStory | null> {
   ];
   // The managers' recorded reasons, attributed by name: why each deal was made and accepted, and why
   // the biggest offers were turned down (a club keeping its player is news too).
-  for (const d of await completedDeals(db, { seasonId: s.id })) {
+  for (const d of await completedDeals(db, { windowId: w.id })) {
     facts.push(
       fact(
         `${lead}:why:${d.id}`,
@@ -687,9 +697,11 @@ async function transfers(db: Db, s: SeasonRow): Promise<NewsStory | null> {
       deals.map((d) => Number(d.fee)),
       await recordFeeBefore(db, w.id),
     ),
-    publishAt: newsAt(w.closed_at ?? w.deadline, prev ? await seasonEnd(db, prev.id) : null, 90, gap),
+    publishAt: mid
+      ? (w.closed_at ?? w.deadline)
+      : newsAt(w.closed_at ?? w.deadline, prev ? await seasonEnd(db, prev.id) : null, 90, gap),
     teamIds: [...new Set(deals.flatMap((d) => [d.buyer, d.seller]))],
-    round: 1,
+    round: w.effective_round,
   };
 }
 
@@ -857,7 +869,7 @@ export async function newsStory(db: Db, subject: NewsSubject): Promise<NewsStory
     case "withdrawal":
       return subject.teamId ? withdrawal(db, s, subject.teamId) : null;
     case "transfers":
-      return transfers(db, s);
+      return transfers(db, s, subject.window ?? "preseason");
     case "finances":
       return finances(db, s);
     case "retirements":
@@ -871,10 +883,13 @@ export async function newsStory(db: Db, subject: NewsSubject): Promise<NewsStory
  */
 export async function enqueueNews(db: Db): Promise<number> {
   // Per league that is playing or has just concluded; an archived league's news is history.
-  const seasons = await db<{ id: string; status: string; window_closed: boolean; newest: boolean }[]>`
-    select id, status, window_closed, rank = 1 as newest from (
+  const seasons = await db<
+    { id: string; status: string; window_closed: boolean; midseason_closed: boolean; newest: boolean }[]
+  >`
+    select id, status, window_closed, midseason_closed, rank = 1 as newest from (
       select s.id, s.status, s.created_at,
-        exists (select 1 from transfer_windows w where w.season_id = s.id and w.phase = 'closed') as window_closed,
+        exists (select 1 from transfer_windows w where w.season_id = s.id and w.kind = 'preseason' and w.phase = 'closed') as window_closed,
+        exists (select 1 from transfer_windows w where w.season_id = s.id and w.kind = 'midseason' and w.phase = 'closed') as midseason_closed,
         row_number() over (partition by s.league_id order by s.created_at desc) as rank
       from seasons s join leagues l on l.id = s.league_id where l.status in ('active', 'concluded')) x
     where rank <= 2 order by created_at desc`;
@@ -883,6 +898,7 @@ export async function enqueueNews(db: Db): Promise<number> {
     if (s.status === "completed") subjects.push({ topic: "champions", seasonId: s.id });
     if (s.newest) subjects.push({ topic: "league", seasonId: s.id }, { topic: "retirements", seasonId: s.id });
     if (s.window_closed) subjects.push({ topic: "transfers", seasonId: s.id }, { topic: "finances", seasonId: s.id });
+    if (s.midseason_closed) subjects.push({ topic: "transfers", seasonId: s.id, window: "midseason" });
     for (const w of await db<{ team_id: string }[]>`select team_id from club_withdrawals where season_id = ${s.id}`)
       subjects.push({ topic: "withdrawal", seasonId: s.id, teamId: w.team_id });
     for (const t of await db<{ team_id: string }[]>`

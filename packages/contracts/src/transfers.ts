@@ -10,6 +10,10 @@ import { Team } from "./domain.ts";
 
 export const TRANSFERS_CONTRACT = "transfer-window/1";
 
+/** Before the season (round 1), or midseason (transfer/2: the second half, after its first half is played). */
+export const TransferWindowKind = z.enum(["preseason", "midseason"]);
+export type TransferWindowKind = z.infer<typeof TransferWindowKind>;
+
 export const TransferPhase = z.enum(["listing", "bidding", "replying", "answering", "closed"]);
 /**
  * 'rejected': the seller refused (transfer/2: not for sale at any price). 'countered': the seller
@@ -60,11 +64,14 @@ export type TransferBid = z.infer<typeof TransferBid>;
 
 export const TransferWindowResponse = z.object({
   contract: z.literal(TRANSFERS_CONTRACT),
-  /** The latest window (or the one for ?season=), null before any. */
+  /** The latest window (or the one for ?season= and ?kind=), null before any. */
   window: z
     .object({
       season: z.object({ slug: Slug, name: z.string() }),
       rule: z.string(),
+      kind: TransferWindowKind,
+      /** The first round the window's deals count for (1 before the season). */
+      effectiveRound: z.number().int().positive(),
       phase: TransferPhase,
       opensAt: Timestamp,
       deadline: Timestamp,

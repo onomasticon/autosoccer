@@ -17,6 +17,10 @@ export interface WindowRow {
   id: string;
   season_id: string;
   rule: string;
+  /** 'preseason' (before round 1) or 'midseason' (transfer/2: before the second half). */
+  kind: "preseason" | "midseason";
+  /** The first round the window's deals count for. */
+  effective_round: number;
   opens_at: Date;
   deadline: Date;
   phase: WindowPhase;
@@ -87,7 +91,10 @@ export async function loadMarket(db: Db, window: WindowRow): Promise<Market> {
   const size = season!.players_per_team as TeamSize;
   const prev = await previousSeason(db, window.season_id);
   const snapshot = await seasonRatings(db, window.season_id);
-  const records = prev ? await seasonRecords(db, prev.id) : new Map<string, SeasonRecord>();
+  // Midseason, the record that matters is this season's so far (and its table), not last season's.
+  const mid = window.kind === "midseason";
+  const recordSeason = mid ? window.season_id : prev?.id;
+  const records = recordSeason ? await seasonRecords(db, recordSeason) : new Map<string, SeasonRecord>();
   const teams = await db<{ id: string; slug: string; name: string; short_name: string }[]>`
     select t.id, t.slug, t.name, t.short_name from season_teams st join teams t on t.id = st.team_id
     where st.season_id = ${window.season_id} order by t.slug`;
@@ -100,6 +107,10 @@ export async function loadMarket(db: Db, window: WindowRow): Promise<Market> {
   const [r] = await db<{ n: number }[]>`
     select count(distinct round)::int as n from fixtures where season_id = ${window.season_id}`;
   const rounds = r?.n ?? 0;
+  // Midseason, a club only pays wages for the rounds still to come (from the window's effective round).
+  const [l] = await db<{ n: number }[]>`
+    select count(distinct round)::int as n from fixtures where season_id = ${window.season_id} and round >= ${window.effective_round}`;
+  const roundsLeft = mid ? (l?.n ?? 0) : rounds;
   // transfer/2 pays contracts: a round's share of each player's contract wage (finance/settle.ts).
   const contractWage = new Map<string, number>();
   if (season!.transfer_rule === "transfer/2")
@@ -134,7 +145,12 @@ export async function loadMarket(db: Db, window: WindowRow): Promise<Market> {
   );
   const [paid] =
     await db`select 1 from club_ledger where season_id = ${window.season_id} and kind = 'distribution' limit 1`;
-  const table = prev?.status === "completed" ? (await standingRows(db, prev.id)).rows : [];
+  const table = mid
+    ? (await standingRows(db, window.season_id)).rows
+    : prev?.status === "completed"
+      ? (await standingRows(db, prev.id)).rows
+      : [];
+  const tableName = mid ? `${season!.name} so far` : prev?.name;
   const clubs = new Map<string, ClubState>();
   for (const t of teams) {
     const squad = [...players.values()].filter((p) => p.teamId === t.id);
@@ -150,11 +166,11 @@ export async function loadMarket(db: Db, window: WindowRow): Promise<Market> {
       cash: c,
       distributionDue,
       wagesPerRound,
-      rounds,
-      seasonWages: wagesPerRound * rounds,
-      headroom: c + distributionDue - wagesPerRound * rounds,
+      rounds: roundsLeft,
+      seasonWages: wagesPerRound * roundsLeft,
+      headroom: c + distributionDue - wagesPerRound * roundsLeft,
       squad,
-      lastSeason: row && prev ? { name: prev.name, position: row.position, points: row.points } : null,
+      lastSeason: row && tableName ? { name: tableName, position: row.position, points: row.points } : null,
     });
   }
   return {

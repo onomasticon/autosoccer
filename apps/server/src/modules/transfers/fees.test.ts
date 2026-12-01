@@ -9,7 +9,8 @@ import { OfflineLlm } from "../agents/llm.ts";
 import { offlineManagerLlm } from "../agents/offline.ts";
 import { seedManagers } from "../agents/service.ts";
 import { createPhase2Season } from "../contracts/scheduler.ts";
-import { signContract } from "../contracts/service.ts";
+import { registeredTeam, signContract } from "../contracts/service.ts";
+import { newsKey, newsStory } from "../editorial/news.ts";
 import { contractPayroll } from "../finance/settle.ts";
 import { apply, leagueBySlug } from "../league/leagues.ts";
 import { SEED_TEAMS } from "../league/seed-data.ts";
@@ -17,7 +18,7 @@ import { seedTeams } from "../league/service.ts";
 import { offlineAnswering, offlineNegotiating } from "./offline.ts";
 import type { BidDecision, CounterAnswer, NegotiatedReply, TransferFacts } from "./prompts.ts";
 import { transferPrompt } from "./prompts.ts";
-import { openWindow, tickTransfers } from "./window.ts";
+import { openMidseasonWindow, openWindow, tickTransfers } from "./window.ts";
 
 const T0 = new Date("2027-04-01T09:00:00Z");
 const MODEL = "claude-opus-5-5";
@@ -38,6 +39,15 @@ describe("transfer fees in a transfer/2 season (bid, refuse, counter, answer)", 
       const f = c as TransferFacts;
       const pick = (club: string, i: number) =>
         (f.market ?? []).filter((p) => p.club === club && p.position !== "GK").sort((a, b) => a.shirt - b.shirt)[i]!;
+      // Midseason: Saltmarsh bid for a Red Rock player (accepted); nobody else bids.
+      if (f.window.midseason)
+        return {
+          bids:
+            f.team.name === "Saltmarsh Athletic"
+              ? [{ player: pick("Red Rock Rovers", 0).ref, fee: 1_000_000, reason: "accept me" }]
+              : [],
+          rationale: "scripted",
+        } satisfies BidDecision;
       const bids: BidDecision["bids"] =
         f.team.name === "Harbour City"
           ? [
@@ -230,6 +240,102 @@ describe("transfer fees in a transfer/2 season (bid, refuse, counter, answer)", 
       buyerAnswer: "Too much.",
     });
   });
+
+  describe("the midseason fee window", () => {
+    let half: number;
+    let kickoff: Date;
+    let mover: { id: string; name: string };
+
+    it("opens only once the first half has been played, and closes before the second half kicks off", async () => {
+      await t.db`update seasons set status = 'active' where id = ${seasonId}`;
+      const [m] = await t.db<{ effective_round: number }[]>`
+        select effective_round from market_windows where season_id = ${seasonId} and kind = 'midseason'`;
+      half = m!.effective_round;
+      const [k] = await t.db<{ at: Date }[]>`
+        select min(scheduled_at) as at from fixtures where season_id = ${seasonId} and round = ${half}`;
+      kickoff = k!.at;
+      const now = new Date(kickoff.getTime() - 6 * 3_600_000);
+      expect(await openMidseasonWindow(t.db, seasonId, now)).toBeNull();
+      await t.db`update fixtures set status = 'completed' where season_id = ${seasonId} and round < ${half}`;
+      await tickTransfers(t.db, { now });
+      const ws = await t.db<{ kind: string; phase: string; effective_round: number; deadline: Date }[]>`
+        select kind, phase, effective_round, deadline from transfer_windows where season_id = ${seasonId} order by created_at`;
+      expect(ws.map((w) => [w.kind, w.phase])).toEqual([
+        ["preseason", "closed"],
+        ["midseason", "bidding"],
+      ]);
+      expect(ws[1]!.effective_round).toBe(half);
+      expect(ws[1]!.deadline.getTime()).toBe(kickoff.getTime() - 15 * 60_000);
+    });
+
+    it("settles a deal that moves the player's registration from the second half", async () => {
+      const rrr = await t.db<{ id: string; name: string }[]>`
+        select p.id, p.name from players p join teams t on t.id = p.team_id
+        where t.slug = 'red-rock-rovers' and p.position <> 'GK' order by p.shirt_number limit 1`;
+      mover = rrr[0]!;
+      const worker = createWorker({
+        db: t.db,
+        baseBackoffMs: 1,
+        handlers: buildHandlers({ db: t.db, store: new MemoryReplayStore(), llm: scripted, halfDurationSec: 10 }),
+      });
+      let now = new Date(kickoff.getTime() - 6 * 3_600_000 + 60_000);
+      for (let i = 0; i < 8; i++) {
+        await tickTransfers(t.db, { now });
+        await worker.drain();
+        now = new Date(now.getTime() + 60_000);
+      }
+      const [w] = await t.db<{ id: string; phase: string }[]>`
+        select id, phase from transfer_windows where season_id = ${seasonId} and kind = 'midseason'`;
+      expect(w!.phase).toBe("closed");
+      const bids = await t.db<{ player_id: string; status: string }[]>`
+        select player_id, status from transfer_bids where window_id = ${w!.id}`;
+      expect(bids).toEqual([{ player_id: mover.id, status: "completed" }]);
+      const [salt, red] = await Promise.all(
+        ["saltmarsh-athletic", "red-rock-rovers"].map(
+          async (slug) => (await t.db<{ id: string }[]>`select id from teams where slug = ${slug}`)[0]!.id,
+        ),
+      );
+      // Red Rock field (and pay) him up to the first half's end, Saltmarsh from the second half.
+      expect(await registeredTeam(t.db, seasonId, mover.id, half - 1)).toBe(red);
+      expect(await registeredTeam(t.db, seasonId, mover.id, half)).toBe(salt);
+      const pays = async (team: string, round: number) =>
+        (await contractPayroll(t.db, seasonId, team, round)).players.some((p) => p.playerId === mover.id);
+      expect([await pays(red!, half - 1), await pays(salt!, half - 1)]).toEqual([true, false]);
+      expect([await pays(red!, half), await pays(salt!, half)]).toEqual([false, true]);
+    });
+
+    it("publishes both of the season's windows by kind", async () => {
+      const app = createApp({ db: t.db, store: new MemoryReplayStore() });
+      const get = async (q: string) =>
+        TransferWindowResponse.parse(
+          await (await app.request(`/api/v1/transfers?season=founders-season-2${q}`)).json(),
+        );
+      const mid = await get("&kind=midseason");
+      expect(mid.window).toMatchObject({ kind: "midseason", effectiveRound: half, phase: "closed" });
+      expect(mid.bids.map((b) => [b.player.id, b.status])).toEqual([[mover.id, "completed"]]);
+      const pre = await get("&kind=preseason");
+      expect(pre.window).toMatchObject({ kind: "preseason", effectiveRound: 1 });
+      expect(pre.bids.length).toBe(4);
+      // Without a kind: the season's latest window.
+      expect((await get("")).window?.kind).toBe("midseason");
+    });
+
+    it("gets its own news story, separate from the preseason round-up", async () => {
+      const mid = await newsStory(t.db, { topic: "transfers", seasonId, window: "midseason" });
+      expect(mid!.facts[0]!.statement).toMatch(
+        new RegExp(`Season 2 midseason transfer window has closed with 1 completed transfer .* from round ${half}`),
+      );
+      expect(mid!.round).toBe(half);
+      expect(mid!.facts.some((f) => f.statement.includes(mover.name))).toBe(true);
+      const pre = await newsStory(t.db, { topic: "transfers", seasonId });
+      expect(pre!.facts[0]!.statement).toMatch(/^The Season 2 transfer window has closed with 2 completed transfers/);
+      // (Red Rock refused a preseason bid for him, so he may appear there, but not as a deal.)
+      expect(pre!.facts.some((f) => f.id.includes(":deal:") && f.statement.includes(mover.name))).toBe(false);
+      expect(newsKey({ topic: "transfers", seasonId, window: "midseason" })).toBe(
+        `article.news:transfers:${seasonId}:midseason`,
+      );
+    });
+  });
 });
 
 describe("the offline stand-in in a fee window", () => {
@@ -334,6 +440,23 @@ describe("the offline stand-in in a fee window", () => {
     expect(reply).toMatch(/keeps his contract/);
     const answer = transferPrompt({ ...base, phase: "answering", counters: [] });
     expect(answer).toMatch(/Accepting commits you to the counter fee/);
+  });
+
+  it("tells a midseason bidder when moves count from and which players can't be sold", () => {
+    const prompt = transferPrompt({
+      ...base,
+      phase: "bidding",
+      window: { ...base.window, midseason: { fromRound: 10, roundsLeft: 9 } },
+      finances: { ...base.finances, rounds: 9 },
+      lastSeason: { name: "Season 2 so far", position: 3, points: 17 },
+      market: [p("RRR-4", { club: "Red Rock Rovers", position: "DF", unsellable: "squad would fall below 9 players" })],
+    });
+    expect(prompt).toMatch(/Midseason transfer window in Season 2/);
+    expect(prompt).toMatch(/from round 10/);
+    expect(prompt).toMatch(/Season 2 so far: 3rd with 17 points/);
+    expect(prompt).toMatch(/× 9 rounds left/);
+    expect(prompt).toMatch(/this season 0\/18 starts/);
+    expect(prompt).toMatch(/RRR-4 .* NOT FOR SALE: squad would fall below 9 players if sold/);
   });
 
   it("the offline manager LLM routes the new tasks", async () => {
