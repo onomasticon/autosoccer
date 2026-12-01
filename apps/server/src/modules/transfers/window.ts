@@ -32,6 +32,7 @@ import {
   type Usage,
   unlimitedGate,
 } from "../agents/service.ts";
+import { CONTRACT_MAX_OUTPUT_TOKENS } from "../contracts/service.ts";
 import {
   type ClubState,
   loadMarket,
@@ -135,10 +136,15 @@ async function enqueuePhase(db: Db, w: WindowRow, phase: TransferPhase) {
   }
 }
 
+/**
+ * Decisions still to come in a phase: jobs queued or running, and (transfer/2) jobs that failed (a
+ * provider error or truncated output). A failed decision keeps the phase open until its time is up, so
+ * an operator can retry it (`ops requeue --kind manager.transfer`) instead of the club missing the phase.
+ */
 async function pendingJobs(db: Db, w: WindowRow, phase: TransferPhase) {
   const [r] = await db<{ n: number }[]>`
     select count(*)::int as n from jobs where kind = ${TRANSFER_JOB} and payload->>'windowId' = ${w.id}
-      and payload->>'phase' = ${phase} and status in ('queued', 'running')`;
+      and payload->>'phase' = ${phase} and status = any(${w.rule === TRANSFER_2.version ? ["queued", "running", "failed"] : ["queued", "running"]})`;
   return r!.n;
 }
 
@@ -553,7 +559,8 @@ export async function runTransferDecision(
       schema: schemaFor(phase, w.rule) as never,
       task: transferTask(phase, w.rule),
       context: ctx.facts,
-      maxTokens: deps.maxOutputTokens ?? 4000,
+      // Reasoning models think before answering: the same allowance as the contract decisions.
+      maxTokens: deps.maxOutputTokens ?? CONTRACT_MAX_OUTPUT_TOKENS,
     });
     usage = addUsage(usage, res);
     await gate.settle({ ...ids, ...usage });
