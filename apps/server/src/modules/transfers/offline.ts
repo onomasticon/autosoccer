@@ -87,7 +87,7 @@ export function offlineBidding(f: TransferFacts): BidDecision {
   if (!weakest) return { bids: [], rationale: "No starting place to improve." };
   const push = appetite(f);
   const offers = (f.market ?? [])
-    .filter((m) => m.position === weakest.pos && m.overall >= weakest.p.overall + 3)
+    .filter((m) => !m.unsellable && m.position === weakest.pos && m.overall >= weakest.p.overall + 3)
     .map((m) => ({
       m,
       fee: round50k(m.listed ? (m.listed.askingFee ?? m.guide) * 0.9 : m.guide * (1 + 0.1 * push)),

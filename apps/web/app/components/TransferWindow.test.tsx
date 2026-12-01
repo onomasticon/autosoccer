@@ -34,6 +34,8 @@ const data = TransferWindowResponse.parse({
   window: {
     season: { slug: "season-2", name: "Season 2" },
     rule: "transfer/1",
+    kind: "preseason",
+    effectiveRound: 1,
     phase: "closed",
     opensAt: "2026-11-26T10:00:00Z",
     deadline: "2026-11-26T11:45:00Z",
@@ -131,5 +133,34 @@ describe("a transfer/2 fee window: refusals and counter-offers", () => {
     expect(others[0]!.textContent).toMatch(/countered at Ȼ1.4m.*Too much for a squad player.*Bidder walked away/);
     expect(others[1]!.textContent).toMatch(/Not for sale at any price.*Refused/);
     expect(screen.getByText(/refuses outright/)).toBeTruthy();
+  });
+});
+
+describe("a midseason fee window", () => {
+  const mid = TransferWindowResponse.parse({
+    ...data,
+    window: {
+      ...data.window,
+      rule: "transfer/2",
+      kind: "midseason",
+      effectiveRound: 10,
+      phase: "bidding",
+      closedAt: null,
+    },
+    rules: { ...data.rules, maxListings: 0 },
+    bids: [],
+  });
+
+  it("says when the second half kicks off and when signings play for their new club", () => {
+    render(
+      <RouterProvider
+        router={createMemoryRouter([{ path: "/", element: <TransferWindow data={mid} /> }], { initialEntries: ["/"] })}
+      />,
+    );
+    const text = screen.getByTestId("transfer-window").textContent;
+    expect(text).toMatch(/Midseason, Season 2: Clubs are bidding/);
+    expect(text).toMatch(/round 10 kicks off on time/);
+    expect(text).toMatch(/play for their new club from round 10/);
+    expect(text).toMatch(/now paid by his new club from round 10/);
   });
 });

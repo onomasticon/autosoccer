@@ -1,6 +1,11 @@
 /** Read model for the transfer window (transfer-window/1). */
 
-import { type BidStatus, TRANSFERS_CONTRACT, type TransferWindowResponse } from "@autosoccer/contracts";
+import {
+  type BidStatus,
+  TRANSFERS_CONTRACT,
+  type TransferWindowKind,
+  type TransferWindowResponse,
+} from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { teamsAsOf } from "../insolvency/takeover.ts";
 import { overallRating, playerAttributes } from "../league/attributes.ts";
@@ -19,14 +24,17 @@ const ORDER: BidStatus[] = [
   "lapsed",
 ];
 
-export async function transferWindow(db: Db, seasonSlug?: string): Promise<TransferWindowResponse> {
-  const [w] = seasonSlug
-    ? await db<(WindowRow & { slug: string; name: string; players_per_team: number })[]>`
-        select w.*, s.slug, s.name, s.players_per_team from transfer_windows w join seasons s on s.id = w.season_id
-        where s.slug = ${seasonSlug}`
-    : await db<(WindowRow & { slug: string; name: string; players_per_team: number })[]>`
-        select w.*, s.slug, s.name, s.players_per_team from transfer_windows w join seasons s on s.id = w.season_id
-        order by w.created_at desc limit 1`;
+/** The latest window, or a season's (its latest, or the one of `kind`). */
+export async function transferWindow(
+  db: Db,
+  seasonSlug?: string,
+  kind?: TransferWindowKind,
+): Promise<TransferWindowResponse> {
+  const [w] = await db<(WindowRow & { slug: string; name: string; players_per_team: number })[]>`
+    select w.*, s.slug, s.name, s.players_per_team from transfer_windows w join seasons s on s.id = w.season_id
+    where (${seasonSlug ?? null}::text is null or s.slug = ${seasonSlug ?? null}::text)
+      and (${kind ?? null}::text is null or w.kind = ${kind ?? null}::text)
+    order by w.created_at desc limit 1`;
   const rules = {
     ...windowLimits(w?.rule ?? TRANSFER.version),
     minSquad: minSquad(w?.players_per_team ?? 7),
@@ -90,6 +98,8 @@ export async function transferWindow(db: Db, seasonSlug?: string): Promise<Trans
     window: {
       season: { slug: w.slug, name: w.name },
       rule: w.rule,
+      kind: w.kind,
+      effectiveRound: w.effective_round,
       phase: w.phase,
       opensAt: w.opens_at.toISOString(),
       deadline: w.deadline.toISOString(),

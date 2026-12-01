@@ -16,7 +16,9 @@
  *
  * transfer/2 seasons have a fee window too, once the preseason market window has closed (rules.ts
  * TRANSFER_2.fees): bidding, then replying (accept, refuse outright, or counter with a fee), then
- * answering (each bidder accepts a counter or walks away). No listings.
+ * answering (each bidder accepts a counter or walks away). No listings. And a second, midseason fee
+ * window once the first half has been played, alongside the midseason market window and closing
+ * before the second half kicks off: its deals move the player's registration from that round on.
  */
 import type { Db } from "@autosoccer/db";
 import { enqueue } from "../../jobs/queue.ts";
@@ -76,7 +78,8 @@ export async function openWindow(db: Db, seasonId: string, now = new Date()): Pr
   if (!fees && (s.transfer_rule !== TRANSFER_RULE || s.status !== "scheduled")) return null;
   // A transfer/2 season is 'active' from its preseason window; nothing is released before round 1.
   if (fees && s.status !== "scheduled" && s.status !== "active") return null;
-  const [existing] = await db<WindowRow[]>`select * from transfer_windows where season_id = ${seasonId}`;
+  const [existing] = await db<WindowRow[]>`
+    select * from transfer_windows where season_id = ${seasonId} and kind = 'preseason'`;
   if (existing) return existing;
   const [released] = await db`select 1 from fixtures where season_id = ${seasonId} and status <> 'scheduled' limit 1`;
   if (released) return null;
@@ -85,22 +88,66 @@ export async function openWindow(db: Db, seasonId: string, now = new Date()): Pr
       select phase from market_windows where season_id = ${seasonId} and kind = 'preseason'`;
     if (pre && pre.phase !== "closed") return null;
   }
-  const PHASES = windowPhases(s.transfer_rule!);
   const prev = await previousSeason(db, seasonId);
   if (!prev || prev.status !== "completed" || !prev.finance_rule) return null;
   const [first] = await db<{ at: Date | null }[]>`
     select min(scheduled_at) as at from fixtures where season_id = ${seasonId} and round = 1`;
-  const kickoff = first?.at ?? s.starts_at ?? now;
+  return insertWindow(db, seasonId, s.transfer_rule!, "preseason", 1, first?.at ?? s.starts_at ?? now, now);
+}
+
+/** Creates a window closing before `kickoff` (idempotent per season and kind). */
+async function insertWindow(
+  db: Db,
+  seasonId: string,
+  rule: string,
+  kind: WindowRow["kind"],
+  effectiveRound: number,
+  kickoff: Date,
+  now: Date,
+): Promise<WindowRow> {
+  const PHASES = windowPhases(rule);
   const margin = TRANSFER.window.closeBeforeKickoffMin * 60_000;
   const left = kickoff.getTime() - now.getTime();
   // Normally 15 minutes before kick-off; if the window opens late, halfway to kick-off.
   const deadline = new Date(now.getTime() + Math.max(0, left > 2 * margin ? left - margin : left / 2));
   const phaseEnds = new Date(now.getTime() + (deadline.getTime() - now.getTime()) / PHASES.length);
   const [w] = await db<WindowRow[]>`
-    insert into transfer_windows (season_id, rule, opens_at, deadline, phase, phase_ends_at)
-    values (${seasonId}, ${s.transfer_rule}, ${now}, ${deadline}, ${PHASES[0]!}, ${phaseEnds})
-    on conflict (season_id) do nothing returning *`;
-  return w ?? (await db<WindowRow[]>`select * from transfer_windows where season_id = ${seasonId}`)[0]!;
+    insert into transfer_windows (season_id, rule, kind, effective_round, opens_at, deadline, phase, phase_ends_at)
+    values (${seasonId}, ${rule}, ${kind}, ${effectiveRound}, ${now}, ${deadline}, ${PHASES[0]!}, ${phaseEnds})
+    on conflict (season_id, kind) do nothing returning *`;
+  return (
+    w ?? (await db<WindowRow[]>`select * from transfer_windows where season_id = ${seasonId} and kind = ${kind}`)[0]!
+  );
+}
+
+/**
+ * Opens a transfer/2 season's midseason fee window if it qualifies: the season is active, it has a
+ * midseason market window, its first half has been played and the second half hasn't started, and it
+ * follows a completed season with club finances. The window closes before the second half kicks off;
+ * its deals count from that round. Idempotent (one midseason window per season).
+ */
+export async function openMidseasonWindow(db: Db, seasonId: string, now = new Date()): Promise<WindowRow | null> {
+  const [s] = await db<{ id: string; status: string; transfer_rule: string | null }[]>`
+    select id, status, transfer_rule from seasons where id = ${seasonId}`;
+  if (!s || s.transfer_rule !== TRANSFER_2.version || s.status !== "active") return null;
+  const [existing] = await db<WindowRow[]>`
+    select * from transfer_windows where season_id = ${seasonId} and kind = 'midseason'`;
+  if (existing) return existing;
+  const [market] = await db<{ effective_round: number }[]>`
+    select effective_round from market_windows where season_id = ${seasonId} and kind = 'midseason'`;
+  if (!market) return null;
+  const half = market.effective_round;
+  const [unplayed] = await db`
+    select 1 from fixtures where season_id = ${seasonId} and round < ${half} and status <> 'completed' limit 1`;
+  if (unplayed) return null;
+  const [started] = await db`
+    select 1 from fixtures where season_id = ${seasonId} and round >= ${half} and status <> 'scheduled' limit 1`;
+  if (started) return null;
+  const prev = await previousSeason(db, seasonId);
+  if (!prev || prev.status !== "completed" || !prev.finance_rule) return null;
+  const [first] = await db<{ at: Date | null }[]>`
+    select min(scheduled_at) as at from fixtures where season_id = ${seasonId} and round = ${half}`;
+  return insertWindow(db, seasonId, s.transfer_rule, "midseason", half, first?.at ?? now, now);
 }
 
 export type WindowState =
@@ -210,11 +257,14 @@ async function closeWindow(db: Db, w: WindowRow, faults?: SettleFaults) {
     where id = ${w.id} and phase <> 'closed'`;
 }
 
-/** Closes an open window for a season before its first round is released (the season starts on time). */
+/**
+ * Closes a season's open windows before a round is released: round 1 (the season starts on time), or
+ * the second half's first round for a midseason window.
+ */
 export async function closeWindowForKickoff(db: Db, seasonId: string): Promise<void> {
-  const [w] = await db<{ id: string }[]>`
-    select id from transfer_windows where season_id = ${seasonId} and phase <> 'closed'`;
-  if (w) await advanceWindow(db, w.id, { force: true });
+  const open = await db<{ id: string }[]>`
+    select id from transfer_windows where season_id = ${seasonId} and phase <> 'closed' order by created_at`;
+  for (const w of open) await advanceWindow(db, w.id, { force: true });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -264,7 +314,11 @@ export async function transferFacts(
     manager: { name: manager.name, persona: manager.persona, philosophy: manager.philosophy, memory: manager.memory },
     team: { name: club.name },
     format: { playersPerTeam: market.size },
-    window: { season: market.seasonName, deadline: w.deadline.toISOString() },
+    window: {
+      season: market.seasonName,
+      deadline: w.deadline.toISOString(),
+      ...(w.kind === "midseason" ? { midseason: { fromRound: w.effective_round, roundsLeft: club.rounds } } : {}),
+    },
     rules: {
       ...limits,
       minSquad: minSquad(market.size),
@@ -286,7 +340,12 @@ export async function transferFacts(
   if (phase === "bidding")
     facts.market = [...market.players.values()]
       .filter((p) => p.teamId !== teamId)
-      .map((p) => factOf(market, p, listings));
+      .map((p) => {
+        // A player his club can't let go under the squad rules: any bid would be refused.
+        const seller = market.clubs.get(p.teamId);
+        const blocked = seller ? squadProblem(seller.squad, market.size, { out: [p] }) : null;
+        return { ...factOf(market, p, listings), ...(blocked ? { unsellable: blocked } : {}) };
+      });
   if (phase === "replying") {
     const bids = await db<
       { id: string; player_id: string; buyer_team_id: string; fee: string; buyer_reason: string }[]
@@ -622,10 +681,18 @@ export async function tickTransfers(db: Db, opts: { now?: Date } = {}) {
     where l.status = 'active' and (
       (s.status = 'scheduled' and s.transfer_rule = ${TRANSFER_RULE}) or
       (s.status in ('scheduled', 'active') and s.transfer_rule = ${TRANSFER_2.version}
-        and not exists (select 1 from transfer_windows w where w.season_id = s.id)
+        and not exists (select 1 from transfer_windows w where w.season_id = s.id and w.kind = 'preseason')
         and not exists (select 1 from fixtures f where f.season_id = s.id and f.status <> 'scheduled')))
     order by s.created_at`;
   for (const s of upcoming) await openWindow(db, s.id, opts.now);
+  // transfer/2 seasons at half-time: the midseason fee window (openMidseasonWindow checks the rest).
+  const halfway = await db<{ id: string }[]>`
+    select s.id from seasons s join leagues l on l.id = s.league_id
+    where l.status = 'active' and s.status = 'active' and s.transfer_rule = ${TRANSFER_2.version}
+      and exists (select 1 from market_windows m where m.season_id = s.id and m.kind = 'midseason')
+      and not exists (select 1 from transfer_windows w where w.season_id = s.id and w.kind = 'midseason')
+    order by s.created_at`;
+  for (const s of halfway) await openMidseasonWindow(db, s.id, opts.now);
   const open = await db<{ id: string }[]>`select id from transfer_windows where phase <> 'closed' order by created_at`;
   const out: WindowState[] = [];
   for (const w of open) out.push(await advanceWindow(db, w.id, opts));

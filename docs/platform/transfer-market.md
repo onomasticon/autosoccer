@@ -104,6 +104,16 @@ At the deadline (15 minutes before round 1), every agreed deal settles as in tra
 - **Where it shows.** The Transfers page shows a "Transfer fees" section above the contract moves, with every bid, counter and refusal and both managers' reasons. Fees also appear in club finances (ledger kind `transfer`) and in the window's news story.
 - **Evidence.** `transfers/fees.test.ts`: on a real database, one bid is accepted, one refused outright, one countered and accepted, and one countered and declined. The fees reconcile in the ledger, contracts move, and the new club pays the signings' wages from round 1.
 
+### The midseason fee window
+
+A transfer/2 season has a second fee window between its two halves (migration 0034: `transfer_windows.kind` is `preseason` or `midseason`, one of each per season, with an `effective_round`). It runs the same three phases.
+
+- **When it opens.** The scheduler opens it once every first-half fixture has been played and before any second-half fixture is released. It runs alongside the midseason market window. Its deadline is 15 minutes before the second half's first round kicks off, and releasing that round force-closes it if it is still open.
+- **What a deal does.** The fee and the contract move as before. The player's season registration stays with the seller, and a `registration_moves` row (via `transfer`) moves him to the buyer from the effective round. Each club fields him, and pays his wage, only for its own rounds.
+- **What managers see.** The prompt says the window is midseason and when signings start playing for their new club. It shows the current table, each player's record this season so far, and wages for the rounds left. Both windows also mark players their club can't sell under the squad rules as NOT FOR SALE (the club would fall below the minimum squad or lose its only goalkeeper), so clubs stop wasting bids on them. In the season 2 preseason window, most of the 27 refusals were bids like these.
+- **Where it shows.** The Transfers page shows "Midseason transfer fees" above the preseason window. `GET /api/v1/transfers?season=…&kind=midseason` returns it; without `kind` the season's latest window is returned. The window gets its own news story (key `article.news:transfers:<season>:midseason`).
+- **Evidence.** `transfers/fees.test.ts` checks the following: the window waits for the first half and closes 15 minutes before the second half. A deal moves the registration from the effective round, so the seller pays the player in round 9 and the buyer in round 10. Both windows are served by kind, and each has its own news story.
+
 ## Not yet
 
 - **Done (#99, #97):**

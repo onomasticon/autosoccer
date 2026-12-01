@@ -24,7 +24,7 @@ import { CharterResponse, LeagueFounding } from "./founding.ts";
 import { Match, OfficialEvent, TeamMatchStats } from "./match.ts";
 import { PlayerListResponse, PlayerProfileResponse, SpotlightResponse } from "./spotlight.ts";
 import { FixtureStory } from "./story.ts";
-import { TransferWindowResponse } from "./transfers.ts";
+import { TransferWindowKind, TransferWindowResponse } from "./transfers.ts";
 
 export const FormResult = z.enum(["W", "D", "L"]);
 
@@ -683,8 +683,8 @@ ROUTES.push({
   path: "/transfers",
   operationId: "getTransferWindow",
   summary:
-    "Transfer window (transfer-window/1): the latest window between seasons (or the one before ?season=): phase and deadline, listings, every bid with fee, wage, status and both managers' reasons, and the rules",
-  query: { season: Slug.optional() },
+    "Transfer window (transfer-window/1): the latest window (or the season's with ?season=, and ?kind=preseason|midseason for one of a transfer/2 season's two fee windows): phase and deadline, listings, every bid with fee, wage, status and both managers' reasons, and the rules",
+  query: { season: Slug.optional(), kind: TransferWindowKind.optional() },
   response: TransferWindowResponse,
   responseName: "TransferWindowResponse",
 });

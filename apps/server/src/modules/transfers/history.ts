@@ -31,7 +31,7 @@ export const unquote = (s: string) =>
 /** Completed deals, newest first; filter by club, player or season. */
 export async function completedDeals(
   db: Db,
-  where: { teamId?: string; playerId?: string; seasonId?: string } = {},
+  where: { teamId?: string; playerId?: string; seasonId?: string; windowId?: string } = {},
   limit = 50,
 ): Promise<Deal[]> {
   const rows = await db<
@@ -64,6 +64,7 @@ export async function completedDeals(
       and (${where.teamId ?? null}::uuid is null or ${where.teamId ?? null}::uuid in (b.seller_team_id, b.buyer_team_id))
       and (${where.playerId ?? null}::uuid is null or b.player_id = ${where.playerId ?? null}::uuid)
       and (${where.seasonId ?? null}::uuid is null or s.id = ${where.seasonId ?? null}::uuid)
+      and (${where.windowId ?? null}::uuid is null or w.id = ${where.windowId ?? null}::uuid)
     order by s.created_at desc, coalesce(b.agreed_fee, b.fee) desc limit ${limit}`;
   const names = new Map<string, Map<string, Team>>();
   const asOf = async (seasonId: string) => {

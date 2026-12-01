@@ -367,7 +367,7 @@ async function previewTime(db: EditorialDeps["db"], fixtureId: string): Promise<
         and league_id = (select league_id from seasons where id = ${f.season_id})
       order by created_at desc limit 1`;
     const [w] = await db<{ at: Date }[]>`
-      select closed_at as at from transfer_windows where season_id = ${f.season_id} and closed_at is not null`;
+      select closed_at as at from transfer_windows where season_id = ${f.season_id} and kind = 'preseason' and closed_at is not null`;
     const ends = [p ? await seasonEnd(db, p.id) : null, w?.at ?? null].filter((d): d is Date => !!d);
     prevEnd = ends.length ? new Date(Math.max(...ends.map((d) => d.getTime()))) : null;
   }
@@ -456,6 +456,7 @@ export function editorialJobHandlers(deps: EditorialDeps) {
         topic: p.topic,
         seasonId: p.seasonId,
         teamId: p.teamId ?? null,
+        ...(p.window ? { window: p.window } : {}),
         ...(p.notBefore ? { notBefore: p.notBefore } : {}),
       });
       return { result: out, artifacts: out.status === "published" ? [{ kind: "article", id: out.articleId }] : [] };

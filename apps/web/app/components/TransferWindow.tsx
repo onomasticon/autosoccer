@@ -104,11 +104,14 @@ export function TransferWindow({ data }: { data: TransferWindowResponse }) {
     <div className="space-y-6" data-testid="transfer-window">
       <p className="card-surface p-4 text-sm">
         <span className="font-semibold">
-          Before {w.season.name}: {PHASE_LABEL[w.phase]}.
+          {w.kind === "midseason" ? `Midseason, ${w.season.name}` : `Before ${w.season.name}`}: {PHASE_LABEL[w.phase]}.
         </span>{" "}
         {w.phase === "closed" && w.closedAt
           ? `Closed ${time(w.closedAt)}.`
-          : `Deadline ${time(w.deadline)}; whatever isn't agreed by then lapses, and the season starts on time.`}
+          : w.kind === "midseason"
+            ? `Deadline ${time(w.deadline)}; whatever isn't agreed by then lapses, and round ${w.effectiveRound} kicks off on time.`
+            : `Deadline ${time(w.deadline)}; whatever isn't agreed by then lapses, and the season starts on time.`}
+        {w.kind === "midseason" && ` Players who move play for their new club from round ${w.effectiveRound}.`}
       </p>
       <section aria-labelledby="deals" className="space-y-3">
         <h2 id="deals" className="font-display text-2xl font-extrabold uppercase italic">
@@ -184,9 +187,10 @@ export function TransferWindow({ data }: { data: TransferWindowResponse }) {
           How the window works ({w.rule}): clubs bid for other clubs' players (up to {data.rules.maxBids} each, never
           more than their cash). The selling club accepts, refuses outright (the player isn't for sale at any price), or
           counters with its own fee; the bidder then accepts the counter or walks away. Deals settle together at the
-          deadline: the fee moves between the clubs and the player keeps his contract, now paid by his new club. Every
-          squad keeps at least {data.rules.minSquad} players and a goalkeeper, and at most {data.rules.maxSquad}. A club
-          whose manager doesn't answer keeps its players. Fees are fictional credits.
+          deadline: the fee moves between the clubs and the player keeps his contract, now paid by his new club
+          {w.kind === "midseason" ? ` from round ${w.effectiveRound}` : ""}. Every squad keeps at least{" "}
+          {data.rules.minSquad} players and a goalkeeper, and at most {data.rules.maxSquad}. A club whose manager
+          doesn't answer keeps its players. Fees are fictional credits.
         </p>
       ) : (
         <p className="text-xs text-muted-text">

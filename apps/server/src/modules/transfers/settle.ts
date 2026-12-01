@@ -12,6 +12,8 @@
  *
  * transfer/2 (the fee window): the fee is the agreed one (the bid, or the counter the bidder accepted),
  * and the player's contract moves with him at the same wage and term (the old one ends 'transferred').
+ * A midseason window's deal moves his registration from the second half's first round
+ * (registration_moves), so each club fields and pays him for its own rounds.
  *
  * Deals settle highest fee first (then earliest bid), so when one club's bids together exceed its
  * cash, the bigger deal goes through and the other fails. Afterwards each club whose squad changed
@@ -107,10 +109,17 @@ export async function settleWindow(db: Db, w: WindowRow, faults?: SettleFaults) 
               values (${p.id}, ${bid.buyer_team_id}, ${w.season_id}, ${c.wage_per_season}, ${number},
                 ${Math.max(number, c.ends_season)}, 'transfer', ${w.rule})`;
         }
-        await tx`
-          insert into player_registrations (season_id, player_id, team_id, transfer_id)
-          values (${w.season_id}, ${p.id}, ${bid.buyer_team_id}, ${bid.id})
-          on conflict (season_id, player_id) do update set team_id = excluded.team_id, transfer_id = excluded.transfer_id, created_at = now()`;
+        if (w.effective_round > 1)
+          // Midseason: he plays (and is paid) for the seller up to the second half, for the buyer from it.
+          await tx`
+            insert into registration_moves (season_id, player_id, from_round, from_team_id, to_team_id, via)
+            values (${w.season_id}, ${p.id}, ${w.effective_round}, ${bid.seller_team_id}, ${bid.buyer_team_id}, 'transfer')
+            on conflict (season_id, player_id, from_round) do update set to_team_id = excluded.to_team_id, created_at = now()`;
+        else
+          await tx`
+            insert into player_registrations (season_id, player_id, team_id, transfer_id)
+            values (${w.season_id}, ${p.id}, ${bid.buyer_team_id}, ${bid.id})
+            on conflict (season_id, player_id) do update set team_id = excluded.team_id, transfer_id = excluded.transfer_id, created_at = now()`;
         await tx`update transfer_bids set status = 'completed', settled_at = now(),
             outcome = ${shirt === p.shirt_number ? null : `wears ${shirt} at ${teams!.buyer}`}
           where id = ${bid.id}`;

@@ -105,7 +105,8 @@ describe("player careers across a rollover", () => {
       editorialModel: "claude-opus-5-5",
       clubs: 4,
       ageing: false,
-      now: new Date("2026-12-01T00:00:00Z"),
+      // After season 1 (created at the real clock time): careers order seasons by when they start.
+      now: new Date(Date.now() + 86_400_000),
     });
     const [row] = await t.db<{ id: string }[]>`select id from seasons where slug = ${slug}`;
     second = row!.id;
