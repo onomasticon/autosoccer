@@ -25,6 +25,8 @@ export interface WindowRow {
   deadline: Date;
   phase: WindowPhase;
   phase_ends_at: Date;
+  /** When the current phase began. */
+  phase_started_at: Date;
   closed_at: Date | null;
   summary: Record<string, unknown>;
 }

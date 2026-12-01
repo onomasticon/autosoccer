@@ -156,10 +156,23 @@ describe("transfer fees in a transfer/2 season (bid, refuse, counter, answer)", 
       targets[`${i}b`] = { id: ps[1]!.id, ref: "", name: ps[1]!.name, wage: 0 };
     }
     let now = new Date(T0.getTime() + 120_000);
-    for (let i = 0; i < 8; i++) {
+    await tickTransfers(t.db, { now });
+    await worker.drain();
+    // Every club has bid within minutes, but the phase runs for its minimum time (6 hours).
+    now = new Date(now.getTime() + 5 * 60_000);
+    await tickTransfers(t.db, { now });
+    const [held] = await t.db<{ phase: string; phase_started_at: Date }[]>`
+      select phase, phase_started_at from transfer_windows where season_id = ${seasonId}`;
+    expect(held!.phase).toBe("bidding");
+    for (let i = 0; i < 10; i++) {
+      now = new Date(now.getTime() + 7 * 3_600_000);
       await tickTransfers(t.db, { now });
       await worker.drain();
-      now = new Date(now.getTime() + 60_000);
+      const [x] = await t.db<{ phase: string; phase_started_at: Date }[]>`
+        select phase, phase_started_at from transfer_windows where season_id = ${seasonId}`;
+      if (x!.phase === "closed") break;
+      // A new phase starts its clock when it begins.
+      if (x!.phase !== "bidding") expect(x!.phase_started_at.getTime()).toBe(now.getTime());
     }
     const [w] = await t.db<{ phase: string }[]>`select phase from transfer_windows where season_id = ${seasonId}`;
     expect(w!.phase).toBe("closed");
@@ -278,11 +291,12 @@ describe("transfer fees in a transfer/2 season (bid, refuse, counter, answer)", 
         baseBackoffMs: 1,
         handlers: buildHandlers({ db: t.db, store: new MemoryReplayStore(), llm: scripted, halfDurationSec: 10 }),
       });
+      // A short window (6 hours to kick-off): each phase's minimum is capped at its share of the time.
       let now = new Date(kickoff.getTime() - 6 * 3_600_000 + 60_000);
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 10; i++) {
         await tickTransfers(t.db, { now });
         await worker.drain();
-        now = new Date(now.getTime() + 60_000);
+        now = new Date(now.getTime() + 3_600_000);
       }
       const [w] = await t.db<{ id: string; phase: string }[]>`
         select id, phase from transfer_windows where season_id = ${seasonId} and kind = 'midseason'`;

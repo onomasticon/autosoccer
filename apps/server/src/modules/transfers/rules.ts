@@ -80,6 +80,11 @@ export const TRANSFER_2 = {
     /** Bids a club may make per window (one per player). */
     maxBids: 2,
     minFee: TRANSFER.minFee,
+    /**
+     * A phase with decisions to make stays open at least this long (or its share of the time to the
+     * deadline, if shorter), even once every club has answered: time to retry a failed decision.
+     */
+    minPhaseHours: 6,
   },
 } as const;
 
