@@ -1,6 +1,7 @@
 import { type MarketMove, playerHref, type SeasonMarketResponse } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { credits } from "./ClubFinances";
+import { ModelMark } from "./ModelMark";
 import { EmptyState } from "./States";
 import { TeamBadge } from "./TeamBadge";
 
@@ -47,7 +48,8 @@ function Move({ m }: { m: MarketMove }) {
             {m.player.position} · {m.type === "released" ? "left" : "to"}{" "}
             <Link to={`/teams/${m.team.slug}`} className="underline underline-offset-4">
               {m.team.name}
-            </Link>
+            </Link>{" "}
+            <ModelMark model={m.team.model} variant="icon" size={12} className="align-[-1px]" />
           </span>
         </p>
         {m.reason && (

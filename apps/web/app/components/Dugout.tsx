@@ -13,6 +13,7 @@ import type {
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { formatDate } from "../lib/format";
+import { ModelMark } from "./ModelMark";
 import { Panel } from "./SectionHeader";
 import { TeamBadge } from "./TeamBadge";
 
@@ -250,7 +251,10 @@ function SideColumn({ story, chapter }: { story: ManagerStory | undefined; chapt
           >
             {story?.manager?.name ?? "No manager"}
           </h4>
-          <p className="text-xs text-muted-text">AI manager, {team?.name}</p>
+          <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-text">
+            AI manager, {team?.name}
+            <ModelMark model={team?.model} variant="short" size={12} />
+          </p>
         </div>
       </header>
       <ol className="grid gap-4">
@@ -349,6 +353,7 @@ export function ManagerSnapshot({ story }: { story: ManagerStory }) {
         <p className="font-semibold">
           {story.manager?.name ?? "No manager"} <span className="font-normal text-muted-text">· {story.team.name}</span>
         </p>
+        <ModelMark model={story.team.model} variant="short" size={12} className="text-xs text-muted-text" />
         {last ? (
           <>
             <p className="mt-0.5 text-muted-text">

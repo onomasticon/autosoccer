@@ -1,5 +1,6 @@
 import { playerHref, type ScorerRow } from "@autosoccer/contracts";
 import { Link } from "react-router";
+import { ModelMark } from "./ModelMark";
 import { TeamBadge } from "./TeamBadge";
 
 /** Goals per player, most first (own goals don't count). Ties share a rank. */
@@ -43,6 +44,7 @@ export function ScorersTable({ rows, caption }: { rows: ScorerRow[]; caption: st
                   <Link to={`/teams/${r.team.slug}`} className="text-muted-text underline-offset-4 hover:underline">
                     {r.team.shortName}
                   </Link>
+                  <ModelMark model={r.team.model} variant="icon" size={12} />
                 </span>
               </td>
               <td className="tabular px-2 py-2 text-right text-muted-text">{r.matches}</td>

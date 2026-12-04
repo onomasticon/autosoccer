@@ -11,6 +11,8 @@ export const Crest = z.object({
 export const TeamModel = z.object({
   slug: z.string().describe("registry id, e.g. anthropic/claude-opus-5-5"),
   name: z.string().describe("display name, e.g. Claude Opus 5.5"),
+  /** A compact label for tight spots beside the provider's mark, e.g. Opus 5.5 (falls back to name). */
+  shortName: z.string().optional().describe("compact label shown beside the provider mark, e.g. Opus 5.5"),
   provider: z.string().describe("provider id; the web shows /model-icons/<provider>.svg"),
   providerName: z.string(),
 });

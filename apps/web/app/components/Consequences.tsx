@@ -5,6 +5,7 @@
 import { type DealView, playerHref, type TakeoverView } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { credits } from "./ClubFinances";
+import { ModelMark } from "./ModelMark";
 import { TeamBadge } from "./TeamBadge";
 
 const windowHref = (d: DealView) => `/transfers?season=${d.season.slug}`;
@@ -102,12 +103,14 @@ export function PlayerTransfers({ transfers }: { transfers: DealView[] }) {
             <Link to={`/teams/${d.from.slug}`} className="underline underline-offset-4">
               {d.from.name}
             </Link>
+            <ModelMark model={d.from.model} variant="icon" size={12} />
             <span aria-hidden>→</span>
             <span className="sr-only">to</span>
             <TeamBadge team={d.to} size="sm" decorative />
             <Link to={`/teams/${d.to.slug}`} className="underline underline-offset-4">
               {d.to.name}
             </Link>
+            <ModelMark model={d.to.model} variant="icon" size={12} />
             <span className="tabular ml-auto font-display text-lg font-extrabold">{credits(d.fee)}</span>
           </p>
           <p className="text-muted-text">

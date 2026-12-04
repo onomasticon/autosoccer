@@ -2145,6 +2145,10 @@
                                       "description": "display name, e.g. Claude Opus 5.5",
                                       "type": "string"
                                     },
+                                    "shortName": {
+                                      "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                      "type": "string"
+                                    },
                                     "provider": {
                                       "description": "provider id; the web shows /model-icons/<provider>.svg",
                                       "type": "string"
@@ -2404,6 +2408,10 @@
                                     },
                                     "name": {
                                       "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "shortName": {
+                                      "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                       "type": "string"
                                     },
                                     "provider": {
@@ -2669,6 +2677,10 @@
                                   },
                                   "name": {
                                     "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                     "type": "string"
                                   },
                                   "provider": {
@@ -2971,6 +2983,10 @@
                                         },
                                         "name": {
                                           "description": "display name, e.g. Claude Opus 5.5",
+                                          "type": "string"
+                                        },
+                                        "shortName": {
+                                          "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                           "type": "string"
                                         },
                                         "provider": {
@@ -3357,6 +3373,10 @@
                                       "description": "display name, e.g. Claude Opus 5.5",
                                       "type": "string"
                                     },
+                                    "shortName": {
+                                      "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                      "type": "string"
+                                    },
                                     "provider": {
                                       "description": "provider id; the web shows /model-icons/<provider>.svg",
                                       "type": "string"
@@ -3616,6 +3636,10 @@
                                     },
                                     "name": {
                                       "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "shortName": {
+                                      "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                       "type": "string"
                                     },
                                     "provider": {
@@ -3883,6 +3907,10 @@
                                     "description": "display name, e.g. Claude Opus 5.5",
                                     "type": "string"
                                   },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                    "type": "string"
+                                  },
                                   "provider": {
                                     "description": "provider id; the web shows /model-icons/<provider>.svg",
                                     "type": "string"
@@ -4097,6 +4125,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -4275,6 +4307,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -4448,6 +4484,10 @@
                             },
                             "name": {
                               "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                               "type": "string"
                             },
                             "provider": {
@@ -4634,6 +4674,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -4767,6 +4811,10 @@
                             },
                             "name": {
                               "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                               "type": "string"
                             },
                             "provider": {
@@ -5091,6 +5139,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -5386,6 +5438,10 @@
                         },
                         "name": {
                           "description": "display name, e.g. Claude Opus 5.5",
+                          "type": "string"
+                        },
+                        "shortName": {
+                          "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                           "type": "string"
                         },
                         "provider": {
@@ -5726,6 +5782,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -5971,6 +6031,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -6107,6 +6171,10 @@
                               },
                               "name": {
                                 "description": "display name, e.g. Claude Opus 5.5",
+                                "type": "string"
+                              },
+                              "shortName": {
+                                "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                 "type": "string"
                               },
                               "provider": {
@@ -6260,6 +6328,10 @@
                             },
                             "name": {
                               "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                               "type": "string"
                             },
                             "provider": {
@@ -6451,6 +6523,10 @@
                                     "description": "display name, e.g. Claude Opus 5.5",
                                     "type": "string"
                                   },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                    "type": "string"
+                                  },
                                   "provider": {
                                     "description": "provider id; the web shows /model-icons/<provider>.svg",
                                     "type": "string"
@@ -6587,6 +6663,10 @@
                                     },
                                     "name": {
                                       "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "shortName": {
+                                      "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                       "type": "string"
                                     },
                                     "provider": {
@@ -6968,6 +7048,10 @@
                                     "description": "display name, e.g. Claude Opus 5.5",
                                     "type": "string"
                                   },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                    "type": "string"
+                                  },
                                   "provider": {
                                     "description": "provider id; the web shows /model-icons/<provider>.svg",
                                     "type": "string"
@@ -7101,6 +7185,10 @@
                                   },
                                   "name": {
                                     "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                     "type": "string"
                                   },
                                   "provider": {
@@ -7437,6 +7525,10 @@
                           "description": "display name, e.g. Claude Opus 5.5",
                           "type": "string"
                         },
+                        "shortName": {
+                          "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                          "type": "string"
+                        },
                         "provider": {
                           "description": "provider id; the web shows /model-icons/<provider>.svg",
                           "type": "string"
@@ -7581,6 +7673,10 @@
                       },
                       "name": {
                         "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "shortName": {
+                        "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                         "type": "string"
                       },
                       "provider": {
@@ -7932,6 +8028,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -8065,6 +8165,10 @@
                             },
                             "name": {
                               "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                               "type": "string"
                             },
                             "provider": {
@@ -8497,6 +8601,10 @@
                                 "description": "display name, e.g. Claude Opus 5.5",
                                 "type": "string"
                               },
+                              "shortName": {
+                                "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                "type": "string"
+                              },
                               "provider": {
                                 "description": "provider id; the web shows /model-icons/<provider>.svg",
                                 "type": "string"
@@ -8806,6 +8914,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -8939,6 +9051,10 @@
                             },
                             "name": {
                               "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                               "type": "string"
                             },
                             "provider": {
@@ -9745,6 +9861,10 @@
                             "description": "display name, e.g. Claude Opus 5.5",
                             "type": "string"
                           },
+                          "shortName": {
+                            "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                            "type": "string"
+                          },
                           "provider": {
                             "description": "provider id; the web shows /model-icons/<provider>.svg",
                             "type": "string"
@@ -9878,6 +9998,10 @@
                           },
                           "name": {
                             "description": "display name, e.g. Claude Opus 5.5",
+                            "type": "string"
+                          },
+                          "shortName": {
+                            "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                             "type": "string"
                           },
                           "provider": {
@@ -11340,6 +11464,10 @@
                                 "description": "display name, e.g. Claude Opus 5.5",
                                 "type": "string"
                               },
+                              "shortName": {
+                                "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                "type": "string"
+                              },
                               "provider": {
                                 "description": "provider id; the web shows /model-icons/<provider>.svg",
                                 "type": "string"
@@ -11475,6 +11603,10 @@
                                   },
                                   "name": {
                                     "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                     "type": "string"
                                   },
                                   "provider": {
@@ -11752,6 +11884,10 @@
                                         "description": "display name, e.g. Claude Opus 5.5",
                                         "type": "string"
                                       },
+                                      "shortName": {
+                                        "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                        "type": "string"
+                                      },
                                       "provider": {
                                         "description": "provider id; the web shows /model-icons/<provider>.svg",
                                         "type": "string"
@@ -12001,6 +12137,10 @@
                                       "description": "display name, e.g. Claude Opus 5.5",
                                       "type": "string"
                                     },
+                                    "shortName": {
+                                      "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                      "type": "string"
+                                    },
                                     "provider": {
                                       "description": "provider id; the web shows /model-icons/<provider>.svg",
                                       "type": "string"
@@ -12136,6 +12276,10 @@
                                         },
                                         "name": {
                                           "description": "display name, e.g. Claude Opus 5.5",
+                                          "type": "string"
+                                        },
+                                        "shortName": {
+                                          "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                           "type": "string"
                                         },
                                         "provider": {
@@ -12413,6 +12557,10 @@
                                               "description": "display name, e.g. Claude Opus 5.5",
                                               "type": "string"
                                             },
+                                            "shortName": {
+                                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                              "type": "string"
+                                            },
                                             "provider": {
                                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                                               "type": "string"
@@ -12649,6 +12797,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -12819,6 +12971,10 @@
                       },
                       "name": {
                         "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "shortName": {
+                        "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                         "type": "string"
                       },
                       "provider": {
@@ -13117,6 +13273,10 @@
                                 },
                                 "name": {
                                   "description": "display name, e.g. Claude Opus 5.5",
+                                  "type": "string"
+                                },
+                                "shortName": {
+                                  "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                   "type": "string"
                                 },
                                 "provider": {
@@ -13559,6 +13719,10 @@
                                 "description": "display name, e.g. Claude Opus 5.5",
                                 "type": "string"
                               },
+                              "shortName": {
+                                "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                "type": "string"
+                              },
                               "provider": {
                                 "description": "provider id; the web shows /model-icons/<provider>.svg",
                                 "type": "string"
@@ -13694,6 +13858,10 @@
                                   },
                                   "name": {
                                     "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                     "type": "string"
                                   },
                                   "provider": {
@@ -13971,6 +14139,10 @@
                                         "description": "display name, e.g. Claude Opus 5.5",
                                         "type": "string"
                                       },
+                                      "shortName": {
+                                        "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                        "type": "string"
+                                      },
                                       "provider": {
                                         "description": "provider id; the web shows /model-icons/<provider>.svg",
                                         "type": "string"
@@ -14179,6 +14351,10 @@
                               },
                               "name": {
                                 "description": "display name, e.g. Claude Opus 5.5",
+                                "type": "string"
+                              },
+                              "shortName": {
+                                "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                 "type": "string"
                               },
                               "provider": {
@@ -14396,6 +14572,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -14529,6 +14709,10 @@
                             },
                             "name": {
                               "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                               "type": "string"
                             },
                             "provider": {
@@ -15755,6 +15939,10 @@
                         "description": "display name, e.g. Claude Opus 5.5",
                         "type": "string"
                       },
+                      "shortName": {
+                        "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                        "type": "string"
+                      },
                       "provider": {
                         "description": "provider id; the web shows /model-icons/<provider>.svg",
                         "type": "string"
@@ -16103,6 +16291,10 @@
                       },
                       "name": {
                         "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "shortName": {
+                        "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                         "type": "string"
                       },
                       "provider": {
@@ -16468,6 +16660,10 @@
                                     "description": "display name, e.g. Claude Opus 5.5",
                                     "type": "string"
                                   },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                    "type": "string"
+                                  },
                                   "provider": {
                                     "description": "provider id; the web shows /model-icons/<provider>.svg",
                                     "type": "string"
@@ -16616,6 +16812,10 @@
                                   },
                                   "name": {
                                     "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                     "type": "string"
                                   },
                                   "provider": {
@@ -16787,6 +16987,10 @@
                                       },
                                       "name": {
                                         "description": "display name, e.g. Claude Opus 5.5",
+                                        "type": "string"
+                                      },
+                                      "shortName": {
+                                        "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                         "type": "string"
                                       },
                                       "provider": {
@@ -17404,6 +17608,10 @@
                                       },
                                       "name": {
                                         "description": "display name, e.g. Claude Opus 5.5",
+                                        "type": "string"
+                                      },
+                                      "shortName": {
+                                        "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                         "type": "string"
                                       },
                                       "provider": {
@@ -18030,6 +18238,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -18215,6 +18427,10 @@
                                   },
                                   "name": {
                                     "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                     "type": "string"
                                   },
                                   "provider": {
@@ -18853,6 +19069,10 @@
                             "description": "display name, e.g. Claude Opus 5.5",
                             "type": "string"
                           },
+                          "shortName": {
+                            "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                            "type": "string"
+                          },
                           "provider": {
                             "description": "provider id; the web shows /model-icons/<provider>.svg",
                             "type": "string"
@@ -19038,6 +19258,10 @@
                                 },
                                 "name": {
                                   "description": "display name, e.g. Claude Opus 5.5",
+                                  "type": "string"
+                                },
+                                "shortName": {
+                                  "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                   "type": "string"
                                 },
                                 "provider": {
@@ -19757,6 +19981,10 @@
                             "description": "display name, e.g. Claude Opus 5.5",
                             "type": "string"
                           },
+                          "shortName": {
+                            "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                            "type": "string"
+                          },
                           "provider": {
                             "description": "provider id; the web shows /model-icons/<provider>.svg",
                             "type": "string"
@@ -20368,6 +20596,10 @@
                                   },
                                   "name": {
                                     "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                     "type": "string"
                                   },
                                   "provider": {
@@ -20548,6 +20780,10 @@
                             "description": "display name, e.g. Claude Opus 5.5",
                             "type": "string"
                           },
+                          "shortName": {
+                            "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                            "type": "string"
+                          },
                           "provider": {
                             "description": "provider id; the web shows /model-icons/<provider>.svg",
                             "type": "string"
@@ -21159,6 +21395,10 @@
                                   },
                                   "name": {
                                     "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                     "type": "string"
                                   },
                                   "provider": {
@@ -21729,6 +21969,10 @@
                                     "description": "display name, e.g. Claude Opus 5.5",
                                     "type": "string"
                                   },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                    "type": "string"
+                                  },
                                   "provider": {
                                     "description": "provider id; the web shows /model-icons/<provider>.svg",
                                     "type": "string"
@@ -21873,6 +22117,10 @@
                                     },
                                     "name": {
                                       "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "shortName": {
+                                      "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                       "type": "string"
                                     },
                                     "provider": {
@@ -22064,6 +22312,10 @@
                       },
                       "name": {
                         "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "shortName": {
+                        "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                         "type": "string"
                       },
                       "provider": {
@@ -22453,6 +22705,10 @@
                                     "description": "display name, e.g. Claude Opus 5.5",
                                     "type": "string"
                                   },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                    "type": "string"
+                                  },
                                   "provider": {
                                     "description": "provider id; the web shows /model-icons/<provider>.svg",
                                     "type": "string"
@@ -22725,6 +22981,10 @@
                                   "description": "display name, e.g. Claude Opus 5.5",
                                   "type": "string"
                                 },
+                                "shortName": {
+                                  "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                  "type": "string"
+                                },
                                 "provider": {
                                   "description": "provider id; the web shows /model-icons/<provider>.svg",
                                   "type": "string"
@@ -22980,6 +23240,10 @@
                                     },
                                     "name": {
                                       "description": "display name, e.g. Claude Opus 5.5",
+                                      "type": "string"
+                                    },
+                                    "shortName": {
+                                      "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                       "type": "string"
                                     },
                                     "provider": {
@@ -23324,6 +23588,10 @@
                                     "description": "display name, e.g. Claude Opus 5.5",
                                     "type": "string"
                                   },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                    "type": "string"
+                                  },
                                   "provider": {
                                     "description": "provider id; the web shows /model-icons/<provider>.svg",
                                     "type": "string"
@@ -23555,6 +23823,10 @@
                                     "description": "display name, e.g. Claude Opus 5.5",
                                     "type": "string"
                                   },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                    "type": "string"
+                                  },
                                   "provider": {
                                     "description": "provider id; the web shows /model-icons/<provider>.svg",
                                     "type": "string"
@@ -23745,6 +24017,10 @@
                       },
                       "name": {
                         "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "shortName": {
+                        "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                         "type": "string"
                       },
                       "provider": {
@@ -24045,6 +24321,10 @@
                                   },
                                   "name": {
                                     "description": "display name, e.g. Claude Opus 5.5",
+                                    "type": "string"
+                                  },
+                                  "shortName": {
+                                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                                     "type": "string"
                                   },
                                   "provider": {
@@ -24412,6 +24692,10 @@
                       },
                       "name": {
                         "description": "display name, e.g. Claude Opus 5.5",
+                        "type": "string"
+                      },
+                      "shortName": {
+                        "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                         "type": "string"
                       },
                       "provider": {
@@ -25123,6 +25407,10 @@
                                           "description": "display name, e.g. Claude Opus 5.5",
                                           "type": "string"
                                         },
+                                        "shortName": {
+                                          "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                                          "type": "string"
+                                        },
                                         "provider": {
                                           "description": "provider id; the web shows /model-icons/<provider>.svg",
                                           "type": "string"
@@ -25566,6 +25854,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -25772,6 +26064,10 @@
                               "description": "display name, e.g. Claude Opus 5.5",
                               "type": "string"
                             },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                              "type": "string"
+                            },
                             "provider": {
                               "description": "provider id; the web shows /model-icons/<provider>.svg",
                               "type": "string"
@@ -25905,6 +26201,10 @@
                             },
                             "name": {
                               "description": "display name, e.g. Claude Opus 5.5",
+                              "type": "string"
+                            },
+                            "shortName": {
+                              "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
                               "type": "string"
                             },
                             "provider": {

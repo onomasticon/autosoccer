@@ -1,6 +1,7 @@
 import type { FixtureView } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { formatDate } from "../lib/format";
+import { ModelMark } from "./ModelMark";
 import { Loading, Skeleton } from "./States";
 import { StatusChip } from "./StatusChip";
 import { TeamBadge } from "./TeamBadge";
@@ -15,7 +16,9 @@ function TickerItem({ f }: { f: FixtureView }) {
       <span className={`font-semi text-lg uppercase ${s && s.home > s.away ? "font-extrabold" : "font-bold"}`}>
         {f.home.shortName}
       </span>
+      <ModelMark model={f.home.model} variant="icon" />
       <span className="tabular px-2 font-semi text-xl font-bold">{s ? `${s.home} – ${s.away}` : "v"}</span>
+      <ModelMark model={f.away.model} variant="icon" />
       <span className={`font-semi text-lg uppercase ${s && s.away > s.home ? "font-extrabold" : "font-bold"}`}>
         {f.away.shortName}
       </span>

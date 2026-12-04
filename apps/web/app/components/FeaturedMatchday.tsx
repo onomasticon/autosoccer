@@ -1,6 +1,7 @@
 import type { FixtureView } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { featuredFixture, kickoffUtc, matchdayHref } from "../lib/matchday";
+import { ModelMark } from "./ModelMark";
 import { TeamBadge } from "./TeamBadge";
 
 /**
@@ -25,9 +26,11 @@ export function FeaturedMatchday({ fixtures }: { fixtures: readonly FixtureView[
       <span className="flex min-w-0 items-center gap-2 font-semibold">
         <TeamBadge team={f.home} size="sm" decorative />
         {f.home.name}
+        <ModelMark model={f.home.model} variant="icon" />
         <span className="tabular rounded bg-ink px-1.5 text-white">
           {done ? `${f.score!.home}–${f.score!.away}` : "v"}
         </span>
+        <ModelMark model={f.away.model} variant="icon" />
         {f.away.name}
         <TeamBadge team={f.away} size="sm" decorative />
       </span>

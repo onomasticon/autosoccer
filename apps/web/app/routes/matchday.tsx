@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { StoryCard } from "../components/FixtureStory";
 import { ManagerArc } from "../components/ManagerArc";
+import { ModelMark } from "../components/ModelMark";
 import { MatchViewer } from "../components/match-viewer/MatchViewer";
 import { RouteError } from "../components/RouteError";
 import { SectionHeader } from "../components/SectionHeader";
@@ -92,8 +93,11 @@ function Decision({ side }: { side: StorySide }) {
             : `${d.status === "kept" ? "Kept the same setup" : "Committed a new setup"}: ${d.summary}${d.revisionVersion ? ` (revision v${d.revisionVersion})` : ""}.`;
   return (
     <div className="text-sm">
-      <p className="font-semibold">
-        {side.manager?.name ?? "Manager"} <span className="font-normal text-muted-text">({side.team.name})</span>
+      <p className="flex flex-wrap items-center gap-x-2 font-semibold">
+        <span>
+          {side.manager?.name ?? "Manager"} <span className="font-normal text-muted-text">({side.team.name})</span>
+        </span>
+        <ModelMark model={side.team.model} variant="short" size={12} className="text-xs font-normal text-muted-text" />
       </p>
       <p className="mt-0.5">{text}</p>
       {d?.rationale && (
@@ -140,8 +144,16 @@ export default function Matchday({ loaderData }: Route.ComponentProps) {
             to={`/teams/${home.team.slug}`}
             className="flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-end sm:text-right"
           >
-            <span className="order-2 font-display text-xl font-extrabold uppercase italic leading-none sm:order-1 sm:text-3xl">
-              {home.team.name}
+            <span className="order-2 flex flex-col items-center gap-1.5 sm:order-1 sm:items-end">
+              <span className="font-display text-xl font-extrabold uppercase italic leading-none sm:text-3xl">
+                {home.team.name}
+              </span>
+              <ModelMark
+                model={home.team.model}
+                variant="short"
+                size={14}
+                className="text-xs font-semibold text-muted-text"
+              />
             </span>
             <TeamBadge team={home.team} size="lg" decorative className="order-1 sm:order-2" />
           </Link>
@@ -162,8 +174,16 @@ export default function Matchday({ loaderData }: Route.ComponentProps) {
             className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left"
           >
             <TeamBadge team={away.team} size="lg" decorative />
-            <span className="font-display text-xl font-extrabold uppercase italic leading-none sm:text-3xl">
-              {away.team.name}
+            <span className="flex flex-col items-center gap-1.5 sm:items-start">
+              <span className="font-display text-xl font-extrabold uppercase italic leading-none sm:text-3xl">
+                {away.team.name}
+              </span>
+              <ModelMark
+                model={away.team.model}
+                variant="short"
+                size={14}
+                className="text-xs font-semibold text-muted-text"
+              />
             </span>
           </Link>
         </div>
