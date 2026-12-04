@@ -2,8 +2,11 @@ import type { TeamModel } from "@autosoccer/contracts";
 
 export interface ModelMarkProps {
   model: TeamModel | null | undefined;
-  /** "icon": the provider mark only (named for assistive tech and on hover); "label": mark and model name. */
-  variant?: "icon" | "label";
+  /**
+   * "icon": the provider mark only (named for assistive tech and on hover); "short": mark and the
+   * compact name (Opus 5.5); "label": mark and the full model name.
+   */
+  variant?: "icon" | "short" | "label";
   size?: number;
   className?: string;
 }
@@ -23,7 +26,11 @@ export function ModelMark({ model, variant = "label", size = 14, className = "" 
         loading="lazy"
         decoding="async"
       />
-      {variant === "label" ? <span className="truncate">{model.name}</span> : <span className="sr-only">{title}</span>}
+      {variant === "icon" ? (
+        <span className="sr-only">{title}</span>
+      ) : (
+        <span className="truncate">{variant === "short" ? (model.shortName ?? model.name) : model.name}</span>
+      )}
     </span>
   );
 }

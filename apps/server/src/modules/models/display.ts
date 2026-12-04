@@ -30,6 +30,14 @@ const NAMES: Record<string, string> = {
   "minimax/minimax-m3": "MiniMax M3",
 };
 
+/**
+ * The label beside the provider's mark, where the mark already says whose model it is: the family
+ * name goes (Claude Opus 5.5 → Opus 5.5, Mistral Large 4 → Large 4). Names whose family word is the
+ * model itself (GPT, Gemini, Grok…) stay whole.
+ */
+const BRAND = /^(Claude|Mistral) /;
+export const shortModelName = (name: string) => name.replace(BRAND, "");
+
 /** The original league's managers record a bare API id (e.g. claude-opus-5-5) rather than a registry slug. */
 const BARE: Array<[RegExp, Provider]> = [
   [/^claude-/, "anthropic"],
@@ -49,5 +57,11 @@ export function teamModel(model: string | null | undefined): TeamModel | null {
     slug = `${provider}/${model}`;
   }
   const name = NAMES[slug] ?? slug.split("/")[1]!;
-  return { slug, name, provider, providerName: PROVIDERS[provider].name.replace(/ \(.*\)$/, "") };
+  return {
+    slug,
+    name,
+    shortName: shortModelName(name),
+    provider,
+    providerName: PROVIDERS[provider].name.replace(/ \(.*\)$/, ""),
+  };
 }

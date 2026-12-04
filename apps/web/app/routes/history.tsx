@@ -8,6 +8,7 @@ import type {
 } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { FilterTabs } from "../components/FilterTabs";
+import { ModelMark } from "../components/ModelMark";
 import { Records } from "../components/Records";
 import { RouteError } from "../components/RouteError";
 import { ScorersTable } from "../components/ScorersTable";
@@ -80,6 +81,9 @@ export function SeasonCard({ s }: { s: SeasonSummary }) {
                 : `${leader.team.name} lead`
               : "Kick-off to come"}
         </h2>
+        {leader && !early && (
+          <ModelMark model={leader.team.model} variant="label" size={14} className="text-sm font-semibold" />
+        )}
         {leader && (
           <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
             <div>

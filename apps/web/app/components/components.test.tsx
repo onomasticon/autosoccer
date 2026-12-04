@@ -11,6 +11,7 @@ import { ArticleCard } from "./ArticleCard";
 import { LeadStory } from "./LeadStory";
 import { LeagueHeader } from "./LeagueHeader";
 import { FixtureCard, FixtureRow, MatchScoreCard } from "./MatchScoreCard";
+import { ModelMark } from "./ModelMark";
 import { ScoreTicker } from "./ScoreTicker";
 import { Panel } from "./SectionHeader";
 import { StandingsTable } from "./StandingsTable";
@@ -243,15 +244,32 @@ describe("model marks", () => {
   const model = {
     slug: "anthropic/claude-opus-5-5",
     name: "Claude Opus 5.5",
+    shortName: "Opus 5.5",
     provider: "anthropic",
     providerName: "Anthropic",
   };
+  it("shows the short name beside the mark, falling back to the full name, and only the mark as an icon", () => {
+    const { shortName: _, ...noShort } = model;
+    inRouter(
+      <>
+        <ModelMark model={model} variant="short" />
+        <ModelMark model={noShort} variant="short" />
+        <ModelMark model={model} variant="icon" />
+        <ModelMark model={null} variant="short" />
+      </>,
+    );
+    expect(screen.getAllByTestId("model-mark").map((m) => m.textContent)).toEqual([
+      "Opus 5.5",
+      "Claude Opus 5.5",
+      "Managed by Claude Opus 5.5 (Anthropic)",
+    ]);
+  });
   it("shows each club's model in the standings, and nothing where a club has none", () => {
     const rows = mockStandings.map((r, i) => (i === 0 ? { ...r, team: { ...r.team, model } } : r));
     inRouter(<StandingsTable rows={rows} caption="Table" />);
     const marks = screen.getAllByTestId("model-mark");
     expect(marks).toHaveLength(1);
-    expect(marks[0]!.textContent).toBe("Claude Opus 5.5");
+    expect(marks[0]!.textContent).toBe("Opus 5.5");
     expect(marks[0]!.querySelector("img")?.getAttribute("src")).toBe("/model-icons/anthropic.svg");
   });
   it("names the model for assistive tech in the compact table", () => {

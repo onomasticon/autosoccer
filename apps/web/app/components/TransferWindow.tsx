@@ -1,6 +1,7 @@
 import { type BidStatus, playerHref, type TransferBid, type TransferWindowResponse } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { credits } from "./ClubFinances";
+import { ModelMark } from "./ModelMark";
 import { TeamBadge } from "./TeamBadge";
 
 export const STATUS_LABEL: Record<BidStatus, string> = {
@@ -52,10 +53,11 @@ function Deal({ b }: { b: TransferBid }) {
             <Link to={`/teams/${b.seller.slug}`} className="underline underline-offset-4">
               {b.seller.name}
             </Link>{" "}
-            to{" "}
+            <ModelMark model={b.seller.model} variant="icon" size={12} className="align-[-1px]" /> to{" "}
             <Link to={`/teams/${b.buyer.slug}`} className="underline underline-offset-4">
               {b.buyer.name}
-            </Link>
+            </Link>{" "}
+            <ModelMark model={b.buyer.model} variant="icon" size={12} className="align-[-1px]" />
           </span>
         </p>
         <p className="tabular text-right">

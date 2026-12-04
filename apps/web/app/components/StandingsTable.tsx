@@ -190,7 +190,12 @@ export function StandingsTable({
                     ) : (
                       <span className="flex min-w-0 flex-col leading-tight">
                         <span className="truncate">{r.team.name}</span>
-                        <ModelMark model={r.team.model} size={12} className="text-[11px] font-normal text-muted-text" />
+                        <ModelMark
+                          model={r.team.model}
+                          variant="short"
+                          size={12}
+                          className="text-[11px] font-normal text-muted-text"
+                        />
                       </span>
                     )}
                     {leader && !compact && (

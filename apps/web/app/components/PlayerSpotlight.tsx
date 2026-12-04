@@ -4,6 +4,7 @@ import { useFollowedClub } from "../lib/follow";
 import { kickoffUtc, matchdayHref } from "../lib/matchday";
 import { possessive, spotlightHref, surname } from "../lib/spotlight";
 import { HeroArt } from "./LeadStory";
+import { ModelMark } from "./ModelMark";
 import { Slashes } from "./SectionHeader";
 import { TeamBadge } from "./TeamBadge";
 
@@ -81,6 +82,7 @@ export function PlayerSpotlight({ lead, as: H = "h2" }: { lead: Spotlight; as?: 
             <Link to={`/teams/${lead.team.slug}`} className="underline-offset-4 hover:underline">
               {lead.team.name}
             </Link>
+            <ModelMark model={lead.team.model} variant="short" size={12} className="font-normal text-muted-text" />
             <span className="text-muted-text">
               #{lead.player.shirtNumber} · {POSITION[lead.player.position]}
             </span>

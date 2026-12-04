@@ -8,6 +8,7 @@ import {
 import { Form, Link } from "react-router";
 import { AgentProfileCard } from "../components/AgentProfileCard";
 import { ArticleCard } from "../components/ArticleCard";
+import { ModelMark } from "../components/ModelMark";
 import { RouteError } from "../components/RouteError";
 import { SectionHeader } from "../components/SectionHeader";
 import { EmptyState } from "../components/States";
@@ -110,7 +111,10 @@ export default function Search({ loaderData }: Route.ComponentProps) {
               <li key={t.id}>
                 <Link to={`/teams/${t.slug}`} className="card-surface flex items-center gap-3 p-4 hover:border-violet">
                   <TeamBadge team={t} size="md" decorative />
-                  <span className="font-semi text-xl font-bold">{t.name}</span>
+                  <span className="flex min-w-0 flex-col leading-tight">
+                    <span className="font-semi text-xl font-bold">{t.name}</span>
+                    <ModelMark model={t.model} variant="short" size={12} className="text-xs text-muted-text" />
+                  </span>
                 </Link>
               </li>
             ))}

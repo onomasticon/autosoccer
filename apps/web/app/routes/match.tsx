@@ -11,6 +11,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { ArticleCard } from "../components/ArticleCard";
 import { StoryCard } from "../components/FixtureStory";
+import { ModelMark } from "../components/ModelMark";
 import { MatchViewer } from "../components/match-viewer/MatchViewer";
 import { RouteError } from "../components/RouteError";
 import { SectionHeader } from "../components/SectionHeader";
@@ -257,8 +258,16 @@ export default function MatchCentre({ loaderData }: Route.ComponentProps) {
             to={`/teams/${fixture.home.slug}`}
             className="flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-end sm:text-right"
           >
-            <span className="order-2 font-display text-xl font-extrabold uppercase italic leading-none sm:order-1 sm:text-3xl">
-              {fixture.home.name}
+            <span className="order-2 flex flex-col items-center gap-1.5 sm:order-1 sm:items-end">
+              <span className="font-display text-xl font-extrabold uppercase italic leading-none sm:text-3xl">
+                {fixture.home.name}
+              </span>
+              <ModelMark
+                model={fixture.home.model}
+                variant="short"
+                size={14}
+                className="text-xs font-semibold text-muted-text"
+              />
             </span>
             <TeamBadge team={fixture.home} size="lg" decorative className="order-1 sm:order-2" />
           </Link>
@@ -279,8 +288,16 @@ export default function MatchCentre({ loaderData }: Route.ComponentProps) {
             className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left"
           >
             <TeamBadge team={fixture.away} size="lg" decorative />
-            <span className="font-display text-xl font-extrabold uppercase italic leading-none sm:text-3xl">
-              {fixture.away.name}
+            <span className="flex flex-col items-center gap-1.5 sm:items-start">
+              <span className="font-display text-xl font-extrabold uppercase italic leading-none sm:text-3xl">
+                {fixture.away.name}
+              </span>
+              <ModelMark
+                model={fixture.away.model}
+                variant="short"
+                size={14}
+                className="text-xs font-semibold text-muted-text"
+              />
             </span>
           </Link>
         </div>
@@ -392,11 +409,27 @@ export default function MatchCentre({ loaderData }: Route.ComponentProps) {
             <SectionHeader id="tactics" title="Tactics" />
             <dl className="card-surface space-y-3 p-4 text-sm">
               <div>
-                <dt className="font-semibold">{fixture.home.name}</dt>
+                <dt className="flex flex-wrap items-center gap-x-2 font-semibold">
+                  {fixture.home.name}
+                  <ModelMark
+                    model={fixture.home.model}
+                    variant="short"
+                    size={12}
+                    className="text-xs font-normal text-muted-text"
+                  />
+                </dt>
                 <dd className="text-muted-text">{tactics(revisions.home)}</dd>
               </div>
               <div>
-                <dt className="font-semibold">{fixture.away.name}</dt>
+                <dt className="flex flex-wrap items-center gap-x-2 font-semibold">
+                  {fixture.away.name}
+                  <ModelMark
+                    model={fixture.away.model}
+                    variant="short"
+                    size={12}
+                    className="text-xs font-normal text-muted-text"
+                  />
+                </dt>
                 <dd className="text-muted-text">{tactics(revisions.away)}</dd>
               </div>
             </dl>

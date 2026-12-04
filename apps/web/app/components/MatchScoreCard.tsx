@@ -43,7 +43,12 @@ function Side({
   return (
     <div className={`flex min-w-0 items-center gap-3 ${align === "end" ? "flex-row-reverse text-right" : ""}`}>
       <TeamBadge team={team} size="md" decorative />
-      <span className={`truncate text-sm sm:text-base ${winner ? "font-bold" : "font-medium"}`}>{team.name}</span>
+      <span className={`flex min-w-0 flex-col leading-tight ${align === "end" ? "items-end" : "items-start"}`}>
+        <span className={`max-w-full truncate text-sm sm:text-base ${winner ? "font-bold" : "font-medium"}`}>
+          {team.name}
+        </span>
+        <ModelMark model={team.model} variant="short" size={12} className="max-w-full text-[11px] text-muted-text" />
+      </span>
       {score !== null && (
         <span
           className={`tabular ml-auto font-display text-3xl font-extrabold ${align === "end" ? "ml-0 mr-auto" : ""}`}
@@ -107,7 +112,12 @@ export function FixtureCard({ fixture }: { fixture: FixtureView }) {
           </span>
           {/* The model's name from sm up; just its mark on a phone, where the name won't fit. */}
           <span className="hidden max-w-full sm:block">
-            <ModelMark model={fixture.home.model} size={12} className="max-w-full text-[11px] text-muted-text" />
+            <ModelMark
+              model={fixture.home.model}
+              variant="short"
+              size={12}
+              className="max-w-full text-[11px] text-muted-text"
+            />
           </span>
           <span className="sm:hidden">
             <ModelMark model={fixture.home.model} size={12} variant="icon" />
@@ -149,7 +159,12 @@ export function FixtureCard({ fixture }: { fixture: FixtureView }) {
           </span>
           {/* The model's name from sm up; just its mark on a phone, where the name won't fit. */}
           <span className="hidden max-w-full sm:block">
-            <ModelMark model={fixture.away.model} size={12} className="max-w-full text-[11px] text-muted-text" />
+            <ModelMark
+              model={fixture.away.model}
+              variant="short"
+              size={12}
+              className="max-w-full text-[11px] text-muted-text"
+            />
           </span>
           <span className="sm:hidden">
             <ModelMark model={fixture.away.model} size={12} variant="icon" />
@@ -212,6 +227,7 @@ export function FixtureRow({ fixture }: { fixture: FixtureView }) {
       <span className="flex min-w-0 flex-1 items-center gap-2 font-semi text-xl font-bold" aria-hidden>
         <TeamBadge team={fixture.home} size="sm" decorative />
         <span>{fixture.home.shortName}</span>
+        <ModelMark model={fixture.home.model} variant="icon" />
         <span className="shrink-0 text-sm font-semibold text-muted-text">
           {s ? (
             <span className="tabular font-semi text-lg font-extrabold text-ink">{`${s.home}–${s.away}`}</span>
@@ -221,6 +237,7 @@ export function FixtureRow({ fixture }: { fixture: FixtureView }) {
             "vs"
           )}
         </span>
+        <ModelMark model={fixture.away.model} variant="icon" />
         <span>{fixture.away.shortName}</span>
         <TeamBadge team={fixture.away} size="sm" decorative />
       </span>

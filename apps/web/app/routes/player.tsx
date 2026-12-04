@@ -2,6 +2,7 @@ import type { FixtureStory, PlayerProfileResponse, SeasonResponse } from "@autos
 import { Link } from "react-router";
 import { PlayerTransfers } from "../components/Consequences";
 import { FollowButton } from "../components/FollowClub";
+import { ModelMark } from "../components/ModelMark";
 import { PlayerCareer } from "../components/PlayerCareer";
 import { OverallBadge, PlayerRatings } from "../components/PlayerRatings";
 import { KIND_LABEL } from "../components/PlayerSpotlight";
@@ -68,6 +69,7 @@ export default function PlayerPage({ loaderData }: Route.ComponentProps) {
               <Link to={`/teams/${team.slug}`} className="underline underline-offset-4 hover:text-violet-deep">
                 {team.name}
               </Link>
+              <ModelMark model={team.model} variant="short" size={12} className="text-xs font-normal text-muted-text" />
               {latest && <OverallBadge overall={latest.overall} />}
             </p>
             <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
