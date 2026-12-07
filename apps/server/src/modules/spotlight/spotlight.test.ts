@@ -33,6 +33,8 @@ describe("spotlight and player profiles over real rounds", () => {
       startsAt: new Date("2026-11-15T12:00:00Z"),
       roundIntervalMinutes: 240,
       playersPerTeam: 7,
+      // Controller 3.0's keepers: these 30-second-half fixtures rely on its goals (a scorer to build on).
+      controllerFromRound: null,
     }));
     const worker = createWorker({
       db: t.db,

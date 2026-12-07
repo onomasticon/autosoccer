@@ -55,11 +55,19 @@ export const MatchRequest = z
          * with close control and shield. Absent on every request before it, which replay as before.
          */
         ballControl: z.boolean().optional(),
+        /**
+         * The ball-control controller revision, when newer than 3.0: "3.1" adds a keeper that
+         * defends shots from any distance. Absent means 3.0, so earlier requests replay as before.
+         */
+        controller: z.literal("3.1").optional(),
       })
       .default({}),
   })
   .refine((r) => [r.home, r.away].every((t) => t.starters.length === (r.config.playersPerTeam ?? 5)), {
     message: "each side must name exactly config.playersPerTeam starters (default 5)",
+  })
+  .refine((r) => !r.config.controller || r.config.ballControl === true, {
+    message: "config.controller names a ball-control controller revision; it needs config.ballControl",
   });
 export type MatchRequest = z.infer<typeof MatchRequest>;
 
