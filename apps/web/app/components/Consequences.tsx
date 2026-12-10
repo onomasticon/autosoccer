@@ -4,7 +4,7 @@
  */
 import { type DealView, playerHref, type TakeoverView } from "@autosoccer/contracts";
 import { Link } from "react-router";
-import { credits } from "./ClubFinances";
+import { credits, says } from "./ClubFinances";
 import { ModelMark } from "./ModelMark";
 import { TeamBadge } from "./TeamBadge";
 
@@ -45,7 +45,7 @@ export function ClubDeals({ deals, teamId }: { deals: DealView[]; teamId: string
             </p>
             {mine.reason && (
               <p className="text-muted-text">
-                <span className="font-semibold text-ink">{mine.manager ?? "The manager"}:</span> {mine.reason}{" "}
+                <span className="font-semibold text-ink">{mine.manager ?? "The manager"}:</span> {says(mine.reason)}{" "}
                 <span className="text-xs">(AI manager's recorded reason)</span>
               </p>
             )}
@@ -114,12 +114,13 @@ export function PlayerTransfers({ transfers }: { transfers: DealView[] }) {
             <span className="tabular ml-auto font-display text-lg font-extrabold">{credits(d.fee)}</span>
           </p>
           <p className="text-muted-text">
-            <span className="font-semibold text-ink">{d.buyer.manager ?? "The buying manager"}:</span> {d.buyer.reason}
+            <span className="font-semibold text-ink">{d.buyer.manager ?? "The buying manager"}:</span>{" "}
+            {says(d.buyer.reason)}
           </p>
           {d.seller.reason && (
             <p className="text-muted-text">
               <span className="font-semibold text-ink">{d.seller.manager ?? "The selling manager"}:</span>{" "}
-              {d.seller.reason}
+              {says(d.seller.reason)}
             </p>
           )}
           <p className="text-xs">

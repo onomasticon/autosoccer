@@ -1,6 +1,6 @@
 import { type MarketMove, playerHref, type SeasonMarketResponse } from "@autosoccer/contracts";
 import { Link } from "react-router";
-import { credits } from "./ClubFinances";
+import { credits, says } from "./ClubFinances";
 import { ModelMark } from "./ModelMark";
 import { EmptyState } from "./States";
 import { TeamBadge } from "./TeamBadge";
@@ -55,7 +55,7 @@ function Move({ m }: { m: MarketMove }) {
         {m.reason && (
           <p className="mt-1 text-sm">
             <span className="text-xs font-semibold text-muted-text">Manager's stated reason: </span>
-            {m.reason}
+            {says(m.reason)}
           </p>
         )}
         {m.source === "default" && (

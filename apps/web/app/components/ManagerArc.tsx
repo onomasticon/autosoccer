@@ -1,4 +1,4 @@
-import type { ChapterRef, ManagerProfile } from "@autosoccer/contracts";
+import { type ChapterRef, type ManagerProfile, tidyCredits } from "@autosoccer/contracts";
 import { Link } from "react-router";
 
 const NEXT_STATUS: Record<string, string> = {
@@ -115,7 +115,7 @@ export function ManagerArc({ profile, compact = false }: { profile: ManagerProfi
                 {d.rationale && (
                   <p className="mt-1 rounded-lg bg-lavender/60 px-2 py-1 text-xs">
                     <span className="font-semibold">Manager's stated reason</span> (AI-written, unverified):{" "}
-                    {d.rationale}
+                    {tidyCredits(d.rationale)}
                   </p>
                 )}
               </li>

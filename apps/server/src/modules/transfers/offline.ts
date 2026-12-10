@@ -11,6 +11,7 @@
  *  - answering (transfer/2): accept a counter within 25% of the bid that the club can still afford.
  */
 import { createHash } from "node:crypto";
+import { formatCredits } from "@autosoccer/contracts";
 import type {
   BidDecision,
   CounterAnswer,
@@ -28,7 +29,7 @@ const SLOTS: Record<number, string[]> = {
 };
 /** Keep this much headroom after a signing (two rounds of a typical wage bill). */
 const BUFFER = 3_000_000;
-const cr = (n: number) => `Ȼ${n.toLocaleString("en-GB")}`;
+const cr = formatCredits;
 const round50k = (n: number) => Math.round(n / 50_000) * 50_000;
 
 /** 0, 1 or 2: how hard this manager pushes in the market (stable per manager). */

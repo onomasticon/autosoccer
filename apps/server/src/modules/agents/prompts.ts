@@ -19,7 +19,11 @@ export function preMatchDecision(size: TeamSize) {
         .describe(
           `exactly ${NUMBER_WORDS[size]} shirt numbers: the goalkeeper first, then the formation's outfield slots back to front`,
         ),
-      rationale: z.string().describe("one or two sentences explaining the choice, citing the facts given"),
+      rationale: z
+        .string()
+        .describe(
+          "one or two sentences explaining the choice, citing the facts given; write amounts as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k",
+        ),
     })
     .strict();
 }

@@ -151,11 +151,4 @@ export function resultIncome(goalsFor: number, goalsAgainst: number, r: FinanceR
   return goalsFor > goalsAgainst ? r.result.win : goalsFor === goalsAgainst ? r.result.draw : r.result.loss;
 }
 
-/** "Ȼ1.25m", "Ȼ450k", "−Ȼ300k". */
-export function formatCredits(n: number): string {
-  const sign = n < 0 ? "−" : "";
-  const a = Math.abs(n);
-  if (a >= 1_000_000) return `${sign}Ȼ${(a / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}m`;
-  if (a >= 1_000) return `${sign}Ȼ${Math.round(a / 1_000)}k`;
-  return `${sign}Ȼ${a}`;
-}
+export { formatCredits } from "@autosoccer/contracts";

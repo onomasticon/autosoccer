@@ -10,6 +10,7 @@ import type {
   ManagerStory,
   SharedResult,
 } from "@autosoccer/contracts";
+import { tidyCredits } from "@autosoccer/contracts";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { formatDate } from "../lib/format";
@@ -109,7 +110,8 @@ export function firstSentence(text: string): string {
 }
 
 /** The manager's reasoning: its first sentence, with the rest one tap away when it runs longer. */
-function Reasoning({ text }: { text: string }) {
+function Reasoning({ text: raw }: { text: string }) {
+  const text = tidyCredits(raw);
   const lead = firstSentence(text);
   if (lead.length >= text.trim().length) return <p className="italic">{text}</p>;
   return (

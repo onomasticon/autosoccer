@@ -1,4 +1,10 @@
-import type { FixtureStory, ManagerProfile, MatchDetailResponse, StorySide } from "@autosoccer/contracts";
+import {
+  type FixtureStory,
+  type ManagerProfile,
+  type MatchDetailResponse,
+  type StorySide,
+  tidyCredits,
+} from "@autosoccer/contracts";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { StoryCard } from "../components/FixtureStory";
@@ -102,7 +108,7 @@ function Decision({ side }: { side: StorySide }) {
       <p className="mt-0.5">{text}</p>
       {d?.rationale && (
         <p className="mt-1 rounded-lg bg-lavender/60 px-2 py-1 text-xs">
-          <span className="font-semibold">Stated reason</span> (AI-written, unverified): {d.rationale}
+          <span className="font-semibold">Stated reason</span> (AI-written, unverified): {tidyCredits(d.rationale)}
         </p>
       )}
     </div>

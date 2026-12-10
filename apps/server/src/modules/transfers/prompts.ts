@@ -74,12 +74,16 @@ export const ListingDecision = z
           .object({
             shirt: z.number().int().describe("shirt number of a player in your squad you invite offers for"),
             askingFee: z.number().int().nullable().describe("asking fee in credits, or null for offers"),
-            reason: z.string().describe("one sentence, citing the facts"),
+            reason: z
+              .string()
+              .describe("one sentence, citing the facts; write amounts as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k"),
           })
           .strict(),
       )
       .describe("players to list (may be empty)"),
-    rationale: z.string().describe("one or two sentences on your plan for this window"),
+    rationale: z
+      .string()
+      .describe("one or two sentences on your plan for this window; write amounts as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k"),
   })
   .strict();
 export type ListingDecision = z.infer<typeof ListingDecision>;
@@ -92,12 +96,14 @@ export const BidDecision = z
           .object({
             player: z.string().describe('the player\'s market reference, e.g. "HBC-10"'),
             fee: z.number().int().describe("fee offered, in credits"),
-            reason: z.string().describe("one sentence, citing the facts"),
+            reason: z
+              .string()
+              .describe("one sentence, citing the facts; write amounts as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k"),
           })
           .strict(),
       )
       .describe("bids (may be empty)"),
-    rationale: z.string().describe("one or two sentences"),
+    rationale: z.string().describe("one or two sentences; write amounts as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k"),
   })
   .strict();
 export type BidDecision = z.infer<typeof BidDecision>;
@@ -110,12 +116,16 @@ export const ReplyDecision = z
           .object({
             offer: z.string().describe('the offer label, e.g. "B1"'),
             decision: z.enum(["accept", "reject"]),
-            reason: z.string().describe("one sentence, citing the facts (sporting reasons are fine)"),
+            reason: z
+              .string()
+              .describe(
+                "one sentence, citing the facts (sporting reasons are fine); write amounts as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k",
+              ),
           })
           .strict(),
       )
       .describe("one decision per offer; unanswered offers are rejected"),
-    rationale: z.string().describe("one or two sentences"),
+    rationale: z.string().describe("one or two sentences; write amounts as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k"),
   })
   .strict();
 export type ReplyDecision = z.infer<typeof ReplyDecision>;
@@ -132,12 +142,16 @@ export const NegotiatedReply = z
               .enum(["accept", "refuse", "counter"])
               .describe("accept the fee; refuse outright (not for sale at any price); or counter with your own fee"),
             counterFee: z.number().int().nullable().describe("your fee in credits when you counter, else null"),
-            reason: z.string().describe("one sentence, citing the facts (sporting reasons are fine)"),
+            reason: z
+              .string()
+              .describe(
+                "one sentence, citing the facts (sporting reasons are fine); write amounts as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k",
+              ),
           })
           .strict(),
       )
       .describe("one decision per offer; unanswered offers are refused"),
-    rationale: z.string().describe("one or two sentences"),
+    rationale: z.string().describe("one or two sentences; write amounts as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k"),
   })
   .strict();
 export type NegotiatedReply = z.infer<typeof NegotiatedReply>;
@@ -151,12 +165,14 @@ export const CounterAnswer = z
           .object({
             counter: z.string().describe('the counter-offer label, e.g. "C1"'),
             decision: z.enum(["accept", "decline"]),
-            reason: z.string().describe("one sentence, citing the facts"),
+            reason: z
+              .string()
+              .describe("one sentence, citing the facts; write amounts as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k"),
           })
           .strict(),
       )
       .describe("one answer per counter-offer; unanswered counters are declined"),
-    rationale: z.string().describe("one or two sentences"),
+    rationale: z.string().describe("one or two sentences; write amounts as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k"),
   })
   .strict();
 export type CounterAnswer = z.infer<typeof CounterAnswer>;
