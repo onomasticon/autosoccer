@@ -10,7 +10,7 @@ import { REPLAY_FORMAT_VERSION } from "@autosoccer/telemetry";
  */
 export const SIM_COMMIT = "9c436779c9550f6a7f71cd9fb0ffcf137fad9ec0";
 export const SIM_VERSION = SIM_COMMIT.slice(0, 7);
-export const ADAPTER_VERSION = "1.3.0";
+export const ADAPTER_VERSION = "1.4.0";
 
 /** What a pinned simulator can play. */
 export interface SimFeatures {

@@ -59,12 +59,22 @@ export const BASELINE_PARAMS: ControllerParams = {
 
 /** Controller 2.0, for requests without ball control. Frozen: those requests must keep their exact source. */
 const TEMPLATE = readFileSync(new URL("./tactical.js", import.meta.url), "utf8");
-/** Controller 3.0, written for the simulator's ball control (close control, turning, shielding). */
+/** Controller 3.0, written for the simulator's ball control (close control, turning, shielding). Frozen like 2.0. */
 const TEMPLATE_CONTROL = readFileSync(new URL("./tactical-control.js", import.meta.url), "utf8");
+/** Controller 3.1: 3.0 with a keeper that defends shots from any distance (requests with `controller: "3.1"`). */
+const TEMPLATE_CONTROL_31 = readFileSync(new URL("./tactical-control-3.1.js", import.meta.url), "utf8");
+
+/** A ball-control controller revision newer than 3.0, named by the request (`config.controller`). */
+export type ControllerRevision = "3.1";
 
 /** Renders the controller source for a param set. Same params ⇒ byte-identical source. */
-export function renderTacticalController(params: ControllerParams, ballControl = false): string {
-  return (ballControl ? TEMPLATE_CONTROL : TEMPLATE).replace("__PARAMS__", JSON.stringify(params));
+export function renderTacticalController(
+  params: ControllerParams,
+  ballControl = false,
+  revision?: ControllerRevision,
+): string {
+  const template = !ballControl ? TEMPLATE : revision === "3.1" ? TEMPLATE_CONTROL_31 : TEMPLATE_CONTROL;
+  return template.replace("__PARAMS__", JSON.stringify(params));
 }
 
 export type ParamsResolver = (
@@ -84,8 +94,9 @@ export function controllerSource(
   resolve: ParamsResolver = () => BASELINE_PARAMS,
   size: TeamSize = 5,
   ballControl = false,
+  revision?: ControllerRevision,
 ): string {
-  if (deployment.kind === "tactical") return renderTacticalController(resolve(deployment, size), ballControl);
+  if (deployment.kind === "tactical") return renderTacticalController(resolve(deployment, size), ballControl, revision);
   throw new UnsupportedDeploymentError(
     `scripted deployments (sdk ${deployment.sdkVersion}, artifact ${deployment.artifactId}) are not executable yet`,
   );

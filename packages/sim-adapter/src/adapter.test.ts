@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
-import { MatchResult } from "@autosoccer/contracts";
+import { MatchRequest, MatchResult } from "@autosoccer/contracts";
 import { describe, expect, it } from "vitest";
 import {
   BASELINE_PARAMS,
@@ -182,6 +182,29 @@ describe("sim pin compatibility", () => {
     expect(controllerSource(d, resolveTactics, 7, true)).toContain('version: "3.0.0"');
     // …and ball-control requests the controller 3.0 they had at 9709cfa.
     expect(hash(controllerSource(d, resolveTactics, 11, true))).toBe(CONTROL_11_HASH);
+  });
+
+  it("plays controller 3.1 (the keeper that defends shots from any distance) only when the request names it", async () => {
+    const v31 = controllerSource(d, resolveTactics, 7, true, "3.1");
+    expect(v31).toContain('version: "3.1.0"');
+    expect(v31).toContain("function shotOnGoal");
+    expect(controllerSource(d, resolveTactics, 7, true)).not.toContain("function shotOnGoal");
+    // Without ball control the revision is ignored: controller 2.0, byte for byte.
+    expect(hash(controllerSource(d, resolveTactics, 7, false, "3.1"))).toBe(
+      "cd986f843da06bafd6f8c0a69fc8e3a45a56b5ae0c3cc5a285a8407cfc1bd9fb",
+    );
+    const store = new MemoryReplayStore();
+    const req = sampleRequest({
+      seed: 3,
+      config: { ...SHORT, playersPerTeam: 7, ballControl: true, controller: "3.1" },
+    });
+    const { result } = await runMatch(req, { store });
+    expect(result.replay.verified).toBe(true);
+    const replay = JSON.parse(gunzipSync(await store.get(result.replay.uri)).toString());
+    expect(replay.controllers.blue.version).toBe("3.1.0");
+    expect(() => MatchRequest.parse(sampleRequest({ config: { playersPerTeam: 7, controller: "3.1" } }))).toThrow(
+      /needs config.ballControl/,
+    );
   });
 
   it("still plays a 7-a-side request pinned to the earlier sim", async () => {

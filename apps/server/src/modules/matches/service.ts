@@ -72,9 +72,11 @@ export async function buildMatchRequest(deps: MatchDeps, fixtureId: string): Pro
       seed: number;
       sim_version: string;
       players_per_team: number;
+      controller_from_round: number | null;
     }[]
   >`
-    select f.season_id, f.round, f.home_team_id, f.away_team_id, f.seed, s.sim_version, s.players_per_team
+    select f.season_id, f.round, f.home_team_id, f.away_team_id, f.seed, s.sim_version, s.players_per_team,
+      s.controller_from_round
     from fixtures f join seasons s on s.id = f.season_id where f.id = ${fixtureId}`;
   if (!f) throw new PermanentJobError(`fixture ${fixtureId} not found`);
   const size: TeamSize = toTeamSize(f.players_per_team);
@@ -82,6 +84,8 @@ export async function buildMatchRequest(deps: MatchDeps, fixtureId: string): Pro
   // earlier (compatible) sim finishes exactly as it started.
   const features = simFeatures(f.sim_version);
   const ballControl = features?.ballControl ?? false;
+  // Controller 3.1 (the keeper that defends shots from any distance) from the season's chosen round.
+  const keeper31 = ballControl && f.controller_from_round !== null && f.round >= f.controller_from_round;
   // Ratings as of this season (its snapshot; the baseline for seasons from before snapshots).
   const snapshot = features?.attributes ? await seasonRatings(db, f.season_id) : new Map();
   const entry = async (teamId: string) => {
@@ -152,6 +156,7 @@ export async function buildMatchRequest(deps: MatchDeps, fixtureId: string): Pro
       ...(deps.halfDurationSec ? { halfDurationSec: deps.halfDurationSec } : {}),
       ...(size !== 5 ? { playersPerTeam: size } : {}),
       ...(ballControl ? { ballControl: true } : {}),
+      ...(keeper31 ? { controller: "3.1" as const } : {}),
     },
   };
 }

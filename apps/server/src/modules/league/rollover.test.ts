@@ -142,6 +142,18 @@ describe("season rollover", () => {
     expect(req.home.starters).toHaveLength(7);
     // …and with player ratings.
     for (const st of [...req.home.starters, ...req.away.starters]) expect(st.attributes).toBeDefined();
+    // …and with controller 3.1's keeper from round 1.
+    expect(req.config.controller).toBe("3.1");
+    // A season switched over from a later round plays its earlier rounds on 3.0, as it started;
+    // one that never switched plays 3.0 throughout.
+    await t.db`update seasons set controller_from_round = 2 where id = ${s!.id}`;
+    await t.db`update fixtures set status = 'ready' where id = ${f!.id}`;
+    expect((await buildMatchRequest({ db: t.db } as never, f!.id)).config.controller).toBeUndefined();
+    const [r2] = await t.db<{ id: string }[]>`select id from fixtures where season_id = ${s!.id} and round = 2 limit 1`;
+    expect((await buildMatchRequest({ db: t.db } as never, r2!.id)).config.controller).toBe("3.1");
+    await t.db`update seasons set controller_from_round = null where id = ${s!.id}`;
+    await t.db`update fixtures set status = 'ready' where id = ${f!.id}`;
+    expect((await buildMatchRequest({ db: t.db } as never, f!.id)).config.controller).toBeUndefined();
 
     // A season pinned to the sim before ratings plays with ball control but no ratings.
     await t.db`update fixtures set status = 'ready' where id = ${f!.id}`;
