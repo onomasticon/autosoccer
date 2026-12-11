@@ -17,6 +17,7 @@
  * newest two seasons, so a deploy never back-fills a league's whole history.
  */
 import type { Fact, NewsTopic } from "@autosoccer/contracts";
+import { tidyCredits } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { enqueue } from "../../jobs/queue.ts";
 import { formatCredits } from "../finance/rules.ts";
@@ -683,7 +684,7 @@ async function transfers(
     facts.push(
       fact(
         `${lead}:kept:${r.id}`,
-        `${name(r.seller)} turned down ${formatCredits(Number(r.fee))} from ${name(r.buyer)} for ${r.player}. ${r.manager ?? `${possessive(name(r.seller))} manager`} gave this reason: ${unquote(r.reason!).replace(/\.$/, "")}`,
+        `${name(r.seller)} turned down ${formatCredits(Number(r.fee))} from ${name(r.buyer)} for ${r.player}. ${r.manager ?? `${possessive(name(r.seller))} manager`} gave this reason: ${tidyCredits(unquote(r.reason!)).replace(/\.$/, "")}`,
         { player: r.player, fee: Number(r.fee), manager: r.manager },
         "transfer_bids",
       ),

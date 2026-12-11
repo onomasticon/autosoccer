@@ -1,14 +1,10 @@
-import type { ClubFinancesResponse } from "@autosoccer/contracts";
+import { type ClubFinancesResponse, formatCredits, tidyCredits } from "@autosoccer/contracts";
 import { moneyStory } from "./Consequences";
 
-/** "Ȼ1.25m", "Ȼ450k", "−Ȼ300k" (same rule as the server's formatCredits). */
-export function credits(n: number): string {
-  const sign = n < 0 ? "−" : "";
-  const a = Math.abs(n);
-  if (a >= 1_000_000) return `${sign}Ȼ${(a / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}m`;
-  if (a >= 1_000) return `${sign}Ȼ${Math.round(a / 1_000)}k`;
-  return `${sign}Ȼ${a}`;
-}
+/** "Ȼ1.25m", "Ȼ450k", "−Ȼ300k": the shared rule for every amount on the site. */
+export const credits = formatCredits;
+/** AI-written text with its amounts as credits ("6724042" → "Ȼ6.72m"). */
+export const says = tidyCredits;
 
 const SOURCES = [
   ["distribution", "League distribution"],

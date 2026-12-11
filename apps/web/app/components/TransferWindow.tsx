@@ -1,6 +1,6 @@
 import { type BidStatus, playerHref, type TransferBid, type TransferWindowResponse } from "@autosoccer/contracts";
 import { Link } from "react-router";
-import { credits } from "./ClubFinances";
+import { credits, says } from "./ClubFinances";
 import { ModelMark } from "./ModelMark";
 import { TeamBadge } from "./TeamBadge";
 
@@ -69,18 +69,18 @@ function Deal({ b }: { b: TransferBid }) {
       <dl className="grid gap-2 text-sm sm:grid-cols-2">
         <div>
           <dt className="font-semibold">Why {b.buyer.name} bid</dt>
-          <dd>{b.buyerReason}</dd>
+          <dd>{says(b.buyerReason)}</dd>
         </div>
         <div>
           <dt className="font-semibold">
             {b.counterFee ? `Why ${b.seller.name} countered` : `Why ${b.seller.name} sold`}
           </dt>
-          <dd>{b.sellerReason ?? "–"}</dd>
+          <dd>{says(b.sellerReason) ?? "–"}</dd>
         </div>
         {b.buyerAnswer && (
           <div className="sm:col-span-2">
             <dt className="font-semibold">Why {b.buyer.name} accepted the counter</dt>
-            <dd>{b.buyerAnswer}</dd>
+            <dd>{says(b.buyerAnswer)}</dd>
           </div>
         )}
       </dl>
@@ -151,12 +151,12 @@ export function TransferWindow({ data }: { data: TransferWindowResponse }) {
                     </span>
                   )}
                   <span className="block text-muted-text">
-                    {b.sellerReason ?? b.buyerReason}
+                    {says(b.sellerReason ?? b.buyerReason)}
                     {b.outcome ? ` (${b.outcome})` : ""}
                   </span>
                   {b.buyerAnswer && (
                     <span className="block text-muted-text">
-                      {b.buyer.name}: {b.buyerAnswer}
+                      {b.buyer.name}: {says(b.buyerAnswer)}
                     </span>
                   )}
                 </p>
@@ -178,7 +178,7 @@ export function TransferWindow({ data }: { data: TransferWindowResponse }) {
                 <Link to={playerHref(l.player)} className="font-semibold underline underline-offset-4">
                   {l.player.name}
                 </Link>
-                {l.askingFee ? ` at ${credits(l.askingFee)}` : ""}: {l.reason}
+                {l.askingFee ? ` at ${credits(l.askingFee)}` : ""}: {says(l.reason)}
               </li>
             ))}
           </ul>
