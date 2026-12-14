@@ -5,6 +5,7 @@
 import type { TeamSize } from "@autosoccer/contracts";
 import { z } from "zod";
 import { type ManagerMemoryFact, memorySection } from "../agents/prompts.ts";
+import { insolvencyRuleText } from "../insolvency/recovery.ts";
 
 export type TransferPhase = "listing" | "bidding" | "replying" | "answering";
 
@@ -27,6 +28,8 @@ export interface TransferFacts {
   phase: TransferPhase;
   /** The window's rule: transfer/1 (accept or reject) or transfer/2 (accept, refuse or counter). */
   rule?: string;
+  /** The season's insolvency rule: what happens when a club can't pay. */
+  insolvencyRule?: string | null;
   manager: { name: string; persona: string; philosophy: string; memory: ManagerMemoryFact };
   team: { name: string };
   format: { playersPerTeam: TeamSize };
@@ -251,7 +254,11 @@ ${f.needs.map((n) => `- ${n}`).join("\n")}
 ## Rules (${f.format.playersPerTeam}-a-side)
 ${ruleLines}
 - Every squad keeps at least ${f.rules.minSquad} players and ${f.rules.goalkeepers} goalkeeper, and at most ${f.rules.maxSquad}.
-- Bankruptcy: before each round, a club must be able to pay that round's wages from its cash (plus the distribution in round 1). A club that can't is withdrawn for the rest of the season: its remaining fixtures are walkovers to its opponents and it gets no finishing prize.`;
+- ${
+    f.insolvencyRule === "insolvency/2"
+      ? `Running out of money: ${insolvencyRuleText(f.insolvencyRule)}`
+      : "Bankruptcy: before each round, a club must be able to pay that round's wages from its cash (plus the distribution in round 1). A club that can't is withdrawn for the rest of the season: its remaining fixtures are walkovers to its opponents and it gets no finishing prize."
+  }`;
 }
 
 /** Another club's message as the seller sees it: quoted, and capped so it can't crowd out the facts. */

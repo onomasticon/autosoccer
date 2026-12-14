@@ -5,7 +5,9 @@ import {
   type TeamSize,
   tacticsSchemaFor,
 } from "@autosoccer/contracts";
+
 import { z } from "zod";
+import { insolvencyRuleText } from "../insolvency/recovery.ts";
 
 const NUMBER_WORDS: Record<number, string> = { 4: "four", 5: "five", 6: "six", 7: "seven", 10: "ten", 11: "eleven" };
 
@@ -121,6 +123,8 @@ export interface ManagerFacts {
     operatingPerRound?: number;
     remainingOperating?: number;
     headroom: number;
+    /** The season's insolvency rule: what happens when the club can't pay. */
+    insolvencyRule?: string | null;
   } | null;
 }
 
@@ -204,7 +208,7 @@ function financeFacts(f: ManagerFacts): string {
 Cash: ${cr(m.balance)}
 Wages: ${cr(m.payrollPerRound)} a round; ${m.roundsToPay} round${m.roundsToPay === 1 ? "" : "s"} still to pay this season (${cr(m.remainingPayroll)})
 ${m.operatingPerRound ? `Running costs: ${cr(m.operatingPerRound)} a round (${cr(m.remainingOperating ?? 0)} still to pay)\nHeadroom after wages and running costs` : "Headroom after those wages"}: ${cr(m.headroom)} (before any prize money or result income, which depend on results)
-A club that can't pay a round's wages before it kicks off is bankrupt: withdrawn for the rest of the season, its fixtures awarded to its opponents.
+${insolvencyRuleText(m.insolvencyRule)}
 Injured players can't play: if you name one, the best fit squad player starts instead; if nobody fit is left, a weaker emergency player is called up.`;
 }
 

@@ -283,7 +283,8 @@ export async function balances(db: Db): Promise<Map<string, number>> {
  * counted: it depends on results.
  */
 export async function clubPosition(db: Db, seasonId: string, teamId: string) {
-  const [s] = await db<{ finance_rule: string | null }[]>`select finance_rule from seasons where id = ${seasonId}`;
+  const [s] = await db<{ finance_rule: string | null; insolvency_rule: string | null }[]>`
+    select finance_rule, insolvency_rule from seasons where id = ${seasonId}`;
   if (!s?.finance_rule) return null;
   const [bal] = await db<
     { b: string | null }[]
@@ -308,6 +309,7 @@ export async function clubPosition(db: Db, seasonId: string, teamId: string) {
   const remainingOperating = operating * (left?.n ?? 0);
   return {
     rule: s.finance_rule,
+    insolvencyRule: s.insolvency_rule,
     balance,
     payrollPerRound: pay.perRound,
     roundsToPay: left?.n ?? 0,

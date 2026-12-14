@@ -174,6 +174,28 @@ describe("club finances through the season lifecycle", () => {
     expect(preMatchPrompt(facts)).toContain("Headroom after those wages");
   });
 
+  it("managers are told what running out of money means under the season's insolvency rule", async () => {
+    const [fx] = await t.db<
+      { id: string; season_id: string; round: number; home_team_id: string; away_team_id: string }[]
+    >`
+      select id, season_id, round, home_team_id, away_team_id from fixtures where season_id = ${s2} and round = 2 limit 1`;
+    const [mgr] = await t.db`select * from manager_agents where team_id = ${fx!.home_team_id}`;
+    const prompt = async () =>
+      preMatchPrompt(await managerFacts(t.db, fx!, fx!.home_team_id, mgr as never, { includeRound: false }));
+    const [rule] = await t.db<{ r: string | null }[]>`select insolvency_rule as r from seasons where id = ${s2}`;
+    try {
+      await t.db`update seasons set insolvency_rule = 'insolvency/1' where id = ${s2}`;
+      expect(await prompt()).toContain("is bankrupt: withdrawn for the rest of the season");
+      await t.db`update seasons set insolvency_rule = 'insolvency/2' where id = ${s2}`;
+      const p2 = await prompt();
+      expect(p2).toContain("No club is withdrawn and every fixture is played.");
+      expect(p2).toContain("emergency financing (15% interest a season");
+      expect(p2).not.toContain("bankrupt");
+    } finally {
+      await t.db`update seasons set insolvency_rule = ${rule!.r} where id = ${s2}`;
+    }
+  });
+
   it("under finance/3, headroom also counts the running costs still to pay, and managers are told", async () => {
     const [fx] = await t.db<
       { id: string; season_id: string; round: number; home_team_id: string; away_team_id: string }[]
