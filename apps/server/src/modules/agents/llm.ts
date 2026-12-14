@@ -116,3 +116,17 @@ export class OfflineLlm implements LlmClient {
     };
   }
 }
+
+/**
+ * Whether a model call failed because the provider account can't pay (out of credit, quota or
+ * billing): not a bad answer, and not worth a fallback decision. Matches HTTP 402 and the wording
+ * Anthropic, OpenAI and OpenRouter use.
+ */
+export function isBillingError(e: unknown): boolean {
+  const status = (e as { status?: number } | null)?.status;
+  if (status === 402) return true;
+  const msg = e instanceof Error ? e.message : String(e);
+  return /\b402\b|credit balance|insufficient[_ ](credits?|quota|funds|balance)|exceeded your current quota|billing|payment required|requires more credits/i.test(
+    msg,
+  );
+}

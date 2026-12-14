@@ -82,9 +82,19 @@ For each round, at its kickoff time, the scheduler:
   - `"pre-match skipped: budget"` (info): expected once a team's budget runs out.
   - `"editorial budget exhausted; template writer used"` (info): expected once the season's journalist budget runs out.
 
+- Scheduled checks (`.github/workflows/watch.yml`) run read-only inside the live api container. A run that finds something fails, and GitHub emails the repository owner. The output is in the run's summary.
+  - Hourly, `bun run ops watch [--since 2]`: model-run failures in the last two hours by kind (billing, rate limit, timeout, bad answer, other). It alerts on any billing failure, more than a quarter of a run type failing (at least 3 runs), or a job that gave up.
+  - Daily, `bun run ops prompts:audit [--season <slug>]`: builds every manager's next pre-match prompt without calling a model, and checks it against the database:
+    - unlabelled memory that names rounds not yet played, or clubs not in the season
+    - rule text that isn't the season's own (`rules/text.ts`)
+    - wages that differ from the finance page
+  - Run either by hand: Actions → Watch → Run workflow.
+
 ## Failure handling
 | Symptom | Cause | Action |
 | --- | --- | --- |
+| Watch alert: runs failed for **billing** | A provider account is out of credit | Top up the account. Contract steps (renewals, free agency) hold their deadline for up to 24 h and ask the affected clubs again every 30 min, so nothing falls back to the defaults if credit returns within the hold. Pre-match runs keep last valid tactics; requeue them with `ops requeue --kind manager.pre_match` before kickoff. |
+| Prompt audit issue | A manager would be told something the database contradicts | Fix the cause before the next round; the issue names the club and the check. |
 | Job retried, then succeeded | Transient error (LLM overload, DB blip) | None. Exponential backoff, 3 attempts. |
 | Worker crashed / killed mid-job | Process death | None. The job is reclaimed after `WORKER_LEASE_MS`; the stale worker can't complete it. |
 | `ops status` shows a failed `match.play`; season **blocked** | Permanent error (e.g. replay storage down, sim pin mismatch) | Fix the cause, then `bun run ops requeue --kind match.play`. The same match row and frozen request are reused, so the result is still recorded exactly once. |

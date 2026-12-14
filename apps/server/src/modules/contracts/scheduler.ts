@@ -21,6 +21,7 @@ import { type CalendarConfig, DEFAULT_CALENDAR, seasonCalendar } from "../league
 import { seededOrder } from "../league/schedule.ts";
 import { createSeason } from "../league/service.ts";
 import {
+  BILLING_PREFIX,
   CONTRACT_JOB,
   CONTRACT_RULE,
   contractKey,
@@ -99,14 +100,38 @@ async function allAnswered(db: Db, w: MarketWindow, step: Step) {
   const [r] = await db<{ n: number }[]>`
     select count(*)::int as n from agent_runs
     where idempotency_key = any(${clubs.map((c) => contractKey(w.id, step, c.team_id))})
-      and status in ('succeeded', 'failed', 'skipped_budget')`;
+      and (status in ('succeeded', 'skipped_budget') or (status = 'failed' and coalesce(error, '') not like ${`${BILLING_PREFIX}%`}))`;
   return r!.n >= clubs.length;
+}
+
+/**
+ * How long a step's deadline waits for decisions that failed because a provider account couldn't
+ * pay. Meanwhile those clubs are asked again every `retryMinutes`; after it, the safe defaults apply.
+ */
+export const BILLING_HOLD = { hours: 24, retryMinutes: 30 } as const;
+
+/**
+ * Clubs whose decision for this step failed for billing and hasn't succeeded since: their jobs go
+ * back in the queue (fresh attempts, after a pause). Returns how many were put back.
+ */
+async function retryBillingFailures(db: Db, w: MarketWindow, step: Step, now: Date): Promise<number> {
+  const keys = (await clubsOf(db, w.season_id)).map((c) => contractKey(w.id, step, c.team_id));
+  const failed = await db<{ key: string }[]>`
+    select idempotency_key as key from agent_runs
+    where idempotency_key = any(${keys}) and status = 'failed' and error like ${`${BILLING_PREFIX}%`}`;
+  if (!failed.length) return 0;
+  const at = new Date(now.getTime() + BILLING_HOLD.retryMinutes * 60_000);
+  await db`
+    update jobs set status = 'queued', attempts = 0, run_at = ${at}, finished_at = null, locked_by = null,
+      locked_at = null, updated_at = now()
+    where idempotency_key = any(${failed.map((f) => f.key)}) and status = 'failed'`;
+  return failed.length;
 }
 
 export interface WindowTick {
   windowId: string;
   kind: MarketWindow["kind"];
-  action: "waiting" | "queued" | "settled-renewals" | "settled-free-agency";
+  action: "waiting" | "queued" | "held-billing" | "settled-renewals" | "settled-free-agency";
 }
 
 /** Scheduler hook: moves every open transfer/2 window of an active league along (idempotent). */
@@ -159,6 +184,15 @@ export async function tickMarketWindows(db: Db, opts: { now?: Date } = {}): Prom
           : w.phase_ends_at;
       await db`update market_windows set deadline = ${deadline}, phase_ends_at = ${phaseEnds} where id = ${w.id}`;
       due = step === "renewals" ? phaseEnds : deadline;
+    }
+    // Out of provider credit is not a decision: those clubs are asked again, and the deadline waits
+    // for them (up to BILLING_HOLD) instead of applying the safe defaults.
+    const billing =
+      now.getTime() < due.getTime() + BILLING_HOLD.hours * 3_600_000 &&
+      (await retryBillingFailures(db, w, step, now)) > 0;
+    if (billing && now >= due) {
+      out.push({ windowId: w.id, kind: w.kind, action: "held-billing" });
+      continue;
     }
     if (now >= due || (await allAnswered(db, w, step))) {
       if (step === "renewals") await settleRenewals(db, w.id);

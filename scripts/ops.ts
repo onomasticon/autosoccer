@@ -12,6 +12,11 @@
  *                                            # the difference is a 'topup' entry in the compute ledger
  *   bun run ops tick [--ignore-kickoff]      # run one scheduler tick by hand
  *   bun run ops editorial:audit [--json]     # re-check published articles against the fact checker (read-only)
+ *   bun run ops watch [--since 2] [--json]   # model-run failures by kind; exits 1 when one needs a person
+ *                                            # (out of credit, a high failure rate, a job that gave up)
+ *   bun run ops prompts:audit [--season <slug>] [--json]
+ *                                            # build every manager's next prompt (no model call) and check
+ *                                            # it against the database; exits 1 on any issue
  *   bun run ops reschedule --cadence weekly [--season season-1] [--from ISO] [--dry-run]
  *                                            # move rounds that haven't started onto a cadence (UTC);
  *                                            # started rounds keep their recorded kickoffs
@@ -28,8 +33,10 @@ import { rewriteRoundPieces } from "../apps/server/src/modules/editorial/service
 import { parseCadence, rescheduleUnplayed } from "../apps/server/src/modules/league/cadence.ts";
 import { seasonBySlug } from "../apps/server/src/modules/league/read.ts";
 import { topUp } from "../apps/server/src/modules/ledger/service.ts";
+import { auditPrompts } from "../apps/server/src/modules/ops/audit.ts";
 import { schedulerTick } from "../apps/server/src/modules/ops/scheduler.ts";
 import { opsStatus, requeueFailed } from "../apps/server/src/modules/ops/status.ts";
+import { watchRuns } from "../apps/server/src/modules/ops/watch.ts";
 
 const cmd = process.argv[2] ?? "status";
 const flag = (n: string) => process.argv.includes(`--${n}`);
@@ -145,6 +152,32 @@ try {
       `${flag("dry-run") ? "would move" : "moved"} ${r.changes.length} round(s); untouched (started): ${r.untouchedRounds.join(", ") || "none"}`,
     );
     for (const c of r.changes) console.log(`  R${c.round}: ${c.from ?? "unscheduled"} → ${c.to}`);
+  } else if (cmd === "watch") {
+    const w = await watchRuns(db, { sinceHours: Number(opt("since") ?? 2) });
+    if (flag("json")) console.log(JSON.stringify(w, null, 2));
+    else {
+      console.log(`runs in the last ${w.sinceHours}h (${w.generatedAt})`);
+      for (const [purpose, r] of Object.entries(w.runs))
+        console.log(`  ${purpose.padEnd(11)} ok ${r.succeeded} · failed ${r.failed} · skipped ${r.skipped}`);
+      for (const f of w.failures)
+        console.log(
+          `  ${f.class.padEnd(10)} ${f.purpose} on ${f.model}: ${f.runs} (${f.clubs.join(", ")}) e.g. ${f.example}`,
+        );
+      for (const j of w.failedJobs) console.log(`  job FAILED ${j.key}: ${j.error}`);
+      console.log(w.alerts.length ? `\nALERTS\n${w.alerts.map((a) => `  - ${a}`).join("\n")}` : "\nno alerts");
+    }
+    if (w.alerts.length) process.exitCode = 1;
+  } else if (cmd === "prompts:audit") {
+    const season = opt("season") ? await seasonBySlug(db, opt("season")!) : null;
+    if (opt("season") && !season) throw new Error(`no season ${opt("season")}`);
+    const a = await auditPrompts(db, { seasonId: season?.id });
+    if (flag("json")) console.log(JSON.stringify(a, null, 2));
+    else {
+      console.log(`checked ${a.checked} manager prompt(s) (${a.generatedAt})`);
+      for (const i of a.issues) console.log(`  ${i.check.padEnd(12)} ${i.season} · ${i.team}: ${i.detail}`);
+      if (!a.issues.length) console.log("no issues");
+    }
+    if (a.issues.length) process.exitCode = 1;
   } else throw new Error(`unknown command ${cmd}`);
 } finally {
   await db.end();
