@@ -63,8 +63,34 @@ export interface MatchSummaryFact {
   opponentTactics: string;
 }
 
+/**
+ * A manager's memory as a prompt shows it. Memory lives on the manager and carries across seasons;
+ * `from` is set when it was last written in an earlier season, so the prompt can say so (its rounds,
+ * table and club names belong to that season, and clubs may since have been renamed or replaced).
+ */
+export interface ManagerMemoryFact {
+  summary: string;
+  notes: string[];
+  from?: { season: string; round: number } | null;
+}
+
+/** The "## Your memory" section, labelled as last season's when it was written in an earlier one. */
+export function memorySection(m: ManagerMemoryFact, emptySummary: string): string {
+  const notes = m.notes.map((n) => `- ${n}`).join("\n") || "- (none)";
+  if (m.from)
+    return `## Your memory from an earlier season (written after round ${m.from.round} of ${m.from.season})
+This was written before the current season began. Its round numbers, table positions, opponents and results belong to ${m.from.season}; clubs (yours included) may have been renamed or replaced since, and squads have changed. Treat it as background, not as this season's plan.
+Summary: ${m.summary || "(none)"}
+Notes:
+${notes}`;
+  return `## Your memory
+Summary: ${m.summary || emptySummary}
+Notes:
+${notes}`;
+}
+
 export interface ManagerFacts {
-  manager: { name: string; persona: string; philosophy: string; memory: { summary: string; notes: string[] } };
+  manager: { name: string; persona: string; philosophy: string; memory: ManagerMemoryFact };
   team: { name: string };
   format: { playersPerTeam: TeamSize };
   fixture: { round: number; venue: "home" | "away"; opponent: string };
@@ -148,10 +174,7 @@ function divisionNote(d: ManagerFacts["division"]): string {
 }
 
 function commonFacts(f: ManagerFacts): string {
-  return `## Your memory
-Summary: ${f.manager.memory.summary || "(none yet — first match of the season)"}
-Notes:
-${f.manager.memory.notes.map((n) => `- ${n}`).join("\n") || "- (none)"}
+  return `${memorySection(f.manager.memory, "(none yet — first match of the season)")}
 
 ## League table${divisionNote(f.division)}
 ${f.table.map((r) => `${r.position}. ${r.team} — P${r.played} Pts ${r.points} GD ${r.goalDifference >= 0 ? "+" : ""}${r.goalDifference}`).join("\n")}
@@ -199,5 +222,5 @@ Goals: ${f.match.goals.join("; ") || "none"}
 
 ${commonFacts(f)}
 
-Review the match against your plan. Rewrite your memory: an updated season summary, up to six specific notes worth keeping (drop stale ones), and one concrete lesson for the next match.`;
+Review the match against your plan. Rewrite your memory: an updated season summary, up to six specific notes worth keeping (drop stale ones), and one concrete lesson for the next match.${f.manager.memory.from ? ` Your memory is from ${f.manager.memory.from.season}: write this season's summary afresh and keep only lessons that still hold for this squad.` : ""}`;
 }
