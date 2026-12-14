@@ -7,7 +7,8 @@ import {
 } from "@autosoccer/contracts";
 
 import { z } from "zod";
-import { insolvencyRuleText } from "../insolvency/recovery.ts";
+import type { FinanceRules } from "../finance/rules.ts";
+import { ruleText } from "../rules/text.ts";
 
 const NUMBER_WORDS: Record<number, string> = { 4: "four", 5: "five", 6: "six", 7: "seven", 10: "ten", 11: "eleven" };
 
@@ -123,6 +124,9 @@ export interface ManagerFacts {
     operatingPerRound?: number;
     remainingOperating?: number;
     headroom: number;
+    /** The season's finance rule and its numbers (income and costs, rules/text.ts). */
+    rule?: string | null;
+    financeRules?: FinanceRules;
     /** The season's insolvency rule: what happens when the club can't pay. */
     insolvencyRule?: string | null;
   } | null;
@@ -208,7 +212,7 @@ function financeFacts(f: ManagerFacts): string {
 Cash: ${cr(m.balance)}
 Wages: ${cr(m.payrollPerRound)} a round; ${m.roundsToPay} round${m.roundsToPay === 1 ? "" : "s"} still to pay this season (${cr(m.remainingPayroll)})
 ${m.operatingPerRound ? `Running costs: ${cr(m.operatingPerRound)} a round (${cr(m.remainingOperating ?? 0)} still to pay)\nHeadroom after wages and running costs` : "Headroom after those wages"}: ${cr(m.headroom)} (before any prize money or result income, which depend on results)
-${insolvencyRuleText(m.insolvencyRule)}
+${[ruleText("finance", m.rule, { finance: m.financeRules, operatingPerRound: m.operatingPerRound }), ruleText("insolvency", m.insolvencyRule)].filter(Boolean).join("\n")}
 Injured players can't play: if you name one, the best fit squad player starts instead; if nobody fit is left, a weaker emergency player is called up.`;
 }
 

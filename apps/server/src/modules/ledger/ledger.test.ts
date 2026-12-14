@@ -204,11 +204,21 @@ describe("budget enforcement across a managed season", () => {
 
   it("never overspends, holds nothing at the end, and the ledger reconciles with agent-run costs", async () => {
     const rows = await budgetSummary(t.db, tight);
+    // A decision is skipped when what's left can't cover that call's worst case, which grows with the
+    // prompt: so each club either fell below the summary's fixed threshold or was refused a decision.
+    const skipped = new Set(
+      (
+        await t.db<{ team_id: string }[]>`
+        select distinct c.team_id from agent_runs r join manager_agents m on m.id = r.agent_id
+        join season_teams c on c.team_id = m.team_id and c.season_id = r.season_id
+        where r.season_id = ${tight} and r.status = 'skipped_budget'`
+      ).map((r) => r.team_id),
+    );
     for (const r of rows) {
       expect(r.spentMicroUsd).toBeLessThanOrEqual(r.grantedMicroUsd);
       expect(r.remainingMicroUsd).toBeGreaterThanOrEqual(0);
       expect(r.reservedMicroUsd).toBe(0);
-      expect(r.exhausted).toBe(true);
+      expect(r.exhausted || skipped.has(r.teamId)).toBe(true);
     }
     const [charges] =
       await t.db`select (-sum(amount_micro_usd))::bigint as c from compute_transactions where kind = 'charge'`;
