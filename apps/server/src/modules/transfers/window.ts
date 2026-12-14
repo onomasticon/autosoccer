@@ -326,6 +326,9 @@ export async function transferFacts(
   const facts: TransferFacts = {
     phase,
     rule: w.rule,
+    insolvencyRule: (
+      await db<{ r: string | null }[]>`select insolvency_rule as r from seasons where id = ${w.season_id}`
+    )[0]?.r,
     manager: {
       name: manager.name,
       persona: manager.persona,
