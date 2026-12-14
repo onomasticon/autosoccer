@@ -12,6 +12,7 @@ import { managerRoundHook, seedManagers } from "../agents/service.ts";
 import { rolloverSeason } from "../league/rollover.ts";
 import { SEED_TEAMS } from "../league/seed-data.ts";
 import { advanceSeason, createSeason, seedTeams } from "../league/service.ts";
+import { loadMarket, type WindowRow } from "../transfers/market.ts";
 import { formatCredits, prizeFor, RULES, resultIncome, wageFor } from "./rules.ts";
 import { clubPosition, operatingPerRound, settleFinances } from "./settle.ts";
 
@@ -38,6 +39,8 @@ describe("club finances through the season lifecycle", () => {
   let legacy: string;
   let s1: string;
   let s2: string;
+  /** Each club's headroom as Season 1 kicks off: what it should end the season with, before income. */
+  const startHeadroom = new Map<string, number>();
   const app = () => createApp({ db: t.db, store: new MemoryReplayStore() });
   const ledger = (where = t.db`true`) =>
     t.db<
@@ -90,6 +93,8 @@ describe("club finances through the season lifecycle", () => {
     await play(legacy);
     ({ seasonId: s1 } = await createSeason(t.db, { ...base, slug: "season-1", name: "Season 1" }));
     await seedManagers(t.db, s1, MODEL);
+    for (const { id } of await t.db<{ id: string }[]>`select team_id as id from season_teams where season_id = ${s1}`)
+      startHeadroom.set(id, (await clubPosition(t.db, s1, id))!.headroom);
     await play(s1);
     s2 = (
       await t.db<{ id: string }[]>`
@@ -159,6 +164,50 @@ describe("club finances through the season lifecycle", () => {
       expect(f.seasons.map((s) => s.season.slug)).toEqual(["season-1", "season-2"]);
     }
     expect((await app().request("/api/v1/teams/nobody/finances")).status).toBe(404);
+  });
+
+  it("a season ends exactly where its opening headroom said, once income is added back", async () => {
+    for (const [teamId, headroom] of startHeadroom) {
+      const [r] = await t.db<{ cash: string; income: string }[]>`
+        select coalesce(sum(amount) filter (where season_id is null or season_id = ${s1} or kind = 'opening'), 0)::text as cash,
+          coalesce(sum(amount) filter (where season_id = ${s1} and kind in ('result', 'prize')), 0)::text as income
+        from club_ledger where team_id = ${teamId}`;
+      expect(Number(r!.cash) - Number(r!.income)).toBe(headroom);
+    }
+  });
+
+  it("the finance page, the manager's prompt and the transfer market agree on wages and headroom", async () => {
+    const fixtures = await t.db<
+      { id: string; season_id: string; round: number; home_team_id: string; away_team_id: string }[]
+    >`select id, season_id, round, home_team_id, away_team_id from fixtures where season_id = ${s2} and round = 2`;
+    const [w] = await t.db<{ id: string }[]>`select gen_random_uuid()::text as id`;
+    const window = { id: w!.id, season_id: s2, rule: "transfer/1", kind: "midseason", effective_round: 2 } as WindowRow;
+    const [rule] = await t.db<{ f: string }[]>`select finance_rule as f from seasons where id = ${s2}`;
+    try {
+      for (const financeRule of ["finance/2", "finance/3"]) {
+        await t.db`update seasons set finance_rule = ${financeRule} where id = ${s2}`;
+        const market = await loadMarket(t.db, window);
+        for (const fx of fixtures)
+          for (const teamId of [fx.home_team_id, fx.away_team_id]) {
+            const [mgr] = await t.db`select * from manager_agents where team_id = ${teamId}`;
+            const facts = await managerFacts(t.db, fx, teamId, mgr as never, { includeRound: false });
+            const [team] = await t.db<{ slug: string }[]>`select slug from teams where id = ${teamId}`;
+            const page = await (await app().request(`/api/v1/teams/${team!.slug}/finances`)).json();
+            const club = market.clubs.get(teamId)!;
+            const told = facts.finances!;
+            expect({ rule: financeRule, wages: told.payrollPerRound, headroom: told.headroom }).toEqual({
+              rule: financeRule,
+              wages: page.payroll.perRound,
+              headroom: page.headroom,
+            });
+            expect(club.wagesPerRound).toBe(told.payrollPerRound);
+            expect(club.headroom).toBe(told.headroom);
+            expect(preMatchPrompt(facts)).toContain(`: Ȼ${told.headroom.toLocaleString("en-GB")}`);
+          }
+      }
+    } finally {
+      await t.db`update seasons set finance_rule = ${rule!.f} where id = ${s2}`;
+    }
   });
 
   it("managers see cash, wages still due and headroom before deciding", async () => {

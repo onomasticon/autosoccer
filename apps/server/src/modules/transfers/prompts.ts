@@ -5,7 +5,7 @@
 import type { TeamSize } from "@autosoccer/contracts";
 import { z } from "zod";
 import { type ManagerMemoryFact, memorySection } from "../agents/prompts.ts";
-import { insolvencyRuleText } from "../insolvency/recovery.ts";
+import { ruleText } from "../rules/text.ts";
 
 export type TransferPhase = "listing" | "bidding" | "replying" | "answering";
 
@@ -216,13 +216,8 @@ const period = (f: TransferFacts) => (f.window.midseason ? "this season" : "last
 
 function common(f: TransferFacts): string {
   const m = f.finances;
-  const fees = f.rule === "transfer/2";
-  const ruleLines = fees
-    ? `- Up to ${f.rules.maxBids} bids per club (one per player); minimum bid ${cr(f.rules.minFee)}; you can't bid more than your cash.
-- A selling club may accept a bid, refuse it outright (not for sale at any price), or counter with its own fee. The bidding club then accepts the counter (the deal goes through at that fee) or walks away. There is one counter per bid.
-- A player who moves keeps his contract (the same wage and length), now paid by his new club.`
-    : `- Up to ${f.rules.maxListings} listings and ${f.rules.maxBids} bids per club; minimum bid ${cr(f.rules.minFee)}; you can't bid more than your cash.
-- A seller may refuse any offer, however large.`;
+  const ruleLines = ruleText("transfer", f.rule ?? "transfer/1", { transfer: f.rules });
+  const insolvency = ruleText("insolvency", f.insolvencyRule);
   const mid = f.window.midseason;
   const intro = mid
     ? `Midseason transfer window in ${f.window.season}, between the two halves (deadline ${f.window.deadline}). Players who move play for their new club from round ${mid.fromRound}, the first round of the second half; their new club pays their wages from then on.`
@@ -254,11 +249,7 @@ ${f.needs.map((n) => `- ${n}`).join("\n")}
 ## Rules (${f.format.playersPerTeam}-a-side)
 ${ruleLines}
 - Every squad keeps at least ${f.rules.minSquad} players and ${f.rules.goalkeepers} goalkeeper, and at most ${f.rules.maxSquad}.
-- ${
-    f.insolvencyRule === "insolvency/2"
-      ? `Running out of money: ${insolvencyRuleText(f.insolvencyRule)}`
-      : "Bankruptcy: before each round, a club must be able to pay that round's wages from its cash (plus the distribution in round 1). A club that can't is withdrawn for the rest of the season: its remaining fixtures are walkovers to its opponents and it gets no finishing prize."
-  }`;
+${insolvency ? `- If the club runs out of money: ${insolvency}` : ""}`;
 }
 
 /** Another club's message as the seller sees it: quoted, and capped so it can't crowd out the facts. */

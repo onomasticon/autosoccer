@@ -50,18 +50,6 @@ export const INSOLVENCY_2 = {
   },
 } as const;
 
-/**
- * What a manager is told happens when the club can't pay, under the season's insolvency rule.
- * insolvency/2 never withdraws a club; insolvency/1 (and seasons without a rule) does.
- */
-export function insolvencyRuleText(rule: string | null | undefined): string {
-  if (rule === INSOLVENCY_2_RULE) {
-    const pct = (x: number) => `${Math.round(x * 100)}%`;
-    return `If cash can't cover a round's wages, running costs and loan repayments, the league lender advances emergency financing (${pct(INSOLVENCY_2.emergency.interestPerSeason)} interest a season, repaid before other debt; a club that owes it can't bid in forced auctions). No club is withdrawn and every fixture is played. Debt above ${INSOLVENCY_2.debtCapSeasons} of a season's wage bill is a default: the lender auctions players (never below the minimum squad or the last goalkeeper) and a club still over its limit goes into administration, where its surplus cash goes to the lender until it recovers.`;
-  }
-  return "A club that can't pay a round's wages before it kicks off is bankrupt: withdrawn for the rest of the season, its fixtures awarded to its opponents.";
-}
-
 export type Facility = "secured" | "emergency" | "support";
 
 /** Repayment order: the most senior first. */

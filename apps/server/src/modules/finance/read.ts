@@ -9,7 +9,7 @@ import {
 import type { Db } from "@autosoccer/db";
 import { type SeasonRow, seasonTeams } from "../league/read.ts";
 import { RULES } from "./rules.ts";
-import { clubPosition, contractPayroll, payrollFor, seasonRules } from "./settle.ts";
+import { clubPosition, seasonRules, wageBill } from "./settle.ts";
 
 type Source = keyof ClubFinancesResponse["seasons"][number]["bySource"];
 /** Which line of the season summary each ledger kind adds to (the opening balance is in none). */
@@ -80,20 +80,9 @@ export async function clubFinances(db: Db, team: Team): Promise<ClubFinancesResp
   }
   const cur = await clubSeason(db, team.id);
   const pos = cur ? await clubPosition(db, cur.id, team.id) : null;
-  // transfer/2 seasons pay contracts (the next round's registered players), others pay by rating.
-  const pay =
-    cur?.transfer_rule === "transfer/2"
-      ? await (async () => {
-          const [n] = await db<{ r: number }[]>`
-            select coalesce(min(round), max(round), 1)::int as r from fixtures where season_id = ${cur.id} and status = 'scheduled'`;
-          const c = await contractPayroll(db, cur.id, team.id, n?.r ?? 1);
-          return { perRound: c.perRound, players: c.players };
-        })()
-      : cur
-        ? await payrollFor(db, cur.id, team.id)
-        : { perRound: 0, players: [] };
-  const remaining =
-    cur?.transfer_rule === "transfer/2" ? pay.perRound * (pos?.roundsToPay ?? 0) : (pos?.remainingPayroll ?? 0);
+  // The wage bill settlement charges (finance/settle.ts): the same one managers are told about.
+  const pay = cur ? await wageBill(db, cur.id, team.id, cur.transfer_rule) : { perRound: 0, players: [] };
+  const remaining = pos?.remainingPayroll ?? 0;
   // The current season's numbers (its rule, scaled to its length).
   const R = cur ? await seasonRules(db, cur.id) : RULES;
   return {

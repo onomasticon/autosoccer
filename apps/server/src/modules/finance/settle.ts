@@ -278,13 +278,25 @@ export async function balances(db: Db): Promise<Map<string, number>> {
 }
 
 /**
+ * The wage bill a club actually pays a round, as settlement charges it: contract wages under
+ * transfer/2 (at the next round to be played), rating-based wages under earlier rules.
+ */
+export async function wageBill(db: Db, seasonId: string, teamId: string, transferRule: string | null) {
+  if (transferRule !== "transfer/2") return payrollFor(db, seasonId, teamId);
+  const [n] = await db<{ r: number }[]>`
+    select coalesce(min(round) filter (where status = 'scheduled'), max(round), 1)::int as r
+    from fixtures where season_id = ${seasonId}`;
+  return contractPayroll(db, seasonId, teamId, n?.r ?? 1);
+}
+
+/**
  * What a manager needs before acting: cash now, the wages and running costs still to pay this
  * season (rounds not yet released), and the headroom left after them. Income still to come is not
  * counted: it depends on results.
  */
 export async function clubPosition(db: Db, seasonId: string, teamId: string) {
-  const [s] = await db<{ finance_rule: string | null; insolvency_rule: string | null }[]>`
-    select finance_rule, insolvency_rule from seasons where id = ${seasonId}`;
+  const [s] = await db<{ finance_rule: string | null; insolvency_rule: string | null; transfer_rule: string | null }[]>`
+    select finance_rule, insolvency_rule, transfer_rule from seasons where id = ${seasonId}`;
   if (!s?.finance_rule) return null;
   const [bal] = await db<
     { b: string | null }[]
@@ -296,7 +308,7 @@ export async function clubPosition(db: Db, seasonId: string, teamId: string) {
         and w.effective_round <= f.round)`;
   const [started] = await db`
     select 1 from club_ledger where season_id = ${seasonId} and team_id = ${teamId} and kind = 'distribution' limit 1`;
-  const pay = await payrollFor(db, seasonId, teamId);
+  const pay = await wageBill(db, seasonId, teamId, s.transfer_rule);
   // Before kick-off the opening balance and distribution haven't landed yet: include them as due.
   const [opened] = await db`select 1 from club_ledger where team_id = ${teamId} and kind = 'opening'`;
   const R = await seasonRules(db, seasonId);
@@ -309,9 +321,11 @@ export async function clubPosition(db: Db, seasonId: string, teamId: string) {
   const remainingOperating = operating * (left?.n ?? 0);
   return {
     rule: s.finance_rule,
+    financeRules: R,
     insolvencyRule: s.insolvency_rule,
     balance,
     payrollPerRound: pay.perRound,
+    payrollPlayers: pay.players.length,
     roundsToPay: left?.n ?? 0,
     remainingPayroll: remaining,
     operatingPerRound: operating,
