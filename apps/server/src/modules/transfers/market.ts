@@ -6,7 +6,7 @@
 import type { Position, TeamSize } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { wageFor } from "../finance/rules.ts";
-import { seasonRules } from "../finance/settle.ts";
+import { operatingPerRound, seasonRules } from "../finance/settle.ts";
 import { ratedPlayer, type SeasonRecord, seasonRatings, seasonRecords } from "../league/careers.ts";
 import { standingRows } from "../league/read.ts";
 import type { PlayerRow } from "../mappers.ts";
@@ -58,7 +58,9 @@ export interface ClubState {
   wagesPerRound: number;
   rounds: number;
   seasonWages: number;
-  /** Cash + distribution due − the season's wages (before any result or prize income). */
+  /** finance/3's running costs a round (0 under earlier rules). */
+  runningCostsPerRound: number;
+  /** Cash + distribution due − the season's wages and running costs (before any result or prize income). */
   headroom: number;
   squad: MarketPlayer[];
   lastSeason: { name: string; position: number; points: number } | null;
@@ -88,8 +90,9 @@ export async function previousSeason(db: Db, seasonId: string) {
 }
 
 export async function loadMarket(db: Db, window: WindowRow): Promise<Market> {
-  const [season] = await db<{ id: string; name: string; players_per_team: number; transfer_rule: string | null }[]>`
-    select id, name, players_per_team, transfer_rule from seasons where id = ${window.season_id}`;
+  const [season] = await db<
+    { id: string; name: string; players_per_team: number; transfer_rule: string | null; finance_rule: string | null }[]
+  >`select id, name, players_per_team, transfer_rule, finance_rule from seasons where id = ${window.season_id}`;
   const size = season!.players_per_team as TeamSize;
   const prev = await previousSeason(db, window.season_id);
   const snapshot = await seasonRatings(db, window.season_id);
@@ -153,6 +156,7 @@ export async function loadMarket(db: Db, window: WindowRow): Promise<Market> {
       ? (await standingRows(db, prev.id)).rows
       : [];
   const tableName = mid ? `${season!.name} so far` : prev?.name;
+  const running = operatingPerRound(season!.finance_rule, rounds);
   const clubs = new Map<string, ClubState>();
   for (const t of teams) {
     const squad = [...players.values()].filter((p) => p.teamId === t.id);
@@ -170,7 +174,8 @@ export async function loadMarket(db: Db, window: WindowRow): Promise<Market> {
       wagesPerRound,
       rounds: roundsLeft,
       seasonWages: wagesPerRound * roundsLeft,
-      headroom: c + distributionDue - wagesPerRound * roundsLeft,
+      runningCostsPerRound: running,
+      headroom: c + distributionDue - (wagesPerRound + running) * roundsLeft,
       squad,
       lastSeason: row && tableName ? { name: tableName, position: row.position, points: row.points } : null,
     });

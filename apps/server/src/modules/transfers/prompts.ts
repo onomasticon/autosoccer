@@ -45,6 +45,8 @@ export interface TransferFacts {
     wagesPerRound: number;
     rounds: number;
     seasonWages: number;
+    /** Running costs charged every round (finance/3); 0 or absent under earlier rules. */
+    runningCostsPerRound?: number;
     headroom: number;
   };
   lastSeason: { name: string; position: number; points: number } | null;
@@ -238,7 +240,7 @@ ${table}
 Cash: ${cr(m.cash)}
 League distribution due at kick-off: ${cr(m.distributionDue)}
 Wages: ${cr(m.wagesPerRound)} a round × ${m.rounds} ${mid ? "rounds left" : "rounds"} = ${cr(m.seasonWages)}
-Headroom (cash + distribution − wages): ${cr(m.headroom)}, before any result or prize income
+${m.runningCostsPerRound ? `Running costs: ${cr(m.runningCostsPerRound)} a round × ${m.rounds} = ${cr(m.runningCostsPerRound * m.rounds)}\nHeadroom (cash + distribution − wages − running costs)` : "Headroom (cash + distribution − wages)"}: ${cr(m.headroom)}, before any result or prize income
 A fee is paid in full when the deal settles at the deadline; the player's wage is then paid every round.
 
 ## Your squad (shirt · name · position · ability · record · wage · guide fee)

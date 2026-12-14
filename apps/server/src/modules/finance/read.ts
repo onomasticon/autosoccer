@@ -103,7 +103,7 @@ export async function clubFinances(db: Db, team: Team): Promise<ClubFinancesResp
     rule: pos?.rule ?? null,
     balance,
     payroll: { perRound: pay.perRound, players: pay.players.length, roundsToPay: pos?.roundsToPay ?? 0, remaining },
-    headroom: balance - remaining,
+    headroom: balance - remaining - (pos?.remainingOperating ?? 0),
     seasons: [...seasons.values()],
     debt: await clubDebt(db, team.id),
     entries: [...rows]

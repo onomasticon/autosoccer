@@ -346,6 +346,7 @@ export async function transferFacts(
       wagesPerRound: club.wagesPerRound,
       rounds: club.rounds,
       seasonWages: club.seasonWages,
+      runningCostsPerRound: club.runningCostsPerRound,
       headroom: club.headroom,
     },
     lastSeason: club.lastSeason,

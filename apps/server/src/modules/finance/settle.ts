@@ -159,8 +159,7 @@ export async function settleFinances(db: Db, seasonId: string): Promise<number> 
     const [count] = await db<{ rounds: number }[]>`
       select count(distinct round)::int as rounds from fixtures where season_id = ${seasonId}`;
     const rounds = count?.rounds ?? 1;
-    const operating =
-      season.finance_rule === "finance/3" ? Math.round(FINANCE_3.operatingPerSeason / Math.max(1, rounds)) : 0;
+    const operating = operatingPerRound(season.finance_rule, rounds);
     for (const t of teams)
       for (const { round } of released) {
         if (round >= (gone.get(t.id) ?? Number.POSITIVE_INFINITY)) continue;
@@ -267,6 +266,11 @@ export async function settleFinances(db: Db, seasonId: string): Promise<number> 
 }
 
 /** Cash balance per club (all seasons), from the ledger. */
+/** finance/3's running costs charged each round (the season's total spread over its rounds); 0 otherwise. */
+export function operatingPerRound(financeRule: string | null | undefined, rounds: number): number {
+  return financeRule === "finance/3" ? Math.round(FINANCE_3.operatingPerSeason / Math.max(1, rounds)) : 0;
+}
+
 export async function balances(db: Db): Promise<Map<string, number>> {
   const rows = await db<{ team_id: string; balance: string }[]>`
     select team_id, sum(amount)::text as balance from club_ledger group by team_id`;
@@ -274,9 +278,9 @@ export async function balances(db: Db): Promise<Map<string, number>> {
 }
 
 /**
- * What a manager needs before acting: cash now, the wages still to pay this season (rounds not
- * yet released), and the headroom left after them. Income still to come is not counted: it
- * depends on results.
+ * What a manager needs before acting: cash now, the wages and running costs still to pay this
+ * season (rounds not yet released), and the headroom left after them. Income still to come is not
+ * counted: it depends on results.
  */
 export async function clubPosition(db: Db, seasonId: string, teamId: string) {
   const [s] = await db<{ finance_rule: string | null }[]>`select finance_rule from seasons where id = ${seasonId}`;
@@ -298,12 +302,18 @@ export async function clubPosition(db: Db, seasonId: string, teamId: string) {
   const due = started ? 0 : R.distribution + (opened ? 0 : R.opening);
   const balance = Number(bal?.b ?? 0) + due;
   const remaining = pay.perRound * (left?.n ?? 0);
+  const [all] = await db<{ n: number }[]>`
+    select count(distinct round)::int as n from fixtures where season_id = ${seasonId}`;
+  const operating = operatingPerRound(s.finance_rule, all?.n ?? 1);
+  const remainingOperating = operating * (left?.n ?? 0);
   return {
     rule: s.finance_rule,
     balance,
     payrollPerRound: pay.perRound,
     roundsToPay: left?.n ?? 0,
     remainingPayroll: remaining,
-    headroom: balance - remaining,
+    operatingPerRound: operating,
+    remainingOperating,
+    headroom: balance - remaining - remainingOperating,
   };
 }

@@ -56,7 +56,8 @@ export function ClubFinances({ finances: f }: { finances: ClubFinancesResponse }
         {f.payroll.roundsToPay > 0
           ? `, ${f.payroll.roundsToPay} round${f.payroll.roundsToPay === 1 ? "" : "s"} still to pay this season.`
           : "."}{" "}
-        Headroom counts no income still to come: that depends on results.
+        Headroom is cash less the wages and running costs still due; it counts no income still to come, because that
+        depends on results.
       </p>
       {latest && (
         <ul className="space-y-1 text-sm" data-testid="money-story">

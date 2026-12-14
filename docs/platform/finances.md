@@ -41,7 +41,8 @@ Before each match, the AI manager is told:
 - the club's cash;
 - the wage bill per round;
 - how many rounds of wages are still to pay;
-- the headroom left after those wages.
+- the running costs still to pay (finance/3);
+- the headroom left after those wages and running costs.
 
 Headroom doesn't count income still to come, because that depends on results.
 
