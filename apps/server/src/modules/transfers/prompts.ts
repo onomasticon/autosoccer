@@ -4,6 +4,7 @@
  */
 import type { TeamSize } from "@autosoccer/contracts";
 import { z } from "zod";
+import { type ManagerMemoryFact, memorySection } from "../agents/prompts.ts";
 
 export type TransferPhase = "listing" | "bidding" | "replying" | "answering";
 
@@ -26,7 +27,7 @@ export interface TransferFacts {
   phase: TransferPhase;
   /** The window's rule: transfer/1 (accept or reject) or transfer/2 (accept, refuse or counter). */
   rule?: string;
-  manager: { name: string; persona: string; philosophy: string; memory: { summary: string; notes: string[] } };
+  manager: { name: string; persona: string; philosophy: string; memory: ManagerMemoryFact };
   team: { name: string };
   format: { playersPerTeam: TeamSize };
   /** midseason: the window before the second half (deals count from fromRound; roundsLeft of wages). */
@@ -228,9 +229,7 @@ ${f.lastSeason ? `${f.lastSeason.name}: ${f.lastSeason.position}${ordinal(f.last
 ${f.lastSeason ? `${f.lastSeason.name}: finished ${f.lastSeason.position} with ${f.lastSeason.points} points` : "(no completed season)"}`;
   return `${intro}
 
-## Your memory
-Summary: ${f.manager.memory.summary || "(none)"}
-${f.manager.memory.notes.map((n) => `- ${n}`).join("\n")}
+${memorySection(f.manager.memory, "(none)")}
 
 ${table}
 

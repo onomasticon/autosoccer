@@ -28,6 +28,24 @@ export interface ManagerRow {
   memory: { summary: string; notes: string[]; updatedAt: string | null };
 }
 
+/**
+ * The season and round a manager's memory was last written after (its latest successful post-match
+ * review), or null when it was written in `seasonId` itself or never by a review (a fresh or
+ * handed-over manager). Memory carries across seasons; prompts label an earlier season's memory.
+ */
+export async function memoryFrom(
+  db: Db,
+  managerId: string,
+  seasonId: string,
+): Promise<{ season: string; round: number } | null> {
+  const [w] = await db<{ season_id: string; name: string; round: number }[]>`
+    select f.season_id, s.name, f.round from agent_runs r
+      join fixtures f on f.id = r.fixture_id join seasons s on s.id = f.season_id
+    where r.agent_id = ${managerId} and r.purpose = 'post_match' and r.status = 'succeeded'
+    order by r.finished_at desc nulls last limit 1`;
+  return w && w.season_id !== seasonId ? { season: w.name, round: w.round } : null;
+}
+
 export interface FixtureCtx {
   id: string;
   season_id: string;
@@ -165,7 +183,12 @@ export async function managerFacts(
   const promoted = mine ? await promotedIn(db, fixture.season_id) : 0;
   const injured = await injuredFor(db, fixture.season_id, teamId, fixture.round);
   return {
-    manager: { name: manager.name, persona: manager.persona, philosophy: manager.philosophy, memory: manager.memory },
+    manager: {
+      name: manager.name,
+      persona: manager.persona,
+      philosophy: manager.philosophy,
+      memory: { ...manager.memory, from: await memoryFrom(db, manager.id, fixture.season_id) },
+    },
     team: { name: team!.name },
     format: { playersPerTeam: size },
     fixture: { round: fixture.round, venue: home ? "home" : "away", opponent: opp!.name },
