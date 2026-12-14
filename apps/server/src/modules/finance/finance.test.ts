@@ -13,7 +13,7 @@ import { rolloverSeason } from "../league/rollover.ts";
 import { SEED_TEAMS } from "../league/seed-data.ts";
 import { advanceSeason, createSeason, seedTeams } from "../league/service.ts";
 import { formatCredits, prizeFor, RULES, resultIncome, wageFor } from "./rules.ts";
-import { clubPosition, settleFinances } from "./settle.ts";
+import { clubPosition, operatingPerRound, settleFinances } from "./settle.ts";
 
 const MODEL = "claude-opus-5-5";
 
@@ -172,5 +172,40 @@ describe("club finances through the season lifecycle", () => {
     expect(facts.finances).toMatchObject({ balance: pos!.balance, roundsToPay: 5 });
     expect(preMatchPrompt(facts)).toContain("## Club finances (fictional credits)");
     expect(preMatchPrompt(facts)).toContain("Headroom after those wages");
+  });
+
+  it("under finance/3, headroom also counts the running costs still to pay, and managers are told", async () => {
+    const [fx] = await t.db<
+      { id: string; season_id: string; round: number; home_team_id: string; away_team_id: string }[]
+    >`
+      select id, season_id, round, home_team_id, away_team_id from fixtures where season_id = ${s2} and round = 2 limit 1`;
+    const [rule] = await t.db<{ finance_rule: string }[]>`select finance_rule from seasons where id = ${s2}`;
+    await t.db`update seasons set finance_rule = 'finance/3' where id = ${s2}`;
+    try {
+      const [count] = await t.db<{ n: number }[]>`
+        select count(distinct round)::int as n from fixtures where season_id = ${s2}`;
+      const n = count!.n;
+      const pos = (await clubPosition(t.db, s2, fx!.home_team_id))!;
+      const running = operatingPerRound("finance/3", n);
+      expect(running).toBeGreaterThan(0);
+      expect(pos.operatingPerRound).toBe(running);
+      expect(pos.remainingOperating).toBe(running * pos.roundsToPay);
+      expect(pos.headroom).toBe(pos.balance - pos.remainingPayroll - running * pos.roundsToPay);
+      const [mgr] = await t.db`select * from manager_agents where team_id = ${fx!.home_team_id}`;
+      const prompt = preMatchPrompt(
+        await managerFacts(t.db, fx!, fx!.home_team_id, mgr as never, { includeRound: false }),
+      );
+      expect(prompt).toContain("Running costs: Ȼ");
+      expect(prompt).toContain("Headroom after wages and running costs");
+      const page = await (
+        await app().request(
+          `/api/v1/teams/${(await t.db<{ slug: string }[]>`select slug from teams where id = ${fx!.home_team_id}`)[0]!.slug}/finances`,
+        )
+      ).json();
+      expect(page.headroom).toBe(page.balance - page.payroll.remaining - running * page.payroll.roundsToPay);
+    } finally {
+      await t.db`update seasons set finance_rule = ${rule!.finance_rule} where id = ${s2}`;
+    }
+    expect(operatingPerRound("finance/2", 18)).toBe(0);
   });
 });
