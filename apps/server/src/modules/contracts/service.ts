@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import type { PlayerAttributes, Position, TeamSize } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { PermanentJobError } from "../../jobs/worker.ts";
+import { isBillingError } from "../agents/llm.ts";
 import {
   addUsage,
   finishRun,
@@ -41,6 +42,9 @@ export const CONTRACT_RULE = TRANSFER_2.version;
 export const CONTRACT_JOB = "manager.contracts";
 export type Step = "renewals" | "free_agency";
 export const contractKey = (windowId: string, step: Step, teamId: string) => `contracts:${windowId}:${step}:${teamId}`;
+
+/** Marks a run that failed because the provider account couldn't pay (agents/llm.ts isBillingError). */
+export const BILLING_PREFIX = "billing: ";
 
 export const SQUAD = { target: 14, min: 9, max: 16, keepers: 1 } as const;
 
@@ -351,12 +355,17 @@ export async function runContractDecision(
     return { status: "decided", stored: out.stored, dropped: out.dropped };
   } catch (e) {
     if (usage) await gate.settle({ ...ids, ...usage }).catch(() => {});
+    else await gate.release(ids).catch(() => {});
+    const billing = isBillingError(e);
     await finishRun(db, run.id, {
       status: "failed",
       prompt: { system, user: prompt },
       usage: usage ?? undefined,
-      error: (e as Error).message,
+      error: `${billing ? BILLING_PREFIX : ""}${(e as Error).message}`,
     });
+    // The provider account can't pay: no decision was possible, so the step waits for it to be asked
+    // again (contracts/scheduler.ts holds the deadline) rather than taking the safe defaults now.
+    if (billing) throw e;
     // An unavailable model makes no choice: the safe defaults apply at the deadline.
     return { status: "decided", stored: 0, dropped: [`no decision: ${(e as Error).message}`] };
   }
