@@ -23,7 +23,7 @@
 import type { Db } from "@autosoccer/db";
 import { enqueue } from "../../jobs/queue.ts";
 import { PermanentJobError } from "../../jobs/worker.ts";
-import type { ManagerRow } from "../agents/facts.ts";
+import { type ManagerRow, memoryFrom } from "../agents/facts.ts";
 import {
   addUsage,
   finishRun,
@@ -326,7 +326,12 @@ export async function transferFacts(
   const facts: TransferFacts = {
     phase,
     rule: w.rule,
-    manager: { name: manager.name, persona: manager.persona, philosophy: manager.philosophy, memory: manager.memory },
+    manager: {
+      name: manager.name,
+      persona: manager.persona,
+      philosophy: manager.philosophy,
+      memory: { ...manager.memory, from: await memoryFrom(db, manager.id, w.season_id) },
+    },
     team: { name: club.name },
     format: { playersPerTeam: market.size },
     window: {

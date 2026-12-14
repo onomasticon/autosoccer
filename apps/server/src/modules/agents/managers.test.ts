@@ -8,10 +8,11 @@ import { createWorker } from "../../jobs/worker.ts";
 import { SEED_TEAMS } from "../league/seed-data.ts";
 import { advanceSeason, createSeason, seedTeams } from "../league/service.ts";
 import { latestValidRevision } from "../tactics/service.ts";
+import { managerFacts, memoryFrom } from "./facts.ts";
 import type { LlmClient, LlmRequest } from "./llm.ts";
 import { offlineManagerLlm } from "./offline.ts";
 import { costMicroUsd } from "./pricing.ts";
-import type { PreMatchDecision } from "./prompts.ts";
+import { memorySection, type PreMatchDecision, postMatchPrompt, preMatchPrompt } from "./prompts.ts";
 import {
   type ComputeGate,
   managerRoundHook,
@@ -279,6 +280,66 @@ describe("a season managed by AI managers", () => {
     }
     const runs = AgentRunListResponse.parse(await (await app.request("/api/v1/teams/harbour-city/agent-runs")).json());
     expect(runs.items).toHaveLength(12);
+  });
+
+  it("memory carried into a new season is labelled as the earlier season's", async () => {
+    const [mgr] = await t.db<{ id: string; team_id: string; name: string; persona: string; philosophy: string }[]>`
+      select m.* from manager_agents m join teams t on t.id = m.team_id where t.slug = 'harbour-city'`;
+    const [{ last } = { last: 0 }] = await t.db<{ last: number }[]>`
+      select max(f.round)::int as last from agent_runs r join fixtures f on f.id = r.fixture_id
+      where r.agent_id = ${mgr!.id} and r.purpose = 'post_match' and r.status = 'succeeded'`;
+    const { seasonId: current } = (
+      await t.db<{ seasonId: string }[]>`
+      select f.season_id as "seasonId" from agent_runs r join fixtures f on f.id = r.fixture_id
+      where r.agent_id = ${mgr!.id} limit 1`
+    )[0]!;
+    expect(await memoryFrom(t.db, mgr!.id, current)).toBeNull();
+
+    const { seasonId: next } = await createSeason(t.db, {
+      slug: "season-memory-2",
+      name: "Season Two",
+      seed: 7,
+      budgetPerTeamMicroUsd: 1_000_000,
+      teamSlugs: SEED_TEAMS.map((x) => x.slug),
+    });
+    expect(await memoryFrom(t.db, mgr!.id, next)).toEqual({ season: "S", round: last });
+
+    const [f] = await t.db<
+      { id: string; season_id: string; round: number; home_team_id: string; away_team_id: string }[]
+    >`
+      select id, season_id, round, home_team_id, away_team_id from fixtures where season_id = ${next} and round = 1
+        and ${mgr!.team_id}::uuid in (home_team_id, away_team_id)`;
+    const [row] = await t.db<Parameters<typeof managerFacts>[3][]>`select * from manager_agents where id = ${mgr!.id}`;
+    const facts = await managerFacts(t.db, f!, mgr!.team_id, row!, { includeRound: false });
+    const pre = preMatchPrompt(facts);
+    expect(pre).toContain(`## Your memory from an earlier season (written after round ${last} of S)`);
+    expect(pre).toContain("Treat it as background, not as this season's plan.");
+    expect(pre).not.toContain("## Your memory\n");
+    const match = {
+      round: 1,
+      venue: "home" as const,
+      opponent: "Opponents",
+      result: "D" as const,
+      goalsFor: 0,
+      goalsAgainst: 0,
+      possession: 0.5,
+      shots: 1,
+      shotsAgainst: 1,
+      passesCompleted: 10,
+      avgTeamHeight: 20,
+      tactics: "-",
+      opponentTactics: "-",
+      goals: [],
+    };
+    expect(postMatchPrompt({ ...facts, match })).toContain("write this season's summary afresh");
+  });
+
+  it("memory written this season reads as plain memory", () => {
+    const plain = memorySection({ summary: "", notes: [] }, "(none yet — first match of the season)");
+    expect(plain).toBe("## Your memory\nSummary: (none yet — first match of the season)\nNotes:\n- (none)");
+    expect(memorySection({ summary: "x", notes: ["a"], from: null }, "-")).toBe(
+      "## Your memory\nSummary: x\nNotes:\n- a",
+    );
   });
 
   it("post-match reviews are idempotent", async () => {
