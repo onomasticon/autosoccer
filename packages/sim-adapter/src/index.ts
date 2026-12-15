@@ -2,6 +2,7 @@ export { canonicalJson, sha256 } from "./canonical.ts";
 export {
   BASELINE_PARAMS,
   type ControllerParams,
+  type ControllerRevision,
   controllerSource,
   type ParamsResolver,
   renderTacticalController,

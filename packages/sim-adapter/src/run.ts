@@ -46,6 +46,7 @@ export async function runMatch(input: MatchRequest, opts: RunMatchOptions): Prom
   }
   const size = request.config.playersPerTeam ?? 5;
   const control = request.config.ballControl === true;
+  const revision = request.config.controller;
   // Player attributes, by simulator ID: starters are in slot order, home is blue.
   const rated = Object.fromEntries(
     (["blue", "red"] as const).flatMap((team) =>
@@ -66,11 +67,11 @@ export async function runMatch(input: MatchRequest, opts: RunMatchOptions): Prom
   const { summary, replay } = await runSeriesMatch(request.seed, {
     blue: {
       label: label(request.home, "home"),
-      source: controllerSource(request.home.deployment, opts.resolveParams ?? resolveTactics, size, control),
+      source: controllerSource(request.home.deployment, opts.resolveParams ?? resolveTactics, size, control, revision),
     },
     red: {
       label: label(request.away, "away"),
-      source: controllerSource(request.away.deployment, opts.resolveParams ?? resolveTactics, size, control),
+      source: controllerSource(request.away.deployment, opts.resolveParams ?? resolveTactics, size, control, revision),
     },
     config,
     replayEvery: 1,

@@ -20,6 +20,9 @@
  *   bun run ops reschedule --cadence weekly [--season season-1] [--from ISO] [--dry-run]
  *                                            # move rounds that haven't started onto a cadence (UTC);
  *                                            # started rounds keep their recorded kickoffs
+ *   bun run ops controller:switch --season founders-season-2 --from 10 [--confirm]
+ *                                            # play controller 3.1 (keepers that defend shots from any
+ *                                            # distance) from round 10; refused if that round is released
  */
 
 import type { NewsTopic } from "@autosoccer/contracts";
@@ -33,6 +36,7 @@ import { rewriteRoundPieces } from "../apps/server/src/modules/editorial/service
 import { parseCadence, rescheduleUnplayed } from "../apps/server/src/modules/league/cadence.ts";
 import { seasonBySlug } from "../apps/server/src/modules/league/read.ts";
 import { topUp } from "../apps/server/src/modules/ledger/service.ts";
+import { switchController } from "../apps/server/src/modules/matches/controller.ts";
 import { auditPrompts } from "../apps/server/src/modules/ops/audit.ts";
 import { schedulerTick } from "../apps/server/src/modules/ops/scheduler.ts";
 import { opsStatus, requeueFailed } from "../apps/server/src/modules/ops/status.ts";
@@ -178,6 +182,14 @@ try {
       if (!a.issues.length) console.log("no issues");
     }
     if (a.issues.length) process.exitCode = 1;
+  } else if (cmd === "controller:switch") {
+    const season = await seasonBySlug(db, opt("season") ?? "");
+    if (!season) throw new Error("no such season (--season <slug>)");
+    const from = Number(opt("from"));
+    const r = await switchController(db, season.id, from, { dryRun: !flag("confirm") });
+    console.log(
+      `${flag("confirm") ? "switched" : "would switch (add --confirm)"} ${season.slug} to controller 3.1 from round ${r.fromRound} (was ${r.was === null ? "3.0 throughout" : `from round ${r.was}`})`,
+    );
   } else throw new Error(`unknown command ${cmd}`);
 } finally {
   await db.end();
