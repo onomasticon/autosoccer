@@ -18,6 +18,7 @@ import {
   preMatchDecision,
   preMatchPrompt,
 } from "./prompts.ts";
+import { type Lookup, preMatchWithLookups, runLookups } from "./tools.ts";
 
 export const PRE_MATCH_JOB = "manager.pre_match";
 export const POST_MATCH_JOB = "manager.post_match";
@@ -195,6 +196,14 @@ export async function reserveFor(
   });
 }
 
+/** The records a look-up reads: completed matches before this fixture's round. */
+const lookupCtx = (f: FixtureCtx, teamId: string) => ({
+  seasonId: f.season_id,
+  teamId,
+  opponentId: f.home_team_id === teamId ? f.away_team_id : f.home_team_id,
+  upToRound: f.round - 1,
+});
+
 export type PreMatchOutcome =
   | { status: "already-done" }
   | { status: "deployed"; revisionId: string; version: number }
@@ -232,7 +241,14 @@ export async function runPreMatch(base: ManagerDeps, fixtureId: string, teamId: 
   const system = managerSystem(facts.manager, facts.team.name, facts.format.playersPerTeam);
   const prompt = preMatchPrompt(facts);
   const decisionSchema = preMatchDecision(facts.format.playersPerTeam);
-  const audit: { system: string; user: string; repair?: string } = { system, user: prompt };
+  const audit: {
+    system: string;
+    user: string;
+    lookups?: Lookup[];
+    followUp?: string;
+    lookupsSkipped?: string;
+    repair?: string;
+  } = { system, user: prompt };
 
   if (!(await reserveFor(deps, ids, system, prompt))) {
     await finishRun(db, run.id, {
@@ -250,15 +266,40 @@ export async function runPreMatch(base: ManagerDeps, fixtureId: string, teamId: 
       await db<PlayerRow[]>`select * from players where retired_season_id is null and team_id = ${teamId}`
     ).map(toPlayer);
     const byShirt = new Map(squad.map((p) => [p.shirtNumber, p.id]));
-    let res = await llm.complete({
+    // First answer: a decision, optionally with look-ups (agents/tools.ts). Asking for any makes it
+    // a draft: the server answers them and the manager decides once more, with no further look-ups.
+    const first = await llm.complete({
       system,
       prompt,
-      schema: decisionSchema,
+      schema: preMatchWithLookups(facts.format.playersPerTeam),
       task: "manager.pre_match",
       context: facts,
       maxTokens: maxOut(deps),
     });
-    usage = addUsage(usage, res);
+    usage = addUsage(usage, first);
+    const { lookups: asked = [], ...draft } = first.output;
+    let decision: PreMatchDecision = draft;
+    let basePrompt = prompt;
+    if (asked.length) {
+      audit.lookups = asked;
+      const results = await runLookups(db, lookupCtx(fixture, teamId), asked);
+      const followUp = `${prompt}\n\n## Your look-ups (official records)\n${results}\n\nYour draft answer was:\n${JSON.stringify(draft)}\n\nNow make your decision, using the look-ups where they help. No further look-ups.`;
+      // The follow-up is another model call: its own reservation. Without budget the draft stands.
+      if (await reserveFor(deps, ids, system, followUp)) {
+        audit.followUp = followUp;
+        const res = await llm.complete({
+          system,
+          prompt: followUp,
+          schema: decisionSchema,
+          task: "manager.pre_match",
+          context: facts,
+          maxTokens: maxOut(deps),
+        });
+        usage = addUsage(usage, res);
+        decision = res.output;
+        basePrompt = followUp;
+      } else audit.lookupsSkipped = "season compute budget exhausted; the draft decision stands";
+    }
     const propose = (d: PreMatchDecision) =>
       createRevision(db, {
         teamId,
@@ -270,12 +311,12 @@ export async function runPreMatch(base: ManagerDeps, fixtureId: string, teamId: 
         deployment: tacticalDeployment(d.tactics),
         starters: d.starters.map((n) => byShirt.get(n) ?? `unknown-shirt-${n}`),
       });
-    let rev = await propose(res.output);
-    const repair = `${prompt}\n\nYour previous proposal was rejected:\n${rev.validationErrors.map((e) => `- ${e}`).join("\n")}\nFix these problems and answer again.`;
-    // The repair call is a second model call: it needs its own reservation (first hold still covers call one).
+    let rev = await propose(decision);
+    const repair = `${basePrompt}\n\nYour previous proposal was rejected:\n${rev.validationErrors.map((e) => `- ${e}`).join("\n")}\nFix these problems and answer again.`;
+    // The repair call is another model call: it needs its own reservation.
     if (rev.status === "rejected" && (await reserveFor(deps, ids, system, repair))) {
       audit.repair = repair;
-      res = await llm.complete({
+      const res = await llm.complete({
         system,
         prompt: repair,
         schema: decisionSchema,
@@ -284,20 +325,21 @@ export async function runPreMatch(base: ManagerDeps, fixtureId: string, teamId: 
         maxTokens: maxOut(deps),
       });
       usage = addUsage(usage, res);
-      rev = await propose(res.output);
+      decision = res.output;
+      rev = await propose(decision);
     }
     await gate.settle({ ...ids, ...usage });
     if (rev.status === "rejected") {
       await finishRun(db, run.id, {
         status: "failed",
         prompt: audit,
-        output: res.output,
+        output: decision,
         usage,
         error: `proposal rejected: ${rev.validationErrors.join("; ")}`,
       });
       return { status: "rejected", errors: rev.validationErrors };
     }
-    await finishRun(db, run.id, { status: "succeeded", prompt: audit, output: res.output, usage });
+    await finishRun(db, run.id, { status: "succeeded", prompt: audit, output: decision, usage });
     deps.log?.info("pre-match deployed", { team: facts.team.name, version: rev.version });
     return { status: "deployed", revisionId: rev.id, version: rev.version };
   } catch (e) {

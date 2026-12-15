@@ -169,7 +169,7 @@ function squadLine(p: ManagerFacts["squad"][number]): string {
   return `${head}${hurt} · overall ${p.overall}${form} · ${r}`;
 }
 
-const fmtMatch = (m: MatchSummaryFact) =>
+export const fmtMatch = (m: MatchSummaryFact) =>
   `R${m.round} ${m.venue === "home" ? "vs" : "at"} ${m.opponent}: ${m.result} ${m.goalsFor}–${m.goalsAgainst} · possession ${Math.round(m.possession * 100)}% · shots ${m.shots}–${m.shotsAgainst} · passes completed ${m.passesCompleted} · team height ${m.avgTeamHeight.toFixed(1)} m · our tactics: ${m.tactics} · their tactics: ${m.opponentTactics}`;
 
 function divisionNote(d: ManagerFacts["division"]): string {
@@ -216,10 +216,34 @@ ${[ruleText("finance", m.rule, { finance: m.financeRules, operatingPerRound: m.o
 Injured players can't play: if you name one, the best fit squad player starts instead; if nobody fit is left, a weaker emergency player is called up.`;
 }
 
+/** Read-only look-ups a manager may ask for before deciding (answered in agents/tools.ts). */
+export const MAX_LOOKUPS = 3;
+
+export const MANAGER_TOOLS = {
+  results_by_setup: "your results this season grouped by formation, press and line height",
+  club_matches:
+    "every match a club has played this season, with both sides' tactics (club: a name; null = your next opponent)",
+  head_to_head:
+    "every completed meeting between you and a club, this season and earlier ones (club: null = your next opponent)",
+  league_setups: "points per game and goals for every formation and every press level across the league this season",
+  player_stats: "each of your players' starts and goals across the whole season",
+} as const;
+/** The prompt section that offers the look-ups. */
+export function lookupsSection(): string {
+  return `## Look-ups (optional)
+Before you decide you may ask for up to ${MAX_LOOKUPS} of these, read from the official records, in "lookups":
+${Object.entries(MANAGER_TOOLS)
+  .map(([k, v]) => `- ${k}: ${v}`)
+  .join("\n")}
+If you ask for any, your answer now is a draft: you get the results and then decide once more, with no further look-ups. That costs one more model call from your compute budget. Leave "lookups" empty to decide now.`;
+}
+
 export function preMatchPrompt(f: ManagerFacts): string {
   return `Round ${f.fixture.round}: ${f.team.name} ${f.fixture.venue === "home" ? "host" : "visit"} ${f.fixture.opponent}.
 
 ${commonFacts(f)}
+
+${lookupsSection()}
 
 Decide your lineup and tactics for this match. Keep what works; change what the evidence says isn't working. Return the full tactics object, ${NUMBER_WORDS[f.format.playersPerTeam]} starters by shirt number (goalkeeper first), and a short rationale grounded in the facts above.`;
 }

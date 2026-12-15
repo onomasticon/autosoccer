@@ -60,7 +60,7 @@ const tacticsText = (d: ControllerDeployment | undefined) => {
   return t.success ? describeTactics(t.data) : "unknown";
 };
 
-interface MatchJoin {
+export interface MatchJoin {
   round: number;
   home_team_id: string;
   away_team_id: string;
@@ -103,7 +103,7 @@ export function matchFact(m: MatchJoin, teamId: string): MatchSummaryFact {
   };
 }
 
-async function completedMatches(
+export async function completedMatches(
   db: Db,
   seasonId: string,
   teamId: string,
