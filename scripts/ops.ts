@@ -17,6 +17,10 @@
  *   bun run ops prompts:audit [--season <slug>] [--json]
  *                                            # build every manager's next prompt (no model call) and check
  *                                            # it against the database; exits 1 on any issue
+ *   bun run ops models:check [--within 4] [--json]
+ *                                            # call every active manager model (and the editorial model)
+ *                                            # once; exits 1 if any can't be reached. With --within, does
+ *                                            # nothing unless a kickoff is due within that many hours
  *   bun run ops reschedule --cadence weekly [--season season-1] [--from ISO] [--dry-run]
  *                                            # move rounds that haven't started onto a cadence (UTC);
  *                                            # started rounds keep their recorded kickoffs
@@ -29,6 +33,7 @@ import type { NewsTopic } from "@autosoccer/contracts";
 import { createDb } from "@autosoccer/db";
 import { loadConfig } from "../apps/server/src/config.ts";
 import { createLogger } from "../apps/server/src/log.ts";
+import { editorialLlm, managerLlmFor } from "../apps/server/src/modules/agents/index.ts";
 import { formatUsd } from "../apps/server/src/modules/agents/pricing.ts";
 import { auditPublishedArticles } from "../apps/server/src/modules/editorial/audit.ts";
 import { newsKey, rewriteNews } from "../apps/server/src/modules/editorial/news.ts";
@@ -38,6 +43,7 @@ import { seasonBySlug } from "../apps/server/src/modules/league/read.ts";
 import { topUp } from "../apps/server/src/modules/ledger/service.ts";
 import { switchController } from "../apps/server/src/modules/matches/controller.ts";
 import { auditPrompts } from "../apps/server/src/modules/ops/audit.ts";
+import { checkModels, nextKickoff } from "../apps/server/src/modules/ops/models.ts";
 import { schedulerTick } from "../apps/server/src/modules/ops/scheduler.ts";
 import { opsStatus, requeueFailed } from "../apps/server/src/modules/ops/status.ts";
 import { watchRuns } from "../apps/server/src/modules/ops/watch.ts";
@@ -182,6 +188,29 @@ try {
       if (!a.issues.length) console.log("no issues");
     }
     if (a.issues.length) process.exitCode = 1;
+  } else if (cmd === "models:check") {
+    const within = opt("within");
+    const kickoff = await nextKickoff(db);
+    const hoursAway = kickoff ? (kickoff.getTime() - Date.now()) / 3_600_000 : null;
+    if (within && (hoursAway === null || hoursAway > Number(within))) {
+      console.log(
+        kickoff
+          ? `next kickoff ${kickoff.toISOString()} is ${hoursAway!.toFixed(1)}h away, not within ${within}h: nothing to check`
+          : "no kickoff scheduled: nothing to check",
+      );
+    } else {
+      const r = await checkModels(db, { llmFor: managerLlmFor(config), editorial: editorialLlm(config) });
+      if (flag("json")) console.log(JSON.stringify(r, null, 2));
+      else {
+        console.log(`checked ${r.checks.length} model(s) (${r.generatedAt}) · next kickoff ${r.nextKickoff ?? "none"}`);
+        for (const c of r.checks)
+          console.log(
+            `  ${c.ok ? (c.skipped ? "-" : "✓") : "✗"} ${c.model.padEnd(30)} ${c.skipped ? "offline, not called" : `${(c.ms / 1000).toFixed(1)}s`}  ${c.users.join(", ")}${c.ok ? "" : `\n      ${c.class}: ${c.error}`}`,
+          );
+        console.log(r.alerts.length ? `\nALERTS\n${r.alerts.map((a) => `  - ${a}`).join("\n")}` : "\nall reachable");
+      }
+      if (r.alerts.length) process.exitCode = 1;
+    }
   } else if (cmd === "controller:switch") {
     const season = await seasonBySlug(db, opt("season") ?? "");
     if (!season) throw new Error("no such season (--season <slug>)");
