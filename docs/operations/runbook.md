@@ -88,12 +88,14 @@ For each round, at its kickoff time, the scheduler:
     - unlabelled memory that names rounds not yet played, or clubs not in the season
     - rule text that isn't the season's own (`rules/text.ts`)
     - wages that differ from the finance page
-  - Run either by hand: Actions → Watch → Run workflow.
+  - Every 2 hours at :47, `bun run ops models:check --within 4`: when a kickoff is due within 4 hours, one tiny call to every manager model in an active season and to the editorial model, through the same client and pinned host a decision uses. With rounds at 20:00 UTC it calls at 16:47 and 18:47; otherwise it does nothing. The calls cost fractions of a cent, are not charged to any club, and fail the run if any model can't be reached.
+  - Run any of them by hand: Actions → Watch → Run workflow (a manual `models:check` always calls).
 
 ## Failure handling
 | Symptom | Cause | Action |
 | --- | --- | --- |
 | Watch alert: runs failed for **billing** | A provider account is out of credit | Top up the account. Contract steps (renewals, free agency) hold their deadline for up to 24 h and ask the affected clubs again every 30 min, so nothing falls back to the defaults if credit returns within the hold. Pre-match runs keep last valid tactics; requeue them with `ops requeue --kind manager.pre_match` before kickoff. |
+| Model check: a model **not reachable** | Its pinned host was removed or changed (OpenRouter "No endpoints found"), a key was revoked, or the account is empty | Fix before kickoff. For a host change, list the model's hosts (`GET https://openrouter.ai/api/v1/models/<id>/endpoints`), repin `host` in `models/registry.ts` to one serving the same model at the stated price (the `name` must match the response's `provider`), ping it with `ops models:check`, then deploy. For billing, top up. |
 | Prompt audit issue | A manager would be told something the database contradicts | Fix the cause before the next round; the issue names the club and the check. |
 | Job retried, then succeeded | Transient error (LLM overload, DB blip) | None. Exponential backoff, 3 attempts. |
 | Worker crashed / killed mid-job | Process death | None. The job is reclaimed after `WORKER_LEASE_MS`; the stale worker can't complete it. |

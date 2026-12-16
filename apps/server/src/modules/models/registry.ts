@@ -366,7 +366,9 @@ export const REGISTRY: ModelSpec[] = [
     apiModelId: "gemini-4-argon",
     openRouterId: "google/gemini-4-argon",
     route: "openrouter",
-    host: { tag: "google-ai-studio", name: "Google AI Studio" },
+    // Google AI Studio stopped serving it on OpenRouter on 2026-12-15; Vertex (global) serves the
+    // same model at the same price. Only the host changed.
+    host: { tag: "google-vertex/global", name: "Google" },
     pinning: "unknown",
     structuredOutput: "json_schema",
     contextWindow: 1_000_000,
@@ -384,7 +386,7 @@ export const REGISTRY: ModelSpec[] = [
       medianLatencyMs: 5305,
     },
     sources: ["https://aistudio.google.com/docs/models", "https://aistudio.google.com/docs/pricing"],
-    notes: "GA status unconfirmed.",
+    notes: "GA status unconfirmed. Host moved from Google AI Studio to Google Vertex (global) on 2026-12-15.",
   }),
   m({
     slug: "google/gemini-4-neon",
