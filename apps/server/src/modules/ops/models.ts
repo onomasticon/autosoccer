@@ -32,7 +32,11 @@ export interface ModelsReport {
   alerts: string[];
 }
 
-export const MODEL_CHECK = { timeoutMs: 90_000, maxTokens: 256 };
+/**
+ * 2,048 tokens of answer room: reasoning models think before the JSON (Muse Spark used ~290 tokens
+ * and was cut off at 256). A cap, not a cost: each model spends only what it needs.
+ */
+export const MODEL_CHECK = { timeoutMs: 90_000, maxTokens: 2048 };
 
 const Ping = z.object({ ok: z.boolean() }).strict();
 
