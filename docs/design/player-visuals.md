@@ -1,8 +1,10 @@
 # Player visuals: art brief and rendering spec
 
-**Status:** v0.1, the foundation. **Scope:** posed, pre-rendered images of players for media: player profiles, cards, the spotlight, press and story art. Nothing here is rendered in the browser or used in match footage. The match viewer stays the authentic top-down 2D replay ([design-system.md](design-system.md)).
+**Status:** v0.1, the foundation; asset pack **0.1.0** shipped in [`assets/players/`](../../assets/players/README.md). **Scope:** posed, pre-rendered images of players for media: player profiles, cards, the spotlight, press and story art. Nothing here is rendered in the browser or used in match footage. The match viewer stays the authentic top-down 2D replay ([design-system.md](design-system.md)).
 
 **Contract:** [`packages/contracts/src/appearance.ts`](../../packages/contracts/src/appearance.ts) (`PlayerAppearance`, `RenderSpec`, the catalogues and the generator). If this document and the contract disagree, the contract wins and this document gets fixed.
+
+**Samples (asset pack 0.1.0):** [squad, neutral](assets/players/squad-neutral.jpg) · [squad, arms crossed](assets/players/squad-arms-crossed.jpg) · [card](assets/players/card-11.jpg) · [headshot](assets/players/headshot-1.jpg) · [kits](assets/players/grid-kits.jpg) · hair grids ([m1](assets/players/grid-hair-male-1.jpg), [m2](assets/players/grid-hair-male-2.jpg), [f1](assets/players/grid-hair-female-1.jpg), [f2](assets/players/grid-hair-female-2.jpg), [f3](assets/players/grid-hair-female-3.jpg)) · [facial hair](assets/players/grid-facial-hair.jpg) · [accessories](assets/players/grid-accessories.jpg) · [marks](assets/players/grid-marks.jpg).
 
 **Visual reference:** [assets/player-visuals-reference.png](assets/player-visuals-reference.png). Take the style from it (stylised low-poly, chunky and friendly, readable at thumbnail size, team colours dominant) but not its specifics: its labels and swatches are illustrative, and the catalogues below are what's actually supported.
 
@@ -24,15 +26,15 @@
 
 ## Base bodies
 
-Two base meshes share **one skeleton**, so every pose works on both: `male` and `female` (`BODIES`). The body only chooses the mesh and the parts made for it. It says nothing else about the player, and any pronouns used in copy come from elsewhere.
+Two base bodies share **one skeleton**, so every pose works on both: `male` and `female` (`BODIES`). The skeleton is a hierarchy of named joints (`root`, `pelvis`, `spine`, `chest`, `neck`, `head`, then `shoulder`/`elbow`/`wrist` and `hip`/`knee`/`ankle` with `.L`/`.R`), unrotated at rest, with each body part rigidly parented to one joint. Low-poly pieces with flat shading don't need skinning. The female body has narrower shoulders and waist, wider hips, softer jaw taper, lashes and finer brows. The body only chooses the mesh and the parts made for it. It says nothing else about the player, and any pronouns used in copy come from elsewhere.
 
 - Same head topology on both bodies, so face shape keys and hair parts share one head socket.
 - Target about 8–12k triangles per character, including the kit (they're offline renders, but low-poly is the look).
-- Hands: a mitten with a separate thumb and index finger, enough for `pointing` and `thumbs-up`.
+- Hands: a chunky fist with a thumb in 0.1.0. The index finger needed for `pointing` and `thumbs-up` arrives with those poses.
 
 ## Parts list
 
-Each part is a separate object parented to a named socket (`head`, `face`, `scalp`, `wrist.L`, `wrist.R`, `ear.L`, `arm.L`). Weights for a body come from the contract. A body missing from an entry's weights never gets that part.
+Each part is a separate object parented to a joint (`head` for hair, face, beards and head accessories, `elbow.L/R` for wristbands and tattoos). Weights for a body come from the contract. A body missing from an entry's weights never gets that part.
 
 ### Hairstyles (`HAIRSTYLES`, 19)
 
@@ -70,11 +72,17 @@ Hair is one mesh per style with a rest pose that suits every pose in the library
 
 ### Marks (`MARKS`)
 
-`none`, `freckles`, `brow-slit`, `cheek-scar`, `sleeve-tattoo` (left upper arm, a flat ink pattern, on the arm only), `beauty-mark`. They are rare by design: about 80% of players have none.
+`none`, `freckles`, `brow-slit`, `cheek-scar`, `sleeve-tattoo` (bands and diamonds on the left forearm, the part a short sleeve leaves visible), `beauty-mark`. They are rare by design: about 80% of players have none.
 
 ## Shape keys
 
-Every key runs from −1 to 1 with 0 as the neutral sculpt. Build the ±1 extremes as two shape keys (`<key>.neg` and `<key>.pos`) driven by one property, so that no combination of extremes breaks the mesh. QA renders all ±1 combinations of the three strongest keys (`faceLength`, `jawWidth`, `noseWidth`).
+Every key runs from −1 to 1 with 0 as the neutral sculpt.
+
+- **Head form** (`faceLength`, `jawWidth`, `chinLength`, `cheekbones`) uses real shape keys on the head mesh, a `<key>.neg` and a `<key>.pos` per key. Only one of each pair is ever non-zero, so no combination of extremes breaks the mesh.
+- **Features** (brows, eyes, nose, mouth, ears) are separate pieces. Their keys set size, spacing and angle, and each piece is placed on the shape-keyed surface by raycast, so it follows the head's form.
+- **Build keys** set the joint positions and limb and torso radii when the body is built.
+
+QA renders the ±1 combinations of the three strongest keys (`faceLength`, `jawWidth`, `noseWidth`).
 
 ### Face (`FACE_KEYS`, 15)
 
@@ -113,9 +121,9 @@ The generator draws each key from a bell-ish distribution (most players near neu
 
 | id | hex |
 |---|---|
-| `skin-1` | `#F6D7C3` |
-| `skin-2` | `#EEC1A2` |
-| `skin-3` | `#E0A97F` |
+| `skin-1` | `#F0C8AC` |
+| `skin-2` | `#E3B08D` |
+| `skin-3` | `#D49A6E` |
 | `skin-4` | `#C98E63` |
 | `skin-5` | `#A8714A` |
 | `skin-6` | `#8A5636` |
@@ -146,15 +154,14 @@ Eyebrows use the hair colour, darkened 35%, except that dyed colours use the pla
 
 The kit comes from the club's `KitSpec` (`brand.ts`: `shirt`, `shorts`, `socks`, `trim`, `pattern`), the same data the crest and kit SVGs use. Use home colours unless the story is about an away match.
 
-- The shirt material uses a **mask texture per pattern** (`plain`, `stripes`, `hoops`, `sash`, `halves`, `pinstripe`). Black areas of the mask take `shirt` and white areas take `trim`. Collar and cuffs are always `trim`.
-- Shorts are `shorts` with a `trim` side stripe. Socks are `socks` with a `trim` band at the top.
-- **Number:** Barlow Condensed ExtraBold Italic (the site's display face), as a decal on the back and a small one on the shorts. The colour is `inkOn(shirt)` from `brand.ts`, so it is always legible.
-- **Crest:** the club's `crestSvg`, rasterised and decaled on the left chest.
-- Boots: ink `#20203B` uppers with a `trim` swoosh-free side panel (no real-brand marks of any kind). Goalkeepers get gloves in `trim`.
+- **Patterns** (`plain`, `stripes`, `hoops`, `sash`, `halves`, `pinstripe`) are computed in the shader from object coordinates, with no mask textures. The shirt and both sleeves share one frame with its origin at the waist, so a pattern runs continuously across them and doesn't depend on where the player stands. Pattern areas take `trim`. Collar, cuffs, waistband, shorts hems and sock bands are always `trim`.
+- **Number:** Barlow Condensed ExtraBold Italic (the site's display face, vendored under OFL in `assets/players/fonts/`), front and back, shrinkwrapped onto the shirt so the curvature never swallows a digit. On a plain shirt the colour is `inkOn(shirt)` from `brand.ts`. On a patterned shirt it's whichever of white or ink has the better *worst* contrast across `shirt` and `trim`, so stripes never hide it.
+- **Crest:** the club's `crestSvg`, decaled on the left chest. *Not in 0.1.0.*
+- **Boots:** ink `#20203B` uppers, light soles and a plain `trim` side panel. No real-brand marks of any kind. Goalkeeper gloves are *not in 0.1.0* (the spec doesn't carry position yet).
 
 ## Pose library (`POSES`)
 
-All poses are authored on the shared skeleton. The library is closed: a new pose is a new asset-pack version.
+All poses are authored on the shared skeleton, as joint rotations in `assets/players/pack/poses.py`. The library is closed: a new pose is a new asset-pack version. **0.1.0 ships `profile-neutral` and `arms-crossed`.** The rest are planned, and the pack rejects them by name.
 
 | pose | Use |
 |---|---|
@@ -194,7 +201,9 @@ One lighting rig for everything:
 - **Rim light:** a violet `#6552DD` rim at 60% from behind camera-right, for Pop Arcade energy that separates the figure from any background.
 - **World:** a flat neutral grey. No HDRI, so nothing varies with environment maps.
 
-**Engine:** Cycles on CPU, 128 samples, a fixed seed (`seed = 0`, animated seed off), the OpenImageDenoise denoiser, Filmic Medium Contrast colour management (or AgX in Blender 4.x, which the asset pack pins), and transparent film by default.
+**Engine:** Cycles on CPU, 128 samples, a fixed seed (`seed = 0`, animated seed off), the OpenImageDenoise denoiser and transparent film by default. Colour management is **Standard at −0.3 exposure**, not AgX or Filmic, because those desaturate and would shift kit and skin hex values away from the brand's.
+
+**Measured speed** (Apple M2 Pro): a full-quality card takes about 10 s. Preview mode (`--preview`: 24 samples at half size) takes about 1.5 s.
 
 **Backgrounds:** `transparent` (the default; the site composites), `studio` (an off-white canvas `#FDFAF7` gradient sweep) and `pitch` (a flat green with mown stripes, out of focus). `pitch` is a backdrop, never a match scene.
 
@@ -206,8 +215,8 @@ One lighting rig for everything:
 
 1. The server builds a `RenderSpec` from the stored player appearance and the club brand.
 2. The cache key is the SHA-256 of `canonicalJson(spec)`. If that key is already in object storage, the render is skipped.
-3. The worker writes `spec.json` and runs `blender -b assets/players/pack.blend -P render.py -- spec.json out/`.
-4. `render.py` builds the character: it appends the base body and the parts for each catalogue id, sets the shape keys, tints the materials, applies the decals, loads the pose, frames the shot and renders.
+3. The worker writes `jobs.json` and runs `blender -b --factory-startup -P assets/players/render.py -- jobs.json out/`.
+4. `render.py` builds the character from source (there is no `.blend` file): joints, body and kit, the shape-keyed head, features, hair and parts. It then applies the pose, frames the shot and renders. A job with several specs renders them side by side as a line-up, for squad sheets.
 5. The output goes to object storage under `players/<cacheKey>/<shot>.{png,webp}`. Pages link to the stored image and never render on request (the same rule as "no LLM calls from page rendering").
 
 The asset pack lives in `assets/players/` with its own semver:
@@ -216,7 +225,10 @@ The asset pack lives in `assets/players/` with its own semver:
 - **Minor:** new parts, poses or shots.
 - **Major:** a restyle that changes existing renders.
 
-Every catalogue id the contract lists must exist in the pack. A CI check (a headless Blender listing) compares the two.
+The pack is Python source (`assets/players/pack/`), so every change is reviewable in a diff. Every catalogue id the contract lists must exist in the pack:
+
+- `scripts/players.test.ts` (in CI, no Blender needed) checks the pack's catalogue lists, palettes and shot sizes against the contract.
+- `bun run players check` asks Blender itself.
 
 ## Versioning rules
 
@@ -227,13 +239,15 @@ Every catalogue id the contract lists must exist in the pack. A CI check (a head
 ## QA
 
 - **Contract tests** (`appearance.test.ts`): determinism, the body/part rules, catalogue coverage, and a 280-player league with every squad and league distance met and no look-alikes.
-- **Asset grid:** every hairstyle × accessory on both bodies in `headshot`, plus the shape-key extremes. Check for clipping and holes.
-- **Squad sheet:** one squad in `card` side by side, checked against the reference: are they readable as individuals at 25% size?
-- **Kit sheet:** every pattern × a high-contrast and a low-contrast kit. Check that the number is legible.
+- **Pack sync** (`scripts/players.test.ts`): the pack builds every catalogue id, with the contract's exact palettes and shot sizes.
+- **Asset grid** (`bun run players grid`): every hairstyle on both bodies, all facial hair, accessories, marks and kits. Check for clipping and holes.
+- **Squad sheet** (`bun run players sheet`, with `POSE=`, `KIT=` and `BG=`): a demo squad of seven made distinct by `assignAppearances`, as a line-up plus a card each. Check it against the reference: are they readable as individuals at 25% size?
+- **Kit sheet** (part of the grid): every pattern. Check that the number is legible.
 
 ## Next steps
 
 1. Persist the appearance: a `players.appearance` JSONB column and a migration that assigns appearances to existing players with `assignAppearances` (existing first, in id order), plus a hook in recruitment for new players.
-2. The asset pack v0.1.0: both base bodies with the shared skeleton, the head with face shape keys, the first hair set, kit masks, `profile-neutral`, `arms-crossed` and the `card` and `headshot` shots.
-3. `render.py` and a worker job, with a squad sheet as the first acceptance render.
-4. A `PlayerPortrait` component that shows the stored image (with a crest fallback), first on player profiles.
+2. ~~Asset pack 0.1.0~~ (done): both bodies, the head with shape keys, all 19 hairstyles and every part, kit patterns, `profile-neutral`, `arms-crossed`, all five shots and a squad sheet.
+3. A worker job that renders and stores images, keyed by the spec hash, plus a Blender install in the worker image.
+4. Asset pack 0.2: the remaining poses (with an index finger and a ball prop), the crest decal, goalkeeper gloves (once `RenderSpec` carries position) and expressions.
+5. A `PlayerPortrait` component that shows the stored image (with a crest fallback), first on player profiles.
