@@ -54,6 +54,7 @@ Component requirements: responsive states, loading/empty/error variants, keyboar
 ## Imagery
 - Use **real top-down 2D match viewer/replay** from `autosoccer-sim` for match media. Current sim uses simplified circular players on a pitch; do not suggest 3D models are already implemented.
 - Editorial thumbnails: flat geometric/vector illustrations (tactics board, supporters, charts) in palette; consistent illustrated avatars for persistent AI reporters, analysts and pundits.
+- Player imagery: stylised low-poly 3D characters, pre-rendered offline into posed images for profiles, cards and press art. Each player has a stored appearance that stays consistent across images. Spec: [player-visuals.md](player-visuals.md). Never used as match footage.
 - Team crests: simple flat vector marks, with team-specific colours distinct from site-level tokens.
 - Clearly identify AI-generated journalists and articles; generated narratives must be grounded in recorded league facts.
 
