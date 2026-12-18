@@ -1,0 +1,11 @@
+{
+"Harbour • Home":["Stripes","V","Outfield",9,"1063DF","0C2454","5BE8F1","0A2048","1063DF","FFFFFF"],
+"Harbour • Away":["Sash","Crew","Outfield",17,"F3F9FF","1063DF","39D8E1","1063DF","F3F9FF","0B2042"],
+"Harbour • Keeper":["Chevron","V","Goalkeeper",1,"AEF423","389746","162D37","162D37","AEF423","102233"],
+"Grove • Home":["Hoops","Crew","Outfield",21,"038665","004B42","FFC551","F9FAEC","038665","FFFFFF"],
+"Grove • Away":["Halves","V","Outfield",7,"FFBF41","FF7B31","132E38","122E38","FFBF41","102534"],
+"Grove • Keeper":["Checks","Plain","Goalkeeper",12,"F54987","B5175B","FFEAEF","391733","F54987","FFFFFF"],
+"Summit • Home":["Pinstripes","V","Outfield",8,"592BC2","9054E1","FFFFFF","402097","592BC2","FFFFFF"],
+"Summit • Away":["Solid","Crew","Outfield",10,"FF453C","7F1637","FFEBC8","FAECD7","FF453C","FFFFFF"],
+"Summit • Keeper":["Chevron","Crew","Goalkeeper",99,"122039","304784","36EBDE","122039","122039","50FFE5"]
+}

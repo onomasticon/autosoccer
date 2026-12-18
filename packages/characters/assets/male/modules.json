@@ -1,0 +1,27 @@
+{
+  "Hair": [
+    null,
+    "Hair_01_Quiff.glb",
+    "Hair_02_Buzz_cut.glb",
+    "Hair_03_Side_sweep.glb",
+    "Hair_04_Textured_fade.glb",
+    "Hair_05_Tight_curls.glb",
+    "Hair_06_Cornrows.glb",
+    "Hair_07_Tied_locs.glb",
+    "Hair_08_High_ponytail.glb",
+    "Hair_09_Top_knot.glb",
+    "Hair_10_Bob.glb"
+  ],
+  "Beard": [
+    null,
+    "Beard_01_Stubble.glb",
+    "Beard_02_Chevron.glb",
+    "Beard_03_Goatee.glb",
+    "Beard_04_Chin_strap.glb",
+    "Beard_05_Circle_beard.glb",
+    "Beard_06_Short_boxed.glb",
+    "Beard_07_Full_beard.glb",
+    "Beard_08_Ducktail.glb",
+    "Beard_09_Beardstache.glb"
+  ]
+}

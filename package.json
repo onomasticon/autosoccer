@@ -21,7 +21,7 @@
     "build": "bun run --cwd apps/web build",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "typecheck": "tsc -p tsconfig.json --noEmit && bun run --cwd apps/web typecheck",
+    "typecheck": "tsc -p tsconfig.json --noEmit && bun run --cwd apps/web typecheck && bun run --cwd apps/characters typecheck",
     "test": "vitest run",
     "smoke": "bun scripts/smoke.ts",
     "contracts:gen": "bun packages/contracts/src/generate.ts",
@@ -36,7 +36,9 @@
     "finance:balance": "bun scripts/finance-balance.ts",
     "economy:harness": "bun scripts/economy-harness.ts",
     "economy:integrated": "bun scripts/economy-integrated.ts",
-    "models": "bun scripts/models.ts"
+    "models": "bun scripts/models.ts",
+    "characters": "bun --cwd apps/characters vite",
+    "characters:cli": "bun scripts/characters.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.5",

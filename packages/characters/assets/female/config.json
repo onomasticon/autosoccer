@@ -1,0 +1,421 @@
+{
+  "roles": [
+    "GK",
+    "DEF",
+    "DEF",
+    "DEF",
+    "DEF",
+    "MID",
+    "MID",
+    "MID",
+    "FWD",
+    "FWD",
+    "FWD",
+    "GK",
+    "DEF",
+    "DEF",
+    "DEF",
+    "MID",
+    "MID",
+    "MID",
+    "FWD",
+    "GK",
+    "DEF",
+    "MID",
+    "MID"
+  ],
+  "jitter": 10,
+  "options": {
+    "shape": [
+      "Oval",
+      "Round",
+      "Square",
+      "Oblong",
+      "Diamond",
+      "Heart",
+      "Triangle"
+    ],
+    "features": [
+      "Default",
+      "Wide nose / full lips",
+      "Narrow nose",
+      "Broad, short nose",
+      "Deep-set eyes",
+      "Wide-set eyes",
+      "Narrow eyes",
+      "Defined cheekbones",
+      "Heavy brow",
+      "Thin lips"
+    ],
+    "style": [
+      "Bald",
+      "Quiff",
+      "Buzz cut",
+      "Side sweep",
+      "Textured fade",
+      "Tight curls",
+      "Cornrows",
+      "Tied locs",
+      "High ponytail",
+      "Top knot",
+      "Bob"
+    ],
+    "skin": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "beard": [
+      "Clean-shaven",
+      "Stubble",
+      "Chevron",
+      "Goatee",
+      "Chin strap",
+      "Circle beard",
+      "Short boxed",
+      "Full beard",
+      "Ducktail",
+      "Beardstache"
+    ],
+    "natural": [
+      "Ink black",
+      "Espresso",
+      "Chestnut",
+      "Walnut",
+      "Auburn",
+      "Copper",
+      "Dark blond",
+      "Honey blond",
+      "Platinum",
+      "Silver"
+    ],
+    "dye": [
+      "None",
+      "Coral",
+      "Amber",
+      "Teal",
+      "Cobalt",
+      "Violet",
+      "Rose"
+    ],
+    "mood": [
+      "Neutral",
+      "Happy",
+      "Confident",
+      "Focused"
+    ],
+    "build": [
+      "Compact",
+      "Lean",
+      "Balanced",
+      "Powerful",
+      "Stocky",
+      "Rangy",
+      "Athletic",
+      "Towering"
+    ]
+  },
+  "weights": {
+    "shape": [
+      18,
+      14,
+      19,
+      15,
+      11,
+      11,
+      12
+    ],
+    "features": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "style": [
+      2,
+      4,
+      3,
+      8,
+      4,
+      10,
+      11,
+      12,
+      23,
+      13,
+      10
+    ],
+    "skin": [
+      6,
+      7,
+      9,
+      10,
+      9,
+      10,
+      10,
+      9,
+      8,
+      8,
+      7,
+      7
+    ],
+    "beard": [
+      100,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "natural": [
+      24,
+      19,
+      14,
+      12,
+      6,
+      4,
+      7,
+      7,
+      4,
+      3
+    ],
+    "dye": [
+      88,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "mood": [
+      31,
+      39,
+      24,
+      6
+    ]
+  },
+  "buildByRole": {
+    "GK": [
+      1,
+      4,
+      10,
+      13,
+      5,
+      24,
+      16,
+      27
+    ],
+    "DEF": [
+      6,
+      5,
+      14,
+      20,
+      14,
+      9,
+      15,
+      17
+    ],
+    "MID": [
+      17,
+      16,
+      21,
+      9,
+      8,
+      10,
+      16,
+      3
+    ],
+    "FWD": [
+      14,
+      12,
+      13,
+      14,
+      6,
+      14,
+      18,
+      9
+    ]
+  },
+  "bodies": {
+    "Compact": {
+      "Height": -95,
+      "Build": 24,
+      "Shoulder width": -30,
+      "Muscularity": 35
+    },
+    "Lean": {
+      "Height": -33,
+      "Build": -88,
+      "Shoulder width": -60,
+      "Muscularity": -48
+    },
+    "Balanced": {
+      "Height": 0,
+      "Build": 0,
+      "Shoulder width": 0,
+      "Muscularity": 0
+    },
+    "Powerful": {
+      "Height": 5,
+      "Build": 28,
+      "Shoulder width": 91,
+      "Muscularity": 100
+    },
+    "Stocky": {
+      "Height": -58,
+      "Build": 98,
+      "Shoulder width": 68,
+      "Muscularity": 25
+    },
+    "Rangy": {
+      "Height": 99,
+      "Build": -83,
+      "Shoulder width": -31,
+      "Muscularity": -30
+    },
+    "Athletic": {
+      "Height": 54,
+      "Build": -16,
+      "Shoulder width": 50,
+      "Muscularity": 67
+    },
+    "Towering": {
+      "Height": 100,
+      "Build": 64,
+      "Shoulder width": 96,
+      "Muscularity": 88
+    }
+  },
+  "colours": [
+    "Ink black",
+    "Espresso",
+    "Chestnut",
+    "Walnut",
+    "Auburn",
+    "Copper",
+    "Dark blond",
+    "Honey blond",
+    "Platinum",
+    "Silver",
+    "Coral",
+    "Amber",
+    "Teal",
+    "Cobalt",
+    "Violet",
+    "Rose"
+  ],
+  "pairs": {
+    "Build": [
+      "Body_Build_Min",
+      "Body_Build_Max"
+    ],
+    "Shoulder width": [
+      "Body_ShoulderWidth_Min",
+      "Body_ShoulderWidth_Max"
+    ],
+    "Muscularity": [
+      "Body_Muscularity_Min",
+      "Body_Muscularity_Max"
+    ]
+  },
+  "shapeWeights": [
+    {},
+    {
+      "FaceShape_02_Round": 1
+    },
+    {
+      "FaceShape_03_Square": 1
+    },
+    {
+      "FaceShape_04_Oblong": 1
+    },
+    {
+      "FaceShape_05_Diamond": 1
+    },
+    {
+      "FaceShape_06_Heart": 1
+    },
+    {
+      "FaceShape_07_Triangle": 1
+    }
+  ],
+  "featureWeights": [
+    {},
+    {
+      "Feature_NoseWidth_Max": 0.828,
+      "Feature_EyeAperture_Max": 0.1044,
+      "Feature_LipFullness_Max": 0.855,
+      "Feature_MouthWidth_Max": 0.198
+    },
+    {
+      "Feature_NoseWidth_Min": 0.8464,
+      "Feature_NoseProfile_Max": 0.3864,
+      "Feature_BrowAngle_Min": 0.162,
+      "Feature_MouthWidth_Min": 0.342
+    },
+    {
+      "Feature_NoseWidth_Max": 0.7636,
+      "Feature_NoseLength_Min": 0.782,
+      "Feature_NoseProfile_Min": 0.69,
+      "Feature_BrowThickness_Min": 0.1215
+    },
+    {
+      "Feature_NoseProfile_Max": 0.2576,
+      "Feature_EyeAperture_Min": 0.2175,
+      "Feature_EyeDepth_Max": 0.8265,
+      "Feature_BrowThickness_Max": 0.0972,
+      "Feature_BrowAngle_Min": 0.2025
+    },
+    {
+      "Feature_EyeSize_Max": 0.435,
+      "Feature_EyeSpacing_Max": 0.8004,
+      "Feature_EyeAperture_Max": 0.3045,
+      "Feature_BrowAngle_Min": 0.2835
+    },
+    {
+      "Feature_NoseLength_Max": 0.414,
+      "Feature_EyeSize_Min": 0.2175,
+      "Feature_EyeAperture_Min": 0.8265,
+      "Feature_BrowAngle_Max": 0.3078
+    },
+    {
+      "Feature_NoseLength_Max": 0.3864,
+      "Feature_BrowAngle_Min": 0.1458,
+      "Feature_LipFullness_Max": 0.225,
+      "Feature_MouthWidth_Min": 0.342,
+      "Feature_Cheekbone_Max": 0.855
+    },
+    {
+      "Feature_NoseProfile_Max": 0.29808,
+      "Feature_EyeAperture_Min": 0.21141,
+      "Feature_BrowThickness_Max": 0.6233,
+      "Feature_BrowAngle_Max": 0.39366
+    },
+    {
+      "Feature_NoseWidth_Min": 0.184,
+      "Feature_BrowAngle_Min": 0.2835,
+      "Feature_LipFullness_Min": 0.855,
+      "Feature_MouthWidth_Max": 0.54
+    }
+  ],
+  "armOffset": 0.018
+}
