@@ -150,7 +150,8 @@ describe("Inside the Dugout read model", () => {
         and exists (select 1 from tactical_revisions v where v.fixture_id = f.id and v.team_id = t.id and v.status = 'valid')
       order by t.slug, f.round desc limit 2`;
     expect(picked).toHaveLength(2);
-    const [one, two] = picked as [(typeof picked)[number], (typeof picked)[number]];
+    const one = picked[0]!;
+    const two = picked[1]!;
     const fail = async (p: typeof one, error: string) => {
       await t.db`update agent_runs set status = 'failed', error = ${error} where id = ${p.id}`;
       return p.fixture_id;
