@@ -130,6 +130,7 @@ export function YourClub({
   nextStories = {},
   reasons,
   moments = {},
+  hero = null,
 }: {
   teams: Team[];
   fixtures: FixtureView[];
@@ -143,6 +144,8 @@ export function YourClub({
   reasons?: Record<string, string>;
   /** Each club's latest meaningful moment (spotlight/1), by team id. */
   moments?: Record<string, Spotlight | null>;
+  /** The homepage's own lead moment, so this panel doesn't repeat it when there's news to add. */
+  hero?: Pick<Spotlight, "matchId" | "player"> | null;
 }) {
   const { slug, known, follow, unfollow } = useFollowedClub(teams);
   const [picking, setPicking] = useState(false);
@@ -212,7 +215,11 @@ export function YourClub({
     .filter((l) => l.kind !== "fixture" && l.kind !== "tactics")
     .slice(0, 2);
   const countdown = next && now !== null ? untilKickoff(next.scheduledAt, now) : null;
-  const moment = moments[team.id] ?? null;
+  // The club's latest moment, unless it's the hero already leading the page and the club has a next
+  // match to look ahead to: then the panel opens with what comes next instead of repeating it.
+  const own = moments[team.id] ?? null;
+  const repeatsHero = !!own && !!hero && isSameMoment(own, hero) && !!next;
+  const moment = repeatsHero ? null : own;
 
   return (
     <Panel
@@ -248,6 +255,11 @@ export function YourClub({
       {update?.kind === "new-season" && (
         <p className="mb-4 rounded-xl bg-lavender/60 p-3 text-sm" data-testid="catch-up">
           A new season has started since your last visit. {team.name} start again from zero.
+        </p>
+      )}
+      {repeatsHero && (
+        <p className="mb-4 text-sm text-muted-text" data-testid="club-moment-above">
+          {own!.player.name}'s moment leads the page above. Here's what comes next for {team.name}.
         </p>
       )}
       {moment && (
@@ -398,4 +410,9 @@ export function YourClub({
       )}
     </Panel>
   );
+}
+
+/** The same match and player: the club's moment is the one already leading the homepage. */
+export function isSameMoment(a: Pick<Spotlight, "matchId" | "player">, b: Pick<Spotlight, "matchId" | "player">) {
+  return a.player.id === b.player.id && (a.matchId ?? null) === (b.matchId ?? null);
 }

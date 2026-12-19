@@ -333,7 +333,16 @@ export const ArticleCardView = Article.pick({
   topic: true,
   priority: true,
   publishedAt: true,
-}).extend({ author: EditorialAgent.pick({ slug: true, name: true, role: true, avatar: true }) });
+}).extend({
+  author: EditorialAgent.pick({ slug: true, name: true, role: true, avatar: true }),
+  /**
+   * The round the piece belongs to: its fixture's round, else the latest round completed when it
+   * was published (null before any). Lets a reader see how current an analysis is.
+   */
+  round: z.number().int().positive().nullable().optional(),
+  /** Rounds completed in its season since it was published: 0 while it's still the latest. */
+  roundsSince: z.number().int().nonnegative().optional(),
+});
 export const ArticleListResponse = z.object({ items: z.array(ArticleCardView), total: z.number().int() });
 export const ArticleDetailResponse = z.object({
   article: Article,
