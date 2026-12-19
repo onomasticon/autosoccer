@@ -110,6 +110,28 @@ export const PlayerProfileResponse = z.object({
   next: SpotlightNext.nullable(),
   /** The player's completed transfers, newest first: both clubs, the fee and each manager's reason. */
   transfers: z.array(DealView).optional(),
+  /**
+   * How the player joined the league (#140), from the dated contract that first brought them in:
+   * signed by a club's manager (its public reason), or assigned by the league's safety net. Null for
+   * players who predate contracts (the original league's squads).
+   */
+  origin: z
+    .object({
+      via: z.enum(["signed", "safety_net", "free_agent", "transfer"]),
+      team: Team,
+      season: z.object({ slug: z.string(), name: z.string() }),
+      at: z.string(),
+      wagePerSeason: z.number().int().nonnegative(),
+      years: z.number().int().positive(),
+      /** The manager's recorded reason for the offer, when one was made (none for the safety net). */
+      reason: z.string().nullable(),
+      /** The player's first goal for that club, from the match record. */
+      firstGoal: z
+        .object({ matchId: z.string(), season: z.string(), round: z.number().int().positive(), opponent: z.string() })
+        .nullable(),
+    })
+    .nullable()
+    .optional(),
 });
 export type PlayerProfileResponse = z.infer<typeof PlayerProfileResponse>;
 

@@ -297,6 +297,7 @@ export async function playerProfile(db: Db, playerId: string): Promise<PlayerPro
     allTime: { goals: mine.goals, starts: mine.starts, rank },
     distinctions,
     recent,
+    origin: await playerOrigin(db, p.id, teams),
     transfers: (await completedDeals(db, { playerId: p.id })).map(({ settledAt: _s, ...d }) => ({
       ...d,
       season: { slug: d.season.slug, name: d.season.name },
@@ -307,3 +308,69 @@ export async function playerProfile(db: Db, playerId: string): Promise<PlayerPro
 }
 
 const possessiveTeam = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
+
+/**
+ * How a player joined the league (#140): the first contract that brought them in, its terms, the
+ * manager's public reason for the offer (the signed offer's), and their first goal for that club.
+ * Public settlement data only; null for players from before contracts (no such record).
+ */
+export async function playerOrigin(
+  db: Db,
+  playerId: string,
+  teams: Map<string, Team>,
+): Promise<NonNullable<PlayerProfileResponse["origin"]> | null> {
+  const [c] = await db<
+    {
+      team_id: string;
+      season_id: string;
+      slug: string;
+      name: string;
+      via: string;
+      wage_per_season: string | number;
+      starts_season: number;
+      ends_season: number;
+      created_at: Date;
+    }[]
+  >`
+    select c.team_id, c.season_id, s.slug, s.name, c.via, c.wage_per_season, c.starts_season, c.ends_season, c.created_at
+    from player_contracts c join seasons s on s.id = c.season_id
+    where c.player_id = ${playerId} and c.via in ('recruitment', 'free_agent', 'transfer', 'safety_net')
+    order by c.created_at, c.id limit 1`;
+  if (!c) return null;
+  const team = teams.get(c.team_id);
+  if (!team) return null;
+  const [offer] =
+    c.via === "safety_net"
+      ? []
+      : await db<{ reason: string; kind: string }[]>`
+          select o.reason, w.kind from free_agent_offers o join market_windows w on w.id = o.window_id
+          where o.player_id = ${playerId} and o.team_id = ${c.team_id} and o.outcome = 'signed' and w.season_id = ${c.season_id}
+          order by o.submitted_at desc limit 1`;
+  // The inaugural recruitment signs on free-agency terms; its window says it was the recruitment.
+  const via =
+    c.via === "recruitment" || offer?.kind === "recruitment"
+      ? "signed"
+      : (c.via as "safety_net" | "free_agent" | "transfer");
+  const [goal] = await db<{ match_id: string; season: string; round: number; opponent: string }[]>`
+    select m.id as match_id, s.name as season, f.round,
+      (select t.name from teams t where t.id = case when f.home_team_id = ${c.team_id}::uuid then f.away_team_id else f.home_team_id end) as opponent
+    from matches m join fixtures f on f.id = m.fixture_id join seasons s on s.id = f.season_id
+    cross join lateral jsonb_array_elements(m.events) g
+    where m.status = 'completed' and g->>'type' = 'goal' and g->>'scorerId' = ${playerId}
+      and coalesce((g->>'ownGoal')::boolean, false) = false
+      and (case when g->>'side' = 'away' then f.away_team_id else f.home_team_id end) = ${c.team_id}
+      and m.completed_at >= ${c.created_at}
+    order by m.completed_at, (g->>'tick')::int limit 1`;
+  return {
+    via,
+    team,
+    season: { slug: c.slug, name: c.name },
+    at: c.created_at.toISOString(),
+    wagePerSeason: Number(c.wage_per_season),
+    years: c.ends_season - c.starts_season + 1,
+    reason: offer?.reason ?? null,
+    firstGoal: goal
+      ? { matchId: goal.match_id, season: goal.season, round: goal.round, opponent: goal.opponent }
+      : null,
+  };
+}
