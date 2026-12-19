@@ -6,7 +6,17 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/build", "!**/.react-router", "!vendor", "!**/*.gen.*", "!docs/**/*.json", "!**/*.css"]
+    "includes": [
+      "**",
+      "!**/build",
+      "!**/.react-router",
+      "!vendor",
+      "!**/*.gen.*",
+      "!docs/**/*.json",
+      "!**/*.css",
+      "!packages/characters/assets",
+      "!packages/characters/reference/*.mjs"
+    ]
   },
   "formatter": {
     "enabled": true,

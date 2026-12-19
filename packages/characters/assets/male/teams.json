@@ -1,0 +1,2839 @@
+{
+  "harbour": [
+    {
+      "slot": 1,
+      "seed": "harbour/01",
+      "role": "GK",
+      "shape": "Oblong",
+      "features": "Broad, short nose",
+      "hairStyle": "Side sweep",
+      "hairColour": "Walnut",
+      "facialHair": "Stubble",
+      "expression": "Focused",
+      "intensity": 0.31,
+      "bodyPreset": "Stocky",
+      "properties": {
+        "Hair style": 3,
+        "Skin tone": 9,
+        "Hair colour": 4,
+        "Brow colour": 0,
+        "Facial hair": 1,
+        "Beard colour": 0,
+        "Height": -0.63,
+        "Build": 0.89,
+        "Shoulder width": 0.65,
+        "Muscularity": 0.18
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_NoseWidth_Max": 0.83,
+        "Feature_NoseLength_Min": 0.85,
+        "Feature_NoseProfile_Min": 0.75,
+        "Feature_BrowThickness_Min": 0.15,
+        "Expr_Focused": 0.31
+      },
+      "runtimeBody": {
+        "rootScale": 0.937,
+        "armLocalYDelta": 0.01365,
+        "weights": {
+          "Body_Build_Max": 0.89,
+          "Body_ShoulderWidth_Max": 0.65,
+          "Body_Muscularity_Max": 0.18
+        }
+      }
+    },
+    {
+      "slot": 2,
+      "seed": "harbour/02",
+      "role": "DEF",
+      "shape": "Oblong",
+      "features": "Wide-set eyes",
+      "hairStyle": "Bald",
+      "hairColour": "Espresso",
+      "facialHair": "Full beard",
+      "expression": "Happy",
+      "intensity": 0.37,
+      "bodyPreset": "Stocky",
+      "properties": {
+        "Hair style": 0,
+        "Skin tone": 4,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 7,
+        "Beard colour": 0,
+        "Height": -0.59,
+        "Build": 1.0,
+        "Shoulder width": 0.59,
+        "Muscularity": 0.2
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_EyeSize_Max": 0.5,
+        "Feature_EyeSpacing_Max": 0.92,
+        "Feature_EyeAperture_Max": 0.35,
+        "Feature_BrowAngle_Min": 0.35,
+        "Expr_Happy": 0.37
+      },
+      "runtimeBody": {
+        "rootScale": 0.941,
+        "armLocalYDelta": 0.01239,
+        "weights": {
+          "Body_Build_Max": 1.0,
+          "Body_ShoulderWidth_Max": 0.59,
+          "Body_Muscularity_Max": 0.2
+        }
+      }
+    },
+    {
+      "slot": 3,
+      "seed": "harbour/03",
+      "role": "DEF",
+      "shape": "Oblong",
+      "features": "Wide nose / full lips",
+      "hairStyle": "Top knot",
+      "hairColour": "Chestnut",
+      "facialHair": "Clean-shaven",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Stocky",
+      "properties": {
+        "Hair style": 9,
+        "Skin tone": 3,
+        "Hair colour": 3,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": -0.56,
+        "Build": 0.91,
+        "Shoulder width": 0.63,
+        "Muscularity": 0.29
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_NoseWidth_Max": 0.9,
+        "Feature_EyeAperture_Max": 0.12,
+        "Feature_LipFullness_Max": 0.95,
+        "Feature_MouthWidth_Max": 0.22
+      },
+      "runtimeBody": {
+        "rootScale": 0.944,
+        "armLocalYDelta": 0.01323,
+        "weights": {
+          "Body_Build_Max": 0.91,
+          "Body_ShoulderWidth_Max": 0.63,
+          "Body_Muscularity_Max": 0.29
+        }
+      }
+    },
+    {
+      "slot": 4,
+      "seed": "harbour/04",
+      "role": "DEF",
+      "shape": "Square",
+      "features": "Narrow nose",
+      "hairStyle": "Bald",
+      "hairColour": "Copper",
+      "facialHair": "Circle beard",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Towering",
+      "properties": {
+        "Hair style": 0,
+        "Skin tone": 12,
+        "Hair colour": 6,
+        "Brow colour": 0,
+        "Facial hair": 5,
+        "Beard colour": 0,
+        "Height": 0.91,
+        "Build": 0.67,
+        "Shoulder width": 1.0,
+        "Muscularity": 0.79
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseWidth_Min": 0.92,
+        "Feature_NoseProfile_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.2,
+        "Feature_MouthWidth_Min": 0.38
+      },
+      "runtimeBody": {
+        "rootScale": 1.091,
+        "armLocalYDelta": 0.021,
+        "weights": {
+          "Body_Build_Max": 0.67,
+          "Body_ShoulderWidth_Max": 1.0,
+          "Body_Muscularity_Max": 0.79
+        }
+      }
+    },
+    {
+      "slot": 5,
+      "seed": "harbour/05",
+      "role": "DEF",
+      "shape": "Square",
+      "features": "Default",
+      "hairStyle": "Cornrows",
+      "hairColour": "Dark blond",
+      "facialHair": "Circle beard",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Athletic",
+      "properties": {
+        "Hair style": 6,
+        "Skin tone": 11,
+        "Hair colour": 7,
+        "Brow colour": 0,
+        "Facial hair": 5,
+        "Beard colour": 0,
+        "Height": 0.52,
+        "Build": -0.12,
+        "Shoulder width": 0.55,
+        "Muscularity": 0.67
+      },
+      "weights": {
+        "FaceShape_03_Square": 1
+      },
+      "runtimeBody": {
+        "rootScale": 1.052,
+        "armLocalYDelta": 0.01155,
+        "weights": {
+          "Body_Build_Min": 0.12,
+          "Body_ShoulderWidth_Max": 0.55,
+          "Body_Muscularity_Max": 0.67
+        }
+      }
+    },
+    {
+      "slot": 6,
+      "seed": "harbour/06",
+      "role": "MID",
+      "shape": "Triangle",
+      "features": "Heavy brow",
+      "hairStyle": "Textured fade",
+      "hairColour": "Auburn",
+      "facialHair": "Short boxed",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 4,
+        "Skin tone": 9,
+        "Hair colour": 5,
+        "Brow colour": 0,
+        "Facial hair": 6,
+        "Beard colour": 0,
+        "Height": 0.11,
+        "Build": 0.25,
+        "Shoulder width": 0.9,
+        "Muscularity": 0.97
+      },
+      "weights": {
+        "FaceShape_07_Triangle": 1,
+        "Feature_NoseProfile_Max": 0.32400000000000007,
+        "Feature_EyeAperture_Min": 0.243,
+        "Feature_BrowThickness_Max": 0.7695,
+        "Feature_BrowAngle_Max": 0.486
+      },
+      "runtimeBody": {
+        "rootScale": 1.011,
+        "armLocalYDelta": 0.0189,
+        "weights": {
+          "Body_Build_Max": 0.25,
+          "Body_ShoulderWidth_Max": 0.9,
+          "Body_Muscularity_Max": 0.97
+        }
+      }
+    },
+    {
+      "slot": 7,
+      "seed": "harbour/07",
+      "role": "MID",
+      "shape": "Oblong",
+      "features": "Thin lips",
+      "hairStyle": "Textured fade",
+      "hairColour": "Espresso",
+      "facialHair": "Clean-shaven",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Athletic",
+      "properties": {
+        "Hair style": 4,
+        "Skin tone": 7,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 0.57,
+        "Build": -0.23,
+        "Shoulder width": 0.44,
+        "Muscularity": 0.6
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_NoseWidth_Min": 0.2,
+        "Feature_BrowAngle_Min": 0.35,
+        "Feature_LipFullness_Min": 0.95,
+        "Feature_MouthWidth_Max": 0.6
+      },
+      "runtimeBody": {
+        "rootScale": 1.057,
+        "armLocalYDelta": 0.00924,
+        "weights": {
+          "Body_Build_Min": 0.23,
+          "Body_ShoulderWidth_Max": 0.44,
+          "Body_Muscularity_Max": 0.6
+        }
+      }
+    },
+    {
+      "slot": 8,
+      "seed": "harbour/08",
+      "role": "MID",
+      "shape": "Square",
+      "features": "Broad, short nose",
+      "hairStyle": "High ponytail",
+      "hairColour": "Espresso",
+      "facialHair": "Full beard",
+      "expression": "Confident",
+      "intensity": 0.42,
+      "bodyPreset": "Balanced",
+      "properties": {
+        "Hair style": 8,
+        "Skin tone": 4,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 7,
+        "Beard colour": 0,
+        "Height": -0.01,
+        "Build": 0.04,
+        "Shoulder width": -0.02,
+        "Muscularity": 0.08
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseWidth_Max": 0.83,
+        "Feature_NoseLength_Min": 0.85,
+        "Feature_NoseProfile_Min": 0.75,
+        "Feature_BrowThickness_Min": 0.15,
+        "Expr_Confident": 0.42
+      },
+      "runtimeBody": {
+        "rootScale": 0.999,
+        "armLocalYDelta": -0.00042,
+        "weights": {
+          "Body_Build_Max": 0.04,
+          "Body_ShoulderWidth_Min": 0.02,
+          "Body_Muscularity_Max": 0.08
+        }
+      }
+    },
+    {
+      "slot": 9,
+      "seed": "harbour/09",
+      "role": "FWD",
+      "shape": "Round",
+      "features": "Wide nose / full lips",
+      "hairStyle": "Cornrows",
+      "hairColour": "Auburn",
+      "facialHair": "Stubble",
+      "expression": "Happy",
+      "intensity": 0.25,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 6,
+        "Skin tone": 7,
+        "Hair colour": 5,
+        "Brow colour": 0,
+        "Facial hair": 1,
+        "Beard colour": 0,
+        "Height": 0.12,
+        "Build": 0.35,
+        "Shoulder width": 0.84,
+        "Muscularity": 1.0
+      },
+      "weights": {
+        "FaceShape_02_Round": 1,
+        "Feature_NoseWidth_Max": 0.9,
+        "Feature_EyeAperture_Max": 0.12,
+        "Feature_LipFullness_Max": 0.95,
+        "Feature_MouthWidth_Max": 0.22,
+        "Expr_Happy": 0.25
+      },
+      "runtimeBody": {
+        "rootScale": 1.012,
+        "armLocalYDelta": 0.01764,
+        "weights": {
+          "Body_Build_Max": 0.35,
+          "Body_ShoulderWidth_Max": 0.84,
+          "Body_Muscularity_Max": 1.0
+        }
+      }
+    },
+    {
+      "slot": 10,
+      "seed": "harbour/10",
+      "role": "FWD",
+      "shape": "Oval",
+      "features": "Wide-set eyes",
+      "hairStyle": "Textured fade",
+      "hairColour": "Ink black",
+      "facialHair": "Stubble",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 4,
+        "Skin tone": 8,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 1,
+        "Beard colour": 0,
+        "Height": 0.13,
+        "Build": 0.29,
+        "Shoulder width": 0.99,
+        "Muscularity": 0.96
+      },
+      "weights": {
+        "Feature_EyeSize_Max": 0.5,
+        "Feature_EyeSpacing_Max": 0.92,
+        "Feature_EyeAperture_Max": 0.35,
+        "Feature_BrowAngle_Min": 0.35
+      },
+      "runtimeBody": {
+        "rootScale": 1.013,
+        "armLocalYDelta": 0.02079,
+        "weights": {
+          "Body_Build_Max": 0.29,
+          "Body_ShoulderWidth_Max": 0.99,
+          "Body_Muscularity_Max": 0.96
+        }
+      }
+    },
+    {
+      "slot": 11,
+      "seed": "harbour/11",
+      "role": "FWD",
+      "shape": "Oblong",
+      "features": "Wide-set eyes",
+      "hairStyle": "Top knot",
+      "hairColour": "Violet",
+      "facialHair": "Stubble",
+      "expression": "Confident",
+      "intensity": 0.71,
+      "bodyPreset": "Balanced",
+      "properties": {
+        "Hair style": 9,
+        "Skin tone": 6,
+        "Hair colour": 15,
+        "Brow colour": 9,
+        "Facial hair": 1,
+        "Beard colour": 0,
+        "Height": 0.06,
+        "Build": -0.09,
+        "Shoulder width": -0.09,
+        "Muscularity": -0.07
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_EyeSize_Max": 0.5,
+        "Feature_EyeSpacing_Max": 0.92,
+        "Feature_EyeAperture_Max": 0.35,
+        "Feature_BrowAngle_Min": 0.35,
+        "Expr_Confident": 0.71
+      },
+      "runtimeBody": {
+        "rootScale": 1.006,
+        "armLocalYDelta": -0.00189,
+        "weights": {
+          "Body_Build_Min": 0.09,
+          "Body_ShoulderWidth_Min": 0.09,
+          "Body_Muscularity_Min": 0.07
+        }
+      }
+    },
+    {
+      "slot": 12,
+      "seed": "harbour/12",
+      "role": "GK",
+      "shape": "Square",
+      "features": "Thin lips",
+      "hairStyle": "High ponytail",
+      "hairColour": "Espresso",
+      "facialHair": "Stubble",
+      "expression": "Happy",
+      "intensity": 0.41,
+      "bodyPreset": "Rangy",
+      "properties": {
+        "Hair style": 8,
+        "Skin tone": 1,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 1,
+        "Beard colour": 0,
+        "Height": 0.96,
+        "Build": -0.86,
+        "Shoulder width": -0.39,
+        "Muscularity": -0.38
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseWidth_Min": 0.2,
+        "Feature_BrowAngle_Min": 0.35,
+        "Feature_LipFullness_Min": 0.95,
+        "Feature_MouthWidth_Max": 0.6,
+        "Expr_Happy": 0.41
+      },
+      "runtimeBody": {
+        "rootScale": 1.096,
+        "armLocalYDelta": -0.00819,
+        "weights": {
+          "Body_Build_Min": 0.86,
+          "Body_ShoulderWidth_Min": 0.39,
+          "Body_Muscularity_Min": 0.38
+        }
+      }
+    },
+    {
+      "slot": 13,
+      "seed": "harbour/13",
+      "role": "DEF",
+      "shape": "Oval",
+      "features": "Thin lips",
+      "hairStyle": "High ponytail",
+      "hairColour": "Ink black",
+      "facialHair": "Clean-shaven",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Lean",
+      "properties": {
+        "Hair style": 8,
+        "Skin tone": 12,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": -0.26,
+        "Build": -0.96,
+        "Shoulder width": -0.58,
+        "Muscularity": -0.55
+      },
+      "weights": {
+        "Feature_NoseWidth_Min": 0.2,
+        "Feature_BrowAngle_Min": 0.35,
+        "Feature_LipFullness_Min": 0.95,
+        "Feature_MouthWidth_Max": 0.6
+      },
+      "runtimeBody": {
+        "rootScale": 0.974,
+        "armLocalYDelta": -0.01218,
+        "weights": {
+          "Body_Build_Min": 0.96,
+          "Body_ShoulderWidth_Min": 0.58,
+          "Body_Muscularity_Min": 0.55
+        }
+      }
+    },
+    {
+      "slot": 14,
+      "seed": "harbour/14",
+      "role": "DEF",
+      "shape": "Square",
+      "features": "Narrow nose",
+      "hairStyle": "Tied locs",
+      "hairColour": "Espresso",
+      "facialHair": "Short boxed",
+      "expression": "Happy",
+      "intensity": 0.55,
+      "bodyPreset": "Towering",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 9,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 6,
+        "Beard colour": 0,
+        "Height": 0.92,
+        "Build": 0.64,
+        "Shoulder width": 0.88,
+        "Muscularity": 0.9
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseWidth_Min": 0.92,
+        "Feature_NoseProfile_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.2,
+        "Feature_MouthWidth_Min": 0.38,
+        "Expr_Happy": 0.55
+      },
+      "runtimeBody": {
+        "rootScale": 1.092,
+        "armLocalYDelta": 0.01848,
+        "weights": {
+          "Body_Build_Max": 0.64,
+          "Body_ShoulderWidth_Max": 0.88,
+          "Body_Muscularity_Max": 0.9
+        }
+      }
+    },
+    {
+      "slot": 15,
+      "seed": "harbour/15",
+      "role": "DEF",
+      "shape": "Oval",
+      "features": "Thin lips",
+      "hairStyle": "Buzz cut",
+      "hairColour": "Ink black",
+      "facialHair": "Beardstache",
+      "expression": "Confident",
+      "intensity": 0.57,
+      "bodyPreset": "Towering",
+      "properties": {
+        "Hair style": 2,
+        "Skin tone": 6,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 9,
+        "Beard colour": 0,
+        "Height": 1.0,
+        "Build": 0.55,
+        "Shoulder width": 0.88,
+        "Muscularity": 0.89
+      },
+      "weights": {
+        "Feature_NoseWidth_Min": 0.2,
+        "Feature_BrowAngle_Min": 0.35,
+        "Feature_LipFullness_Min": 0.95,
+        "Feature_MouthWidth_Max": 0.6,
+        "Expr_Confident": 0.57
+      },
+      "runtimeBody": {
+        "rootScale": 1.1,
+        "armLocalYDelta": 0.01848,
+        "weights": {
+          "Body_Build_Max": 0.55,
+          "Body_ShoulderWidth_Max": 0.88,
+          "Body_Muscularity_Max": 0.89
+        }
+      }
+    },
+    {
+      "slot": 16,
+      "seed": "harbour/16",
+      "role": "MID",
+      "shape": "Triangle",
+      "features": "Deep-set eyes",
+      "hairStyle": "Top knot",
+      "hairColour": "Coral",
+      "facialHair": "Clean-shaven",
+      "expression": "Confident",
+      "intensity": 0.44,
+      "bodyPreset": "Lean",
+      "properties": {
+        "Hair style": 9,
+        "Skin tone": 1,
+        "Hair colour": 11,
+        "Brow colour": 7,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": -0.34,
+        "Build": -0.9,
+        "Shoulder width": -0.6,
+        "Muscularity": -0.51
+      },
+      "weights": {
+        "FaceShape_07_Triangle": 1,
+        "Feature_NoseProfile_Max": 0.28,
+        "Feature_EyeAperture_Min": 0.25,
+        "Feature_EyeDepth_Max": 0.95,
+        "Feature_BrowThickness_Max": 0.12,
+        "Feature_BrowAngle_Min": 0.25,
+        "Expr_Confident": 0.44
+      },
+      "runtimeBody": {
+        "rootScale": 0.966,
+        "armLocalYDelta": -0.0126,
+        "weights": {
+          "Body_Build_Min": 0.9,
+          "Body_ShoulderWidth_Min": 0.6,
+          "Body_Muscularity_Min": 0.51
+        }
+      }
+    },
+    {
+      "slot": 17,
+      "seed": "harbour/17",
+      "role": "MID",
+      "shape": "Triangle",
+      "features": "Broad, short nose",
+      "hairStyle": "Buzz cut",
+      "hairColour": "Espresso",
+      "facialHair": "Stubble",
+      "expression": "Confident",
+      "intensity": 0.52,
+      "bodyPreset": "Lean",
+      "properties": {
+        "Hair style": 2,
+        "Skin tone": 12,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 1,
+        "Beard colour": 0,
+        "Height": -0.42,
+        "Build": -0.88,
+        "Shoulder width": -0.5,
+        "Muscularity": -0.46
+      },
+      "weights": {
+        "FaceShape_07_Triangle": 1,
+        "Feature_NoseWidth_Max": 0.83,
+        "Feature_NoseLength_Min": 0.85,
+        "Feature_NoseProfile_Min": 0.75,
+        "Feature_BrowThickness_Min": 0.15,
+        "Expr_Confident": 0.52
+      },
+      "runtimeBody": {
+        "rootScale": 0.958,
+        "armLocalYDelta": -0.0105,
+        "weights": {
+          "Body_Build_Min": 0.88,
+          "Body_ShoulderWidth_Min": 0.5,
+          "Body_Muscularity_Min": 0.46
+        }
+      }
+    },
+    {
+      "slot": 18,
+      "seed": "harbour/18",
+      "role": "MID",
+      "shape": "Oval",
+      "features": "Broad, short nose",
+      "hairStyle": "Tied locs",
+      "hairColour": "Ink black",
+      "facialHair": "Ducktail",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Compact",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 3,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 8,
+        "Beard colour": 0,
+        "Height": -0.87,
+        "Build": 0.14,
+        "Shoulder width": -0.34,
+        "Muscularity": 0.33
+      },
+      "weights": {
+        "Feature_NoseWidth_Max": 0.83,
+        "Feature_NoseLength_Min": 0.85,
+        "Feature_NoseProfile_Min": 0.75,
+        "Feature_BrowThickness_Min": 0.15
+      },
+      "runtimeBody": {
+        "rootScale": 0.913,
+        "armLocalYDelta": -0.00714,
+        "weights": {
+          "Body_Build_Max": 0.14,
+          "Body_ShoulderWidth_Min": 0.34,
+          "Body_Muscularity_Max": 0.33
+        }
+      }
+    },
+    {
+      "slot": 19,
+      "seed": "harbour/19",
+      "role": "FWD",
+      "shape": "Round",
+      "features": "Default",
+      "hairStyle": "Tied locs",
+      "hairColour": "Auburn",
+      "facialHair": "Ducktail",
+      "expression": "Happy",
+      "intensity": 0.56,
+      "bodyPreset": "Balanced",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 8,
+        "Hair colour": 5,
+        "Brow colour": 0,
+        "Facial hair": 8,
+        "Beard colour": 0,
+        "Height": -0.01,
+        "Build": -0.02,
+        "Shoulder width": -0.07,
+        "Muscularity": -0.02
+      },
+      "weights": {
+        "FaceShape_02_Round": 1,
+        "Expr_Happy": 0.56
+      },
+      "runtimeBody": {
+        "rootScale": 0.999,
+        "armLocalYDelta": -0.00147,
+        "weights": {
+          "Body_Build_Min": 0.02,
+          "Body_ShoulderWidth_Min": 0.07,
+          "Body_Muscularity_Min": 0.02
+        }
+      }
+    },
+    {
+      "slot": 20,
+      "seed": "harbour/20",
+      "role": "GK",
+      "shape": "Oval",
+      "features": "Narrow eyes",
+      "hairStyle": "Side sweep",
+      "hairColour": "Copper",
+      "facialHair": "Full beard",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Towering",
+      "properties": {
+        "Hair style": 3,
+        "Skin tone": 6,
+        "Hair colour": 6,
+        "Brow colour": 0,
+        "Facial hair": 7,
+        "Beard colour": 0,
+        "Height": 0.92,
+        "Build": 0.67,
+        "Shoulder width": 0.95,
+        "Muscularity": 0.81
+      },
+      "weights": {
+        "Feature_NoseLength_Max": 0.45,
+        "Feature_EyeSize_Min": 0.25,
+        "Feature_EyeAperture_Min": 0.95,
+        "Feature_BrowAngle_Max": 0.38
+      },
+      "runtimeBody": {
+        "rootScale": 1.092,
+        "armLocalYDelta": 0.01995,
+        "weights": {
+          "Body_Build_Max": 0.67,
+          "Body_ShoulderWidth_Max": 0.95,
+          "Body_Muscularity_Max": 0.81
+        }
+      }
+    },
+    {
+      "slot": 21,
+      "seed": "harbour/21",
+      "role": "DEF",
+      "shape": "Heart",
+      "features": "Broad, short nose",
+      "hairStyle": "Side sweep",
+      "hairColour": "Honey blond",
+      "facialHair": "Circle beard",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Stocky",
+      "properties": {
+        "Hair style": 3,
+        "Skin tone": 5,
+        "Hair colour": 8,
+        "Brow colour": 0,
+        "Facial hair": 5,
+        "Beard colour": 0,
+        "Height": -0.54,
+        "Build": 1.0,
+        "Shoulder width": 0.69,
+        "Muscularity": 0.27
+      },
+      "weights": {
+        "FaceShape_06_Heart": 1,
+        "Feature_NoseWidth_Max": 0.83,
+        "Feature_NoseLength_Min": 0.85,
+        "Feature_NoseProfile_Min": 0.75,
+        "Feature_BrowThickness_Min": 0.15
+      },
+      "runtimeBody": {
+        "rootScale": 0.946,
+        "armLocalYDelta": 0.01449,
+        "weights": {
+          "Body_Build_Max": 1.0,
+          "Body_ShoulderWidth_Max": 0.69,
+          "Body_Muscularity_Max": 0.27
+        }
+      }
+    },
+    {
+      "slot": 22,
+      "seed": "harbour/22",
+      "role": "MID",
+      "shape": "Square",
+      "features": "Narrow eyes",
+      "hairStyle": "Tight curls",
+      "hairColour": "Honey blond",
+      "facialHair": "Clean-shaven",
+      "expression": "Happy",
+      "intensity": 0.43,
+      "bodyPreset": "Towering",
+      "properties": {
+        "Hair style": 5,
+        "Skin tone": 5,
+        "Hair colour": 8,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 1.0,
+        "Build": 0.66,
+        "Shoulder width": 1.0,
+        "Muscularity": 0.82
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseLength_Max": 0.45,
+        "Feature_EyeSize_Min": 0.25,
+        "Feature_EyeAperture_Min": 0.95,
+        "Feature_BrowAngle_Max": 0.38,
+        "Expr_Happy": 0.43
+      },
+      "runtimeBody": {
+        "rootScale": 1.1,
+        "armLocalYDelta": 0.021,
+        "weights": {
+          "Body_Build_Max": 0.66,
+          "Body_ShoulderWidth_Max": 1.0,
+          "Body_Muscularity_Max": 0.82
+        }
+      }
+    },
+    {
+      "slot": 23,
+      "seed": "harbour/23",
+      "role": "MID",
+      "shape": "Square",
+      "features": "Wide-set eyes",
+      "hairStyle": "Quiff",
+      "hairColour": "Ink black",
+      "facialHair": "Clean-shaven",
+      "expression": "Happy",
+      "intensity": 0.59,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 1,
+        "Skin tone": 1,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 0.14,
+        "Build": 0.29,
+        "Shoulder width": 0.93,
+        "Muscularity": 0.93
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_EyeSize_Max": 0.5,
+        "Feature_EyeSpacing_Max": 0.92,
+        "Feature_EyeAperture_Max": 0.35,
+        "Feature_BrowAngle_Min": 0.35,
+        "Expr_Happy": 0.59
+      },
+      "runtimeBody": {
+        "rootScale": 1.014,
+        "armLocalYDelta": 0.01953,
+        "weights": {
+          "Body_Build_Max": 0.29,
+          "Body_ShoulderWidth_Max": 0.93,
+          "Body_Muscularity_Max": 0.93
+        }
+      }
+    }
+  ],
+  "grove": [
+    {
+      "slot": 1,
+      "seed": "grove/01",
+      "role": "GK",
+      "shape": "Oblong",
+      "features": "Defined cheekbones",
+      "hairStyle": "Tight curls",
+      "hairColour": "Chestnut",
+      "facialHair": "Stubble",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Towering",
+      "properties": {
+        "Hair style": 5,
+        "Skin tone": 6,
+        "Hair colour": 3,
+        "Brow colour": 0,
+        "Facial hair": 1,
+        "Beard colour": 0,
+        "Height": 1.0,
+        "Build": 0.67,
+        "Shoulder width": 0.87,
+        "Muscularity": 0.81
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_NoseLength_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.18,
+        "Feature_LipFullness_Max": 0.25,
+        "Feature_MouthWidth_Min": 0.38,
+        "Feature_Cheekbone_Max": 0.95
+      },
+      "runtimeBody": {
+        "rootScale": 1.1,
+        "armLocalYDelta": 0.01827,
+        "weights": {
+          "Body_Build_Max": 0.67,
+          "Body_ShoulderWidth_Max": 0.87,
+          "Body_Muscularity_Max": 0.81
+        }
+      }
+    },
+    {
+      "slot": 2,
+      "seed": "grove/02",
+      "role": "DEF",
+      "shape": "Square",
+      "features": "Default",
+      "hairStyle": "Tight curls",
+      "hairColour": "Espresso",
+      "facialHair": "Short boxed",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Balanced",
+      "properties": {
+        "Hair style": 5,
+        "Skin tone": 11,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 6,
+        "Beard colour": 0,
+        "Height": 0.03,
+        "Build": -0.03,
+        "Shoulder width": 0.02,
+        "Muscularity": 0.07
+      },
+      "weights": {
+        "FaceShape_03_Square": 1
+      },
+      "runtimeBody": {
+        "rootScale": 1.003,
+        "armLocalYDelta": 0.00042,
+        "weights": {
+          "Body_Build_Min": 0.03,
+          "Body_ShoulderWidth_Max": 0.02,
+          "Body_Muscularity_Max": 0.07
+        }
+      }
+    },
+    {
+      "slot": 3,
+      "seed": "grove/03",
+      "role": "DEF",
+      "shape": "Heart",
+      "features": "Wide-set eyes",
+      "hairStyle": "High ponytail",
+      "hairColour": "Ink black",
+      "facialHair": "Clean-shaven",
+      "expression": "Confident",
+      "intensity": 0.51,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 8,
+        "Skin tone": 4,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": -0.02,
+        "Build": 0.26,
+        "Shoulder width": 0.84,
+        "Muscularity": 0.96
+      },
+      "weights": {
+        "FaceShape_06_Heart": 1,
+        "Feature_EyeSize_Max": 0.5,
+        "Feature_EyeSpacing_Max": 0.92,
+        "Feature_EyeAperture_Max": 0.35,
+        "Feature_BrowAngle_Min": 0.35,
+        "Expr_Confident": 0.51
+      },
+      "runtimeBody": {
+        "rootScale": 0.998,
+        "armLocalYDelta": 0.01764,
+        "weights": {
+          "Body_Build_Max": 0.26,
+          "Body_ShoulderWidth_Max": 0.84,
+          "Body_Muscularity_Max": 0.96
+        }
+      }
+    },
+    {
+      "slot": 4,
+      "seed": "grove/04",
+      "role": "DEF",
+      "shape": "Triangle",
+      "features": "Default",
+      "hairStyle": "Side sweep",
+      "hairColour": "Violet",
+      "facialHair": "Short boxed",
+      "expression": "Confident",
+      "intensity": 0.47,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 3,
+        "Skin tone": 8,
+        "Hair colour": 15,
+        "Brow colour": 4,
+        "Facial hair": 6,
+        "Beard colour": 0,
+        "Height": -0.01,
+        "Build": 0.33,
+        "Shoulder width": 0.91,
+        "Muscularity": 0.96
+      },
+      "weights": {
+        "FaceShape_07_Triangle": 1,
+        "Expr_Confident": 0.47
+      },
+      "runtimeBody": {
+        "rootScale": 0.999,
+        "armLocalYDelta": 0.01911,
+        "weights": {
+          "Body_Build_Max": 0.33,
+          "Body_ShoulderWidth_Max": 0.91,
+          "Body_Muscularity_Max": 0.96
+        }
+      }
+    },
+    {
+      "slot": 5,
+      "seed": "grove/05",
+      "role": "DEF",
+      "shape": "Diamond",
+      "features": "Deep-set eyes",
+      "hairStyle": "Buzz cut",
+      "hairColour": "Ink black",
+      "facialHair": "Stubble",
+      "expression": "Confident",
+      "intensity": 0.43,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 2,
+        "Skin tone": 4,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 1,
+        "Beard colour": 0,
+        "Height": 0.11,
+        "Build": 0.31,
+        "Shoulder width": 0.91,
+        "Muscularity": 1.0
+      },
+      "weights": {
+        "FaceShape_05_Diamond": 1,
+        "Feature_NoseProfile_Max": 0.28,
+        "Feature_EyeAperture_Min": 0.25,
+        "Feature_EyeDepth_Max": 0.95,
+        "Feature_BrowThickness_Max": 0.12,
+        "Feature_BrowAngle_Min": 0.25,
+        "Expr_Confident": 0.43
+      },
+      "runtimeBody": {
+        "rootScale": 1.011,
+        "armLocalYDelta": 0.01911,
+        "weights": {
+          "Body_Build_Max": 0.31,
+          "Body_ShoulderWidth_Max": 0.91,
+          "Body_Muscularity_Max": 1.0
+        }
+      }
+    },
+    {
+      "slot": 6,
+      "seed": "grove/06",
+      "role": "MID",
+      "shape": "Square",
+      "features": "Broad, short nose",
+      "hairStyle": "Quiff",
+      "hairColour": "Walnut",
+      "facialHair": "Chin strap",
+      "expression": "Happy",
+      "intensity": 0.33,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 1,
+        "Skin tone": 8,
+        "Hair colour": 4,
+        "Brow colour": 0,
+        "Facial hair": 4,
+        "Beard colour": 0,
+        "Height": 0.15,
+        "Build": 0.25,
+        "Shoulder width": 0.93,
+        "Muscularity": 0.94
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseWidth_Max": 0.83,
+        "Feature_NoseLength_Min": 0.85,
+        "Feature_NoseProfile_Min": 0.75,
+        "Feature_BrowThickness_Min": 0.15,
+        "Expr_Happy": 0.33
+      },
+      "runtimeBody": {
+        "rootScale": 1.015,
+        "armLocalYDelta": 0.01953,
+        "weights": {
+          "Body_Build_Max": 0.25,
+          "Body_ShoulderWidth_Max": 0.93,
+          "Body_Muscularity_Max": 0.94
+        }
+      }
+    },
+    {
+      "slot": 7,
+      "seed": "grove/07",
+      "role": "MID",
+      "shape": "Oval",
+      "features": "Deep-set eyes",
+      "hairStyle": "Textured fade",
+      "hairColour": "Ink black",
+      "facialHair": "Chevron",
+      "expression": "Happy",
+      "intensity": 0.32,
+      "bodyPreset": "Towering",
+      "properties": {
+        "Hair style": 4,
+        "Skin tone": 2,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 2,
+        "Beard colour": 0,
+        "Height": 0.96,
+        "Build": 0.58,
+        "Shoulder width": 0.96,
+        "Muscularity": 0.92
+      },
+      "weights": {
+        "Feature_NoseProfile_Max": 0.28,
+        "Feature_EyeAperture_Min": 0.25,
+        "Feature_EyeDepth_Max": 0.95,
+        "Feature_BrowThickness_Max": 0.12,
+        "Feature_BrowAngle_Min": 0.25,
+        "Expr_Happy": 0.32
+      },
+      "runtimeBody": {
+        "rootScale": 1.096,
+        "armLocalYDelta": 0.02016,
+        "weights": {
+          "Body_Build_Max": 0.58,
+          "Body_ShoulderWidth_Max": 0.96,
+          "Body_Muscularity_Max": 0.92
+        }
+      }
+    },
+    {
+      "slot": 8,
+      "seed": "grove/08",
+      "role": "MID",
+      "shape": "Diamond",
+      "features": "Default",
+      "hairStyle": "Buzz cut",
+      "hairColour": "Cobalt",
+      "facialHair": "Short boxed",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Athletic",
+      "properties": {
+        "Hair style": 2,
+        "Skin tone": 2,
+        "Hair colour": 14,
+        "Brow colour": 9,
+        "Facial hair": 6,
+        "Beard colour": 0,
+        "Height": 0.64,
+        "Build": -0.06,
+        "Shoulder width": 0.54,
+        "Muscularity": 0.73
+      },
+      "weights": {
+        "FaceShape_05_Diamond": 1
+      },
+      "runtimeBody": {
+        "rootScale": 1.064,
+        "armLocalYDelta": 0.01134,
+        "weights": {
+          "Body_Build_Min": 0.06,
+          "Body_ShoulderWidth_Max": 0.54,
+          "Body_Muscularity_Max": 0.73
+        }
+      }
+    },
+    {
+      "slot": 9,
+      "seed": "grove/09",
+      "role": "FWD",
+      "shape": "Square",
+      "features": "Thin lips",
+      "hairStyle": "Quiff",
+      "hairColour": "Ink black",
+      "facialHair": "Chevron",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Compact",
+      "properties": {
+        "Hair style": 1,
+        "Skin tone": 11,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 2,
+        "Beard colour": 0,
+        "Height": -0.87,
+        "Build": 0.2,
+        "Shoulder width": -0.38,
+        "Muscularity": 0.44
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseWidth_Min": 0.2,
+        "Feature_BrowAngle_Min": 0.35,
+        "Feature_LipFullness_Min": 0.95,
+        "Feature_MouthWidth_Max": 0.6
+      },
+      "runtimeBody": {
+        "rootScale": 0.913,
+        "armLocalYDelta": -0.00798,
+        "weights": {
+          "Body_Build_Max": 0.2,
+          "Body_ShoulderWidth_Min": 0.38,
+          "Body_Muscularity_Max": 0.44
+        }
+      }
+    },
+    {
+      "slot": 10,
+      "seed": "grove/10",
+      "role": "FWD",
+      "shape": "Triangle",
+      "features": "Wide nose / full lips",
+      "hairStyle": "Tight curls",
+      "hairColour": "Ink black",
+      "facialHair": "Clean-shaven",
+      "expression": "Happy",
+      "intensity": 0.39,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 5,
+        "Skin tone": 9,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 0.06,
+        "Build": 0.25,
+        "Shoulder width": 0.86,
+        "Muscularity": 0.98
+      },
+      "weights": {
+        "FaceShape_07_Triangle": 1,
+        "Feature_NoseWidth_Max": 0.9,
+        "Feature_EyeAperture_Max": 0.12,
+        "Feature_LipFullness_Max": 0.95,
+        "Feature_MouthWidth_Max": 0.22,
+        "Expr_Happy": 0.39
+      },
+      "runtimeBody": {
+        "rootScale": 1.006,
+        "armLocalYDelta": 0.01806,
+        "weights": {
+          "Body_Build_Max": 0.25,
+          "Body_ShoulderWidth_Max": 0.86,
+          "Body_Muscularity_Max": 0.98
+        }
+      }
+    },
+    {
+      "slot": 11,
+      "seed": "grove/11",
+      "role": "FWD",
+      "shape": "Oblong",
+      "features": "Wide-set eyes",
+      "hairStyle": "Tied locs",
+      "hairColour": "Ink black",
+      "facialHair": "Clean-shaven",
+      "expression": "Happy",
+      "intensity": 0.45,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 5,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": -0.04,
+        "Build": 0.38,
+        "Shoulder width": 0.82,
+        "Muscularity": 0.9
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_EyeSize_Max": 0.5,
+        "Feature_EyeSpacing_Max": 0.92,
+        "Feature_EyeAperture_Max": 0.35,
+        "Feature_BrowAngle_Min": 0.35,
+        "Expr_Happy": 0.45
+      },
+      "runtimeBody": {
+        "rootScale": 0.996,
+        "armLocalYDelta": 0.01722,
+        "weights": {
+          "Body_Build_Max": 0.38,
+          "Body_ShoulderWidth_Max": 0.82,
+          "Body_Muscularity_Max": 0.9
+        }
+      }
+    },
+    {
+      "slot": 12,
+      "seed": "grove/12",
+      "role": "GK",
+      "shape": "Round",
+      "features": "Narrow nose",
+      "hairStyle": "Quiff",
+      "hairColour": "Espresso",
+      "facialHair": "Clean-shaven",
+      "expression": "Happy",
+      "intensity": 0.28,
+      "bodyPreset": "Balanced",
+      "properties": {
+        "Hair style": 1,
+        "Skin tone": 8,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 0.01,
+        "Build": -0.04,
+        "Shoulder width": 0.1,
+        "Muscularity": -0.04
+      },
+      "weights": {
+        "FaceShape_02_Round": 1,
+        "Feature_NoseWidth_Min": 0.92,
+        "Feature_NoseProfile_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.2,
+        "Feature_MouthWidth_Min": 0.38,
+        "Expr_Happy": 0.28
+      },
+      "runtimeBody": {
+        "rootScale": 1.001,
+        "armLocalYDelta": 0.0021,
+        "weights": {
+          "Body_Build_Min": 0.04,
+          "Body_ShoulderWidth_Max": 0.1,
+          "Body_Muscularity_Min": 0.04
+        }
+      }
+    },
+    {
+      "slot": 13,
+      "seed": "grove/13",
+      "role": "DEF",
+      "shape": "Oblong",
+      "features": "Default",
+      "hairStyle": "High ponytail",
+      "hairColour": "Chestnut",
+      "facialHair": "Ducktail",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 8,
+        "Skin tone": 9,
+        "Hair colour": 3,
+        "Brow colour": 0,
+        "Facial hair": 8,
+        "Beard colour": 0,
+        "Height": 0.0,
+        "Build": 0.21,
+        "Shoulder width": 0.82,
+        "Muscularity": 0.95
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1
+      },
+      "runtimeBody": {
+        "rootScale": 1.0,
+        "armLocalYDelta": 0.01722,
+        "weights": {
+          "Body_Build_Max": 0.21,
+          "Body_ShoulderWidth_Max": 0.82,
+          "Body_Muscularity_Max": 0.95
+        }
+      }
+    },
+    {
+      "slot": 14,
+      "seed": "grove/14",
+      "role": "DEF",
+      "shape": "Heart",
+      "features": "Narrow eyes",
+      "hairStyle": "Top knot",
+      "hairColour": "Ink black",
+      "facialHair": "Full beard",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 9,
+        "Skin tone": 7,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 7,
+        "Beard colour": 0,
+        "Height": 0.04,
+        "Build": 0.35,
+        "Shoulder width": 0.89,
+        "Muscularity": 0.97
+      },
+      "weights": {
+        "FaceShape_06_Heart": 1,
+        "Feature_NoseLength_Max": 0.45,
+        "Feature_EyeSize_Min": 0.25,
+        "Feature_EyeAperture_Min": 0.95,
+        "Feature_BrowAngle_Max": 0.38
+      },
+      "runtimeBody": {
+        "rootScale": 1.004,
+        "armLocalYDelta": 0.01869,
+        "weights": {
+          "Body_Build_Max": 0.35,
+          "Body_ShoulderWidth_Max": 0.89,
+          "Body_Muscularity_Max": 0.97
+        }
+      }
+    },
+    {
+      "slot": 15,
+      "seed": "grove/15",
+      "role": "DEF",
+      "shape": "Triangle",
+      "features": "Default",
+      "hairStyle": "Tied locs",
+      "hairColour": "Espresso",
+      "facialHair": "Goatee",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Stocky",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 10,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 3,
+        "Beard colour": 0,
+        "Height": -0.66,
+        "Build": 0.95,
+        "Shoulder width": 0.62,
+        "Muscularity": 0.16
+      },
+      "weights": {
+        "FaceShape_07_Triangle": 1
+      },
+      "runtimeBody": {
+        "rootScale": 0.934,
+        "armLocalYDelta": 0.01302,
+        "weights": {
+          "Body_Build_Max": 0.95,
+          "Body_ShoulderWidth_Max": 0.62,
+          "Body_Muscularity_Max": 0.16
+        }
+      }
+    },
+    {
+      "slot": 16,
+      "seed": "grove/16",
+      "role": "MID",
+      "shape": "Square",
+      "features": "Broad, short nose",
+      "hairStyle": "Quiff",
+      "hairColour": "Ink black",
+      "facialHair": "Short boxed",
+      "expression": "Confident",
+      "intensity": 0.4,
+      "bodyPreset": "Compact",
+      "properties": {
+        "Hair style": 1,
+        "Skin tone": 4,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 6,
+        "Beard colour": 0,
+        "Height": -0.97,
+        "Build": 0.22,
+        "Shoulder width": -0.36,
+        "Muscularity": 0.39
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseWidth_Max": 0.83,
+        "Feature_NoseLength_Min": 0.85,
+        "Feature_NoseProfile_Min": 0.75,
+        "Feature_BrowThickness_Min": 0.15,
+        "Expr_Confident": 0.4
+      },
+      "runtimeBody": {
+        "rootScale": 0.903,
+        "armLocalYDelta": -0.00756,
+        "weights": {
+          "Body_Build_Max": 0.22,
+          "Body_ShoulderWidth_Min": 0.36,
+          "Body_Muscularity_Max": 0.39
+        }
+      }
+    },
+    {
+      "slot": 17,
+      "seed": "grove/17",
+      "role": "MID",
+      "shape": "Oval",
+      "features": "Thin lips",
+      "hairStyle": "Textured fade",
+      "hairColour": "Amber",
+      "facialHair": "Clean-shaven",
+      "expression": "Confident",
+      "intensity": 0.74,
+      "bodyPreset": "Athletic",
+      "properties": {
+        "Hair style": 4,
+        "Skin tone": 10,
+        "Hair colour": 12,
+        "Brow colour": 4,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 0.45,
+        "Build": -0.23,
+        "Shoulder width": 0.6,
+        "Muscularity": 0.66
+      },
+      "weights": {
+        "Feature_NoseWidth_Min": 0.2,
+        "Feature_BrowAngle_Min": 0.35,
+        "Feature_LipFullness_Min": 0.95,
+        "Feature_MouthWidth_Max": 0.6,
+        "Expr_Confident": 0.74
+      },
+      "runtimeBody": {
+        "rootScale": 1.045,
+        "armLocalYDelta": 0.0126,
+        "weights": {
+          "Body_Build_Min": 0.23,
+          "Body_ShoulderWidth_Max": 0.6,
+          "Body_Muscularity_Max": 0.66
+        }
+      }
+    },
+    {
+      "slot": 18,
+      "seed": "grove/18",
+      "role": "MID",
+      "shape": "Oblong",
+      "features": "Narrow eyes",
+      "hairStyle": "Tied locs",
+      "hairColour": "Chestnut",
+      "facialHair": "Chin strap",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Athletic",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 9,
+        "Hair colour": 3,
+        "Brow colour": 0,
+        "Facial hair": 4,
+        "Beard colour": 0,
+        "Height": 0.57,
+        "Build": -0.17,
+        "Shoulder width": 0.44,
+        "Muscularity": 0.76
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_NoseLength_Max": 0.45,
+        "Feature_EyeSize_Min": 0.25,
+        "Feature_EyeAperture_Min": 0.95,
+        "Feature_BrowAngle_Max": 0.38
+      },
+      "runtimeBody": {
+        "rootScale": 1.057,
+        "armLocalYDelta": 0.00924,
+        "weights": {
+          "Body_Build_Min": 0.17,
+          "Body_ShoulderWidth_Max": 0.44,
+          "Body_Muscularity_Max": 0.76
+        }
+      }
+    },
+    {
+      "slot": 19,
+      "seed": "grove/19",
+      "role": "FWD",
+      "shape": "Triangle",
+      "features": "Wide-set eyes",
+      "hairStyle": "Textured fade",
+      "hairColour": "Cobalt",
+      "facialHair": "Beardstache",
+      "expression": "Happy",
+      "intensity": 0.73,
+      "bodyPreset": "Balanced",
+      "properties": {
+        "Hair style": 4,
+        "Skin tone": 7,
+        "Hair colour": 14,
+        "Brow colour": 3,
+        "Facial hair": 9,
+        "Beard colour": 0,
+        "Height": -0.05,
+        "Build": 0.04,
+        "Shoulder width": 0.07,
+        "Muscularity": -0.01
+      },
+      "weights": {
+        "FaceShape_07_Triangle": 1,
+        "Feature_EyeSize_Max": 0.5,
+        "Feature_EyeSpacing_Max": 0.92,
+        "Feature_EyeAperture_Max": 0.35,
+        "Feature_BrowAngle_Min": 0.35,
+        "Expr_Happy": 0.73
+      },
+      "runtimeBody": {
+        "rootScale": 0.995,
+        "armLocalYDelta": 0.00147,
+        "weights": {
+          "Body_Build_Max": 0.04,
+          "Body_ShoulderWidth_Max": 0.07,
+          "Body_Muscularity_Min": 0.01
+        }
+      }
+    },
+    {
+      "slot": 20,
+      "seed": "grove/20",
+      "role": "GK",
+      "shape": "Round",
+      "features": "Narrow nose",
+      "hairStyle": "Tied locs",
+      "hairColour": "Copper",
+      "facialHair": "Circle beard",
+      "expression": "Happy",
+      "intensity": 0.26,
+      "bodyPreset": "Rangy",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 5,
+        "Hair colour": 6,
+        "Brow colour": 0,
+        "Facial hair": 5,
+        "Beard colour": 0,
+        "Height": 0.93,
+        "Build": -0.76,
+        "Shoulder width": -0.3,
+        "Muscularity": -0.22
+      },
+      "weights": {
+        "FaceShape_02_Round": 1,
+        "Feature_NoseWidth_Min": 0.92,
+        "Feature_NoseProfile_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.2,
+        "Feature_MouthWidth_Min": 0.38,
+        "Expr_Happy": 0.26
+      },
+      "runtimeBody": {
+        "rootScale": 1.093,
+        "armLocalYDelta": -0.0063,
+        "weights": {
+          "Body_Build_Min": 0.76,
+          "Body_ShoulderWidth_Min": 0.3,
+          "Body_Muscularity_Min": 0.22
+        }
+      }
+    },
+    {
+      "slot": 21,
+      "seed": "grove/21",
+      "role": "DEF",
+      "shape": "Square",
+      "features": "Defined cheekbones",
+      "hairStyle": "Quiff",
+      "hairColour": "Dark blond",
+      "facialHair": "Circle beard",
+      "expression": "Happy",
+      "intensity": 0.68,
+      "bodyPreset": "Stocky",
+      "properties": {
+        "Hair style": 1,
+        "Skin tone": 5,
+        "Hair colour": 7,
+        "Brow colour": 0,
+        "Facial hair": 5,
+        "Beard colour": 0,
+        "Height": -0.62,
+        "Build": 1.0,
+        "Shoulder width": 0.58,
+        "Muscularity": 0.32
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseLength_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.18,
+        "Feature_LipFullness_Max": 0.25,
+        "Feature_MouthWidth_Min": 0.38,
+        "Feature_Cheekbone_Max": 0.95,
+        "Expr_Happy": 0.68
+      },
+      "runtimeBody": {
+        "rootScale": 0.938,
+        "armLocalYDelta": 0.01218,
+        "weights": {
+          "Body_Build_Max": 1.0,
+          "Body_ShoulderWidth_Max": 0.58,
+          "Body_Muscularity_Max": 0.32
+        }
+      }
+    },
+    {
+      "slot": 22,
+      "seed": "grove/22",
+      "role": "MID",
+      "shape": "Oblong",
+      "features": "Deep-set eyes",
+      "hairStyle": "Tied locs",
+      "hairColour": "Ink black",
+      "facialHair": "Stubble",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 2,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 1,
+        "Beard colour": 0,
+        "Height": 0.01,
+        "Build": 0.25,
+        "Shoulder width": 0.83,
+        "Muscularity": 1.0
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_NoseProfile_Max": 0.28,
+        "Feature_EyeAperture_Min": 0.25,
+        "Feature_EyeDepth_Max": 0.95,
+        "Feature_BrowThickness_Max": 0.12,
+        "Feature_BrowAngle_Min": 0.25
+      },
+      "runtimeBody": {
+        "rootScale": 1.001,
+        "armLocalYDelta": 0.01743,
+        "weights": {
+          "Body_Build_Max": 0.25,
+          "Body_ShoulderWidth_Max": 0.83,
+          "Body_Muscularity_Max": 1.0
+        }
+      }
+    },
+    {
+      "slot": 23,
+      "seed": "grove/23",
+      "role": "MID",
+      "shape": "Oval",
+      "features": "Thin lips",
+      "hairStyle": "Cornrows",
+      "hairColour": "Rose",
+      "facialHair": "Stubble",
+      "expression": "Confident",
+      "intensity": 0.37,
+      "bodyPreset": "Compact",
+      "properties": {
+        "Hair style": 6,
+        "Skin tone": 4,
+        "Hair colour": 16,
+        "Brow colour": 4,
+        "Facial hair": 1,
+        "Beard colour": 0,
+        "Height": -0.99,
+        "Build": 0.3,
+        "Shoulder width": -0.2,
+        "Muscularity": 0.3
+      },
+      "weights": {
+        "Feature_NoseWidth_Min": 0.2,
+        "Feature_BrowAngle_Min": 0.35,
+        "Feature_LipFullness_Min": 0.95,
+        "Feature_MouthWidth_Max": 0.6,
+        "Expr_Confident": 0.37
+      },
+      "runtimeBody": {
+        "rootScale": 0.901,
+        "armLocalYDelta": -0.0042,
+        "weights": {
+          "Body_Build_Max": 0.3,
+          "Body_ShoulderWidth_Min": 0.2,
+          "Body_Muscularity_Max": 0.3
+        }
+      }
+    }
+  ],
+  "summit": [
+    {
+      "slot": 1,
+      "seed": "summit/01",
+      "role": "GK",
+      "shape": "Square",
+      "features": "Thin lips",
+      "hairStyle": "Textured fade",
+      "hairColour": "Dark blond",
+      "facialHair": "Clean-shaven",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Towering",
+      "properties": {
+        "Hair style": 4,
+        "Skin tone": 11,
+        "Hair colour": 7,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 1.0,
+        "Build": 0.65,
+        "Shoulder width": 1.0,
+        "Muscularity": 0.97
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseWidth_Min": 0.2,
+        "Feature_BrowAngle_Min": 0.35,
+        "Feature_LipFullness_Min": 0.95,
+        "Feature_MouthWidth_Max": 0.6
+      },
+      "runtimeBody": {
+        "rootScale": 1.1,
+        "armLocalYDelta": 0.021,
+        "weights": {
+          "Body_Build_Max": 0.65,
+          "Body_ShoulderWidth_Max": 1.0,
+          "Body_Muscularity_Max": 0.97
+        }
+      }
+    },
+    {
+      "slot": 2,
+      "seed": "summit/02",
+      "role": "DEF",
+      "shape": "Triangle",
+      "features": "Deep-set eyes",
+      "hairStyle": "Cornrows",
+      "hairColour": "Espresso",
+      "facialHair": "Beardstache",
+      "expression": "Happy",
+      "intensity": 0.75,
+      "bodyPreset": "Rangy",
+      "properties": {
+        "Hair style": 6,
+        "Skin tone": 5,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 9,
+        "Beard colour": 0,
+        "Height": 1.0,
+        "Build": -0.9,
+        "Shoulder width": -0.21,
+        "Muscularity": -0.34
+      },
+      "weights": {
+        "FaceShape_07_Triangle": 1,
+        "Feature_NoseProfile_Max": 0.28,
+        "Feature_EyeAperture_Min": 0.25,
+        "Feature_EyeDepth_Max": 0.95,
+        "Feature_BrowThickness_Max": 0.12,
+        "Feature_BrowAngle_Min": 0.25,
+        "Expr_Happy": 0.75
+      },
+      "runtimeBody": {
+        "rootScale": 1.1,
+        "armLocalYDelta": -0.00441,
+        "weights": {
+          "Body_Build_Min": 0.9,
+          "Body_ShoulderWidth_Min": 0.21,
+          "Body_Muscularity_Min": 0.34
+        }
+      }
+    },
+    {
+      "slot": 3,
+      "seed": "summit/03",
+      "role": "DEF",
+      "shape": "Square",
+      "features": "Narrow nose",
+      "hairStyle": "Cornrows",
+      "hairColour": "Ink black",
+      "facialHair": "Clean-shaven",
+      "expression": "Confident",
+      "intensity": 0.71,
+      "bodyPreset": "Athletic",
+      "properties": {
+        "Hair style": 6,
+        "Skin tone": 4,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 0.48,
+        "Build": -0.12,
+        "Shoulder width": 0.51,
+        "Muscularity": 0.67
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseWidth_Min": 0.92,
+        "Feature_NoseProfile_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.2,
+        "Feature_MouthWidth_Min": 0.38,
+        "Expr_Confident": 0.71
+      },
+      "runtimeBody": {
+        "rootScale": 1.048,
+        "armLocalYDelta": 0.01071,
+        "weights": {
+          "Body_Build_Min": 0.12,
+          "Body_ShoulderWidth_Max": 0.51,
+          "Body_Muscularity_Max": 0.67
+        }
+      }
+    },
+    {
+      "slot": 4,
+      "seed": "summit/04",
+      "role": "DEF",
+      "shape": "Round",
+      "features": "Default",
+      "hairStyle": "Top knot",
+      "hairColour": "Chestnut",
+      "facialHair": "Chevron",
+      "expression": "Focused",
+      "intensity": 0.74,
+      "bodyPreset": "Stocky",
+      "properties": {
+        "Hair style": 9,
+        "Skin tone": 9,
+        "Hair colour": 3,
+        "Brow colour": 0,
+        "Facial hair": 2,
+        "Beard colour": 0,
+        "Height": -0.6,
+        "Build": 0.89,
+        "Shoulder width": 0.61,
+        "Muscularity": 0.29
+      },
+      "weights": {
+        "FaceShape_02_Round": 1,
+        "Expr_Focused": 0.74
+      },
+      "runtimeBody": {
+        "rootScale": 0.94,
+        "armLocalYDelta": 0.01281,
+        "weights": {
+          "Body_Build_Max": 0.89,
+          "Body_ShoulderWidth_Max": 0.61,
+          "Body_Muscularity_Max": 0.29
+        }
+      }
+    },
+    {
+      "slot": 5,
+      "seed": "summit/05",
+      "role": "DEF",
+      "shape": "Heart",
+      "features": "Narrow eyes",
+      "hairStyle": "Tied locs",
+      "hairColour": "Espresso",
+      "facialHair": "Chevron",
+      "expression": "Happy",
+      "intensity": 0.55,
+      "bodyPreset": "Balanced",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 9,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 2,
+        "Beard colour": 0,
+        "Height": -0.04,
+        "Build": -0.03,
+        "Shoulder width": -0.07,
+        "Muscularity": -0.09
+      },
+      "weights": {
+        "FaceShape_06_Heart": 1,
+        "Feature_NoseLength_Max": 0.45,
+        "Feature_EyeSize_Min": 0.25,
+        "Feature_EyeAperture_Min": 0.95,
+        "Feature_BrowAngle_Max": 0.38,
+        "Expr_Happy": 0.55
+      },
+      "runtimeBody": {
+        "rootScale": 0.996,
+        "armLocalYDelta": -0.00147,
+        "weights": {
+          "Body_Build_Min": 0.03,
+          "Body_ShoulderWidth_Min": 0.07,
+          "Body_Muscularity_Min": 0.09
+        }
+      }
+    },
+    {
+      "slot": 6,
+      "seed": "summit/06",
+      "role": "MID",
+      "shape": "Heart",
+      "features": "Wide nose / full lips",
+      "hairStyle": "Top knot",
+      "hairColour": "Chestnut",
+      "facialHair": "Chin strap",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Compact",
+      "properties": {
+        "Hair style": 9,
+        "Skin tone": 8,
+        "Hair colour": 3,
+        "Brow colour": 0,
+        "Facial hair": 4,
+        "Beard colour": 0,
+        "Height": -0.87,
+        "Build": 0.17,
+        "Shoulder width": -0.33,
+        "Muscularity": 0.28
+      },
+      "weights": {
+        "FaceShape_06_Heart": 1,
+        "Feature_NoseWidth_Max": 0.9,
+        "Feature_EyeAperture_Max": 0.12,
+        "Feature_LipFullness_Max": 0.95,
+        "Feature_MouthWidth_Max": 0.22
+      },
+      "runtimeBody": {
+        "rootScale": 0.913,
+        "armLocalYDelta": -0.00693,
+        "weights": {
+          "Body_Build_Max": 0.17,
+          "Body_ShoulderWidth_Min": 0.33,
+          "Body_Muscularity_Max": 0.28
+        }
+      }
+    },
+    {
+      "slot": 7,
+      "seed": "summit/07",
+      "role": "MID",
+      "shape": "Oval",
+      "features": "Narrow nose",
+      "hairStyle": "Top knot",
+      "hairColour": "Ink black",
+      "facialHair": "Clean-shaven",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Stocky",
+      "properties": {
+        "Hair style": 9,
+        "Skin tone": 2,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": -0.5,
+        "Build": 0.91,
+        "Shoulder width": 0.77,
+        "Muscularity": 0.16
+      },
+      "weights": {
+        "Feature_NoseWidth_Min": 0.92,
+        "Feature_NoseProfile_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.2,
+        "Feature_MouthWidth_Min": 0.38
+      },
+      "runtimeBody": {
+        "rootScale": 0.95,
+        "armLocalYDelta": 0.01617,
+        "weights": {
+          "Body_Build_Max": 0.91,
+          "Body_ShoulderWidth_Max": 0.77,
+          "Body_Muscularity_Max": 0.16
+        }
+      }
+    },
+    {
+      "slot": 8,
+      "seed": "summit/08",
+      "role": "MID",
+      "shape": "Oval",
+      "features": "Default",
+      "hairStyle": "Quiff",
+      "hairColour": "Rose",
+      "facialHair": "Chevron",
+      "expression": "Confident",
+      "intensity": 0.73,
+      "bodyPreset": "Compact",
+      "properties": {
+        "Hair style": 1,
+        "Skin tone": 1,
+        "Hair colour": 16,
+        "Brow colour": 2,
+        "Facial hair": 2,
+        "Beard colour": 0,
+        "Height": -0.89,
+        "Build": 0.16,
+        "Shoulder width": -0.31,
+        "Muscularity": 0.41
+      },
+      "weights": {
+        "Expr_Confident": 0.73
+      },
+      "runtimeBody": {
+        "rootScale": 0.911,
+        "armLocalYDelta": -0.00651,
+        "weights": {
+          "Body_Build_Max": 0.16,
+          "Body_ShoulderWidth_Min": 0.31,
+          "Body_Muscularity_Max": 0.41
+        }
+      }
+    },
+    {
+      "slot": 9,
+      "seed": "summit/09",
+      "role": "FWD",
+      "shape": "Heart",
+      "features": "Wide nose / full lips",
+      "hairStyle": "Top knot",
+      "hairColour": "Dark blond",
+      "facialHair": "Clean-shaven",
+      "expression": "Happy",
+      "intensity": 0.62,
+      "bodyPreset": "Rangy",
+      "properties": {
+        "Hair style": 9,
+        "Skin tone": 2,
+        "Hair colour": 7,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 0.99,
+        "Build": -0.75,
+        "Shoulder width": -0.31,
+        "Muscularity": -0.25
+      },
+      "weights": {
+        "FaceShape_06_Heart": 1,
+        "Feature_NoseWidth_Max": 0.9,
+        "Feature_EyeAperture_Max": 0.12,
+        "Feature_LipFullness_Max": 0.95,
+        "Feature_MouthWidth_Max": 0.22,
+        "Expr_Happy": 0.62
+      },
+      "runtimeBody": {
+        "rootScale": 1.099,
+        "armLocalYDelta": -0.00651,
+        "weights": {
+          "Body_Build_Min": 0.75,
+          "Body_ShoulderWidth_Min": 0.31,
+          "Body_Muscularity_Min": 0.25
+        }
+      }
+    },
+    {
+      "slot": 10,
+      "seed": "summit/10",
+      "role": "FWD",
+      "shape": "Round",
+      "features": "Defined cheekbones",
+      "hairStyle": "Tied locs",
+      "hairColour": "Dark blond",
+      "facialHair": "Short boxed",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Athletic",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 12,
+        "Hair colour": 7,
+        "Brow colour": 0,
+        "Facial hair": 6,
+        "Beard colour": 0,
+        "Height": 0.48,
+        "Build": -0.22,
+        "Shoulder width": 0.47,
+        "Muscularity": 0.59
+      },
+      "weights": {
+        "FaceShape_02_Round": 1,
+        "Feature_NoseLength_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.18,
+        "Feature_LipFullness_Max": 0.25,
+        "Feature_MouthWidth_Min": 0.38,
+        "Feature_Cheekbone_Max": 0.95
+      },
+      "runtimeBody": {
+        "rootScale": 1.048,
+        "armLocalYDelta": 0.00987,
+        "weights": {
+          "Body_Build_Min": 0.22,
+          "Body_ShoulderWidth_Max": 0.47,
+          "Body_Muscularity_Max": 0.59
+        }
+      }
+    },
+    {
+      "slot": 11,
+      "seed": "summit/11",
+      "role": "FWD",
+      "shape": "Square",
+      "features": "Narrow eyes",
+      "hairStyle": "Buzz cut",
+      "hairColour": "Auburn",
+      "facialHair": "Chevron",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Compact",
+      "properties": {
+        "Hair style": 2,
+        "Skin tone": 4,
+        "Hair colour": 5,
+        "Brow colour": 0,
+        "Facial hair": 2,
+        "Beard colour": 0,
+        "Height": -0.95,
+        "Build": 0.19,
+        "Shoulder width": -0.2,
+        "Muscularity": 0.37
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseLength_Max": 0.45,
+        "Feature_EyeSize_Min": 0.25,
+        "Feature_EyeAperture_Min": 0.95,
+        "Feature_BrowAngle_Max": 0.38
+      },
+      "runtimeBody": {
+        "rootScale": 0.905,
+        "armLocalYDelta": -0.0042,
+        "weights": {
+          "Body_Build_Max": 0.19,
+          "Body_ShoulderWidth_Min": 0.2,
+          "Body_Muscularity_Max": 0.37
+        }
+      }
+    },
+    {
+      "slot": 12,
+      "seed": "summit/12",
+      "role": "GK",
+      "shape": "Oblong",
+      "features": "Defined cheekbones",
+      "hairStyle": "Buzz cut",
+      "hairColour": "Espresso",
+      "facialHair": "Clean-shaven",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Powerful",
+      "properties": {
+        "Hair style": 2,
+        "Skin tone": 1,
+        "Hair colour": 2,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 0.06,
+        "Build": 0.33,
+        "Shoulder width": 0.98,
+        "Muscularity": 0.99
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_NoseLength_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.18,
+        "Feature_LipFullness_Max": 0.25,
+        "Feature_MouthWidth_Min": 0.38,
+        "Feature_Cheekbone_Max": 0.95
+      },
+      "runtimeBody": {
+        "rootScale": 1.006,
+        "armLocalYDelta": 0.02058,
+        "weights": {
+          "Body_Build_Max": 0.33,
+          "Body_ShoulderWidth_Max": 0.98,
+          "Body_Muscularity_Max": 0.99
+        }
+      }
+    },
+    {
+      "slot": 13,
+      "seed": "summit/13",
+      "role": "DEF",
+      "shape": "Diamond",
+      "features": "Default",
+      "hairStyle": "Cornrows",
+      "hairColour": "Silver",
+      "facialHair": "Full beard",
+      "expression": "Happy",
+      "intensity": 0.54,
+      "bodyPreset": "Balanced",
+      "properties": {
+        "Hair style": 6,
+        "Skin tone": 5,
+        "Hair colour": 10,
+        "Brow colour": 0,
+        "Facial hair": 7,
+        "Beard colour": 0,
+        "Height": 0.0,
+        "Build": 0.01,
+        "Shoulder width": 0.09,
+        "Muscularity": 0.05
+      },
+      "weights": {
+        "FaceShape_05_Diamond": 1,
+        "Expr_Happy": 0.54
+      },
+      "runtimeBody": {
+        "rootScale": 1.0,
+        "armLocalYDelta": 0.00189,
+        "weights": {
+          "Body_Build_Max": 0.01,
+          "Body_ShoulderWidth_Max": 0.09,
+          "Body_Muscularity_Max": 0.05
+        }
+      }
+    },
+    {
+      "slot": 14,
+      "seed": "summit/14",
+      "role": "DEF",
+      "shape": "Triangle",
+      "features": "Narrow nose",
+      "hairStyle": "Side sweep",
+      "hairColour": "Coral",
+      "facialHair": "Chevron",
+      "expression": "Happy",
+      "intensity": 0.45,
+      "bodyPreset": "Rangy",
+      "properties": {
+        "Hair style": 3,
+        "Skin tone": 3,
+        "Hair colour": 11,
+        "Brow colour": 1,
+        "Facial hair": 2,
+        "Beard colour": 0,
+        "Height": 1.0,
+        "Build": -0.75,
+        "Shoulder width": -0.32,
+        "Muscularity": -0.22
+      },
+      "weights": {
+        "FaceShape_07_Triangle": 1,
+        "Feature_NoseWidth_Min": 0.92,
+        "Feature_NoseProfile_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.2,
+        "Feature_MouthWidth_Min": 0.38,
+        "Expr_Happy": 0.45
+      },
+      "runtimeBody": {
+        "rootScale": 1.1,
+        "armLocalYDelta": -0.00672,
+        "weights": {
+          "Body_Build_Min": 0.75,
+          "Body_ShoulderWidth_Min": 0.32,
+          "Body_Muscularity_Min": 0.22
+        }
+      }
+    },
+    {
+      "slot": 15,
+      "seed": "summit/15",
+      "role": "DEF",
+      "shape": "Heart",
+      "features": "Heavy brow",
+      "hairStyle": "Tied locs",
+      "hairColour": "Violet",
+      "facialHair": "Clean-shaven",
+      "expression": "Confident",
+      "intensity": 0.67,
+      "bodyPreset": "Towering",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 12,
+        "Hair colour": 15,
+        "Brow colour": 1,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 1.0,
+        "Build": 0.62,
+        "Shoulder width": 1.0,
+        "Muscularity": 0.78
+      },
+      "weights": {
+        "FaceShape_06_Heart": 1,
+        "Feature_NoseProfile_Max": 0.32400000000000007,
+        "Feature_EyeAperture_Min": 0.243,
+        "Feature_BrowThickness_Max": 0.7695,
+        "Feature_BrowAngle_Max": 0.486,
+        "Expr_Confident": 0.67
+      },
+      "runtimeBody": {
+        "rootScale": 1.1,
+        "armLocalYDelta": 0.021,
+        "weights": {
+          "Body_Build_Max": 0.62,
+          "Body_ShoulderWidth_Max": 1.0,
+          "Body_Muscularity_Max": 0.78
+        }
+      }
+    },
+    {
+      "slot": 16,
+      "seed": "summit/16",
+      "role": "MID",
+      "shape": "Oblong",
+      "features": "Narrow nose",
+      "hairStyle": "Tied locs",
+      "hairColour": "Ink black",
+      "facialHair": "Goatee",
+      "expression": "Focused",
+      "intensity": 0.67,
+      "bodyPreset": "Lean",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 3,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 3,
+        "Beard colour": 0,
+        "Height": -0.4,
+        "Build": -0.91,
+        "Shoulder width": -0.61,
+        "Muscularity": -0.42
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_NoseWidth_Min": 0.92,
+        "Feature_NoseProfile_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.2,
+        "Feature_MouthWidth_Min": 0.38,
+        "Expr_Focused": 0.67
+      },
+      "runtimeBody": {
+        "rootScale": 0.96,
+        "armLocalYDelta": -0.01281,
+        "weights": {
+          "Body_Build_Min": 0.91,
+          "Body_ShoulderWidth_Min": 0.61,
+          "Body_Muscularity_Min": 0.42
+        }
+      }
+    },
+    {
+      "slot": 17,
+      "seed": "summit/17",
+      "role": "MID",
+      "shape": "Oblong",
+      "features": "Broad, short nose",
+      "hairStyle": "High ponytail",
+      "hairColour": "Chestnut",
+      "facialHair": "Clean-shaven",
+      "expression": "Confident",
+      "intensity": 0.26,
+      "bodyPreset": "Compact",
+      "properties": {
+        "Hair style": 8,
+        "Skin tone": 11,
+        "Hair colour": 3,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": -1.0,
+        "Build": 0.14,
+        "Shoulder width": -0.32,
+        "Muscularity": 0.41
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_NoseWidth_Max": 0.83,
+        "Feature_NoseLength_Min": 0.85,
+        "Feature_NoseProfile_Min": 0.75,
+        "Feature_BrowThickness_Min": 0.15,
+        "Expr_Confident": 0.26
+      },
+      "runtimeBody": {
+        "rootScale": 0.9,
+        "armLocalYDelta": -0.00672,
+        "weights": {
+          "Body_Build_Max": 0.14,
+          "Body_ShoulderWidth_Min": 0.32,
+          "Body_Muscularity_Max": 0.41
+        }
+      }
+    },
+    {
+      "slot": 18,
+      "seed": "summit/18",
+      "role": "MID",
+      "shape": "Oval",
+      "features": "Defined cheekbones",
+      "hairStyle": "Tied locs",
+      "hairColour": "Ink black",
+      "facialHair": "Stubble",
+      "expression": "Confident",
+      "intensity": 0.29,
+      "bodyPreset": "Balanced",
+      "properties": {
+        "Hair style": 7,
+        "Skin tone": 2,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 1,
+        "Beard colour": 0,
+        "Height": 0.04,
+        "Build": 0.07,
+        "Shoulder width": -0.06,
+        "Muscularity": 0.0
+      },
+      "weights": {
+        "Feature_NoseLength_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.18,
+        "Feature_LipFullness_Max": 0.25,
+        "Feature_MouthWidth_Min": 0.38,
+        "Feature_Cheekbone_Max": 0.95,
+        "Expr_Confident": 0.29
+      },
+      "runtimeBody": {
+        "rootScale": 1.004,
+        "armLocalYDelta": -0.00126,
+        "weights": {
+          "Body_Build_Max": 0.07,
+          "Body_ShoulderWidth_Min": 0.06
+        }
+      }
+    },
+    {
+      "slot": 19,
+      "seed": "summit/19",
+      "role": "FWD",
+      "shape": "Heart",
+      "features": "Thin lips",
+      "hairStyle": "Bob",
+      "hairColour": "Ink black",
+      "facialHair": "Clean-shaven",
+      "expression": "Focused",
+      "intensity": 0.28,
+      "bodyPreset": "Rangy",
+      "properties": {
+        "Hair style": 10,
+        "Skin tone": 5,
+        "Hair colour": 1,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 1.0,
+        "Build": -0.93,
+        "Shoulder width": -0.28,
+        "Muscularity": -0.21
+      },
+      "weights": {
+        "FaceShape_06_Heart": 1,
+        "Feature_NoseWidth_Min": 0.2,
+        "Feature_BrowAngle_Min": 0.35,
+        "Feature_LipFullness_Min": 0.95,
+        "Feature_MouthWidth_Max": 0.6,
+        "Expr_Focused": 0.28
+      },
+      "runtimeBody": {
+        "rootScale": 1.1,
+        "armLocalYDelta": -0.00588,
+        "weights": {
+          "Body_Build_Min": 0.93,
+          "Body_ShoulderWidth_Min": 0.28,
+          "Body_Muscularity_Min": 0.21
+        }
+      }
+    },
+    {
+      "slot": 20,
+      "seed": "summit/20",
+      "role": "GK",
+      "shape": "Triangle",
+      "features": "Narrow eyes",
+      "hairStyle": "Tight curls",
+      "hairColour": "Auburn",
+      "facialHair": "Clean-shaven",
+      "expression": "Neutral",
+      "intensity": 0,
+      "bodyPreset": "Towering",
+      "properties": {
+        "Hair style": 5,
+        "Skin tone": 3,
+        "Hair colour": 5,
+        "Brow colour": 0,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": 1.0,
+        "Build": 0.6,
+        "Shoulder width": 1.0,
+        "Muscularity": 0.93
+      },
+      "weights": {
+        "FaceShape_07_Triangle": 1,
+        "Feature_NoseLength_Max": 0.45,
+        "Feature_EyeSize_Min": 0.25,
+        "Feature_EyeAperture_Min": 0.95,
+        "Feature_BrowAngle_Max": 0.38
+      },
+      "runtimeBody": {
+        "rootScale": 1.1,
+        "armLocalYDelta": 0.021,
+        "weights": {
+          "Body_Build_Max": 0.6,
+          "Body_ShoulderWidth_Max": 1.0,
+          "Body_Muscularity_Max": 0.93
+        }
+      }
+    },
+    {
+      "slot": 21,
+      "seed": "summit/21",
+      "role": "DEF",
+      "shape": "Oblong",
+      "features": "Narrow eyes",
+      "hairStyle": "Buzz cut",
+      "hairColour": "Coral",
+      "facialHair": "Clean-shaven",
+      "expression": "Confident",
+      "intensity": 0.27,
+      "bodyPreset": "Stocky",
+      "properties": {
+        "Hair style": 2,
+        "Skin tone": 12,
+        "Hair colour": 11,
+        "Brow colour": 3,
+        "Facial hair": 0,
+        "Beard colour": 0,
+        "Height": -0.55,
+        "Build": 1.0,
+        "Shoulder width": 0.75,
+        "Muscularity": 0.24
+      },
+      "weights": {
+        "FaceShape_04_Oblong": 1,
+        "Feature_NoseLength_Max": 0.45,
+        "Feature_EyeSize_Min": 0.25,
+        "Feature_EyeAperture_Min": 0.95,
+        "Feature_BrowAngle_Max": 0.38,
+        "Expr_Confident": 0.27
+      },
+      "runtimeBody": {
+        "rootScale": 0.945,
+        "armLocalYDelta": 0.01575,
+        "weights": {
+          "Body_Build_Max": 1.0,
+          "Body_ShoulderWidth_Max": 0.75,
+          "Body_Muscularity_Max": 0.24
+        }
+      }
+    },
+    {
+      "slot": 22,
+      "seed": "summit/22",
+      "role": "MID",
+      "shape": "Heart",
+      "features": "Defined cheekbones",
+      "hairStyle": "Tight curls",
+      "hairColour": "Walnut",
+      "facialHair": "Short boxed",
+      "expression": "Happy",
+      "intensity": 0.44,
+      "bodyPreset": "Lean",
+      "properties": {
+        "Hair style": 5,
+        "Skin tone": 4,
+        "Hair colour": 4,
+        "Brow colour": 0,
+        "Facial hair": 6,
+        "Beard colour": 0,
+        "Height": -0.37,
+        "Build": -0.87,
+        "Shoulder width": -0.56,
+        "Muscularity": -0.39
+      },
+      "weights": {
+        "FaceShape_06_Heart": 1,
+        "Feature_NoseLength_Max": 0.42,
+        "Feature_BrowAngle_Min": 0.18,
+        "Feature_LipFullness_Max": 0.25,
+        "Feature_MouthWidth_Min": 0.38,
+        "Feature_Cheekbone_Max": 0.95,
+        "Expr_Happy": 0.44
+      },
+      "runtimeBody": {
+        "rootScale": 0.963,
+        "armLocalYDelta": -0.01176,
+        "weights": {
+          "Body_Build_Min": 0.87,
+          "Body_ShoulderWidth_Min": 0.56,
+          "Body_Muscularity_Min": 0.39
+        }
+      }
+    },
+    {
+      "slot": 23,
+      "seed": "summit/23",
+      "role": "MID",
+      "shape": "Square",
+      "features": "Broad, short nose",
+      "hairStyle": "Textured fade",
+      "hairColour": "Honey blond",
+      "facialHair": "Short boxed",
+      "expression": "Happy",
+      "intensity": 0.26,
+      "bodyPreset": "Rangy",
+      "properties": {
+        "Hair style": 4,
+        "Skin tone": 4,
+        "Hair colour": 8,
+        "Brow colour": 0,
+        "Facial hair": 6,
+        "Beard colour": 0,
+        "Height": 1.0,
+        "Build": -0.84,
+        "Shoulder width": -0.41,
+        "Muscularity": -0.26
+      },
+      "weights": {
+        "FaceShape_03_Square": 1,
+        "Feature_NoseWidth_Max": 0.83,
+        "Feature_NoseLength_Min": 0.85,
+        "Feature_NoseProfile_Min": 0.75,
+        "Feature_BrowThickness_Min": 0.15,
+        "Expr_Happy": 0.26
+      },
+      "runtimeBody": {
+        "rootScale": 1.1,
+        "armLocalYDelta": -0.00861,
+        "weights": {
+          "Body_Build_Min": 0.84,
+          "Body_ShoulderWidth_Min": 0.41,
+          "Body_Muscularity_Min": 0.26
+        }
+      }
+    }
+  ]
+}
