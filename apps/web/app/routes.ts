@@ -20,4 +20,6 @@ export default [
   route("search", "routes/search.tsx"),
   route("transfers", "routes/transfers.tsx"),
   route("seasons/:season/market", "routes/market.tsx"),
+  // The brand engine's playground (#109): a design tool, not linked from the site's navigation.
+  route("brand-lab", "routes/brand-lab.tsx"),
 ] satisfies RouteConfig;
