@@ -24,7 +24,7 @@ import {
   unlimitedGate,
 } from "../agents/service.ts";
 import { finance3, wageFor } from "../finance/rules.ts";
-import { borrowSecured, borrowingOptions, mandateOf } from "../insolvency/lender.ts";
+import { borrowingOptions, borrowSecured, mandateOf } from "../insolvency/lender.ts";
 import { overallRating, playerAttributes } from "../league/attributes.ts";
 import { seasonNumber } from "../league/rollover.ts";
 import { type ClubState, type Offer, type PoolPlayer, settleRound } from "../players/recruitment.ts";

@@ -205,7 +205,13 @@ export async function mandateOf(
   const [spent] = await db<{ n: string }[]>`
     select coalesce(sum(amount), 0)::text as n from collateral_auctions
     where winner_team_id = ${teamId} and status = 'sold' and created_at >= ${m.created_at}`;
-  return { id: m.id, maxShare: Number(m.max_share), budget: Number(m.budget), positions: m.positions, spent: Number(spent!.n) };
+  return {
+    id: m.id,
+    maxShare: Number(m.max_share),
+    budget: Number(m.budget),
+    positions: m.positions,
+    spent: Number(spent!.n),
+  };
 }
 
 /**
@@ -424,7 +430,8 @@ export async function borrowSecured(
       const [done] = await t<{ id: string }[]>`select id from club_loans where request_key = ${request.key}`;
       if (done) return { ok: true as const, loanId: done.id };
     }
-    if (new Set(playerIds).size !== playerIds.length) return { ok: false as const, reason: "a player is pledged twice" };
+    if (new Set(playerIds).size !== playerIds.length)
+      return { ok: false as const, reason: "a player is pledged twice" };
     if (await administered(t, teamId)) return { ok: false as const, reason: "the club is in administration" };
     const loans = await loansOf(t, teamId);
     if (loans.some((l) => l.kind === "emergency"))
@@ -494,7 +501,10 @@ export async function borrowingOptions(
     const [c] = await db<{ ends_season: number }[]>`
       select ends_season from player_contracts where player_id = ${p.id} and status = 'active'`;
     const [lien] = await db`select 1 from loan_liens where player_id = ${p.id} and released_at is null`;
-    const value = collateralValue({ guideFee: guideFee(p.overall, 0), contractUntil: c?.ends_season ?? 0, pledged: !!lien }, until);
+    const value = collateralValue(
+      { guideFee: guideFee(p.overall, 0), contractUntil: c?.ends_season ?? 0, pledged: !!lien },
+      until,
+    );
     if (value > 0) pledgeable.push({ playerId: p.id, name: p.name, value });
   }
   return {
@@ -507,4 +517,3 @@ export async function borrowingOptions(
     pledgeable: pledgeable.sort((a, b) => b.value - a.value),
   };
 }
-
