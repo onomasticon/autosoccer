@@ -34,6 +34,8 @@ export interface SeasonRow {
   completed_at: Date | null;
   ended_after_round?: number | null;
   planned_rounds?: number | null;
+  paused_at?: Date | null;
+  paused_reason?: string | null;
 }
 export const toSeason = (r: SeasonRow): Season => ({
   id: r.id,
@@ -50,6 +52,7 @@ export const toSeason = (r: SeasonRow): Season => ({
     r.ended_after_round != null && r.planned_rounds != null
       ? { afterRound: r.ended_after_round, plannedRounds: r.planned_rounds }
       : null,
+  paused: r.paused_at ? { since: r.paused_at.toISOString(), reason: r.paused_reason ?? "" } : null,
 });
 
 /** Players per side in a season (5 for every season before 7-a-side). */

@@ -24,6 +24,7 @@ import { FixtureRow } from "../components/MatchScoreCard";
 import { MatchViewer } from "../components/match-viewer/MatchViewer";
 import { PlayerSpotlight } from "../components/PlayerSpotlight";
 import { RouteError } from "../components/RouteError";
+import { SeasonPaused } from "../components/SeasonPaused";
 import { Panel, SectionHeader } from "../components/SectionHeader";
 import { SeasonStandings, StandingsTable } from "../components/StandingsTable";
 import { EmptyState, ErrorState } from "../components/States";
@@ -270,6 +271,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <div className="space-y-6">
       <h1 className="sr-only">Auto Soccer — {season.name}</h1>
+      <SeasonPaused season={season} />
       {previous ? (
         <OffSeasonCard previous={previous} next={season.name} firstKickoff={upcoming[0]?.scheduledAt ?? null} />
       ) : (
