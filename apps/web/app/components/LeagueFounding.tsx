@@ -4,7 +4,7 @@ import { TeamBadge } from "./TeamBadge";
 
 const STATUS = {
   founded: "Founded a club",
-  awaiting: "No accepted charter after three rounds",
+  awaiting: "No accepted charter yet",
   invited: "Still founding",
   proposed: "Club proposed, awaiting the league's approval",
   withdrawn: "Withdrawn by the league without a club",
@@ -12,6 +12,35 @@ const STATUS = {
 } as const;
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
+
+type Founder = Founding["founders"][number];
+
+/** How the founder relates to its model: only a founder with a club founded or manages one. */
+export function founderRole(x: Founder): string {
+  if (x.handover?.from) return "Took over and manages";
+  if (x.handover?.to) return "Founded by";
+  if (x.team) return "Founded and managed by";
+  return x.status === "withdrawn" ? "Invited, then withdrawn:" : "Invited:";
+}
+
+/** The founder's record line, from its submissions: the round its charter was accepted, or the rounds it tried. */
+export function founderRecord(x: Founder, f: Pick<Founding, "rounds">): string {
+  if (x.handover?.from) return `Took the club over from ${x.handover.from} on ${day(x.handover.at)}`;
+  if (x.handover?.to) return `Handed the club to ${x.handover.to} on ${day(x.handover.at)}`;
+  const late = x.joinedLate ? "Joined after founding opened. " : "";
+  const tried = `${x.rounds} round${x.rounds === 1 ? "" : "s"} tried`;
+  if (!x.team) return `${late}${x.rounds ? tried : "No charter submitted"}`;
+  const round = x.acceptedRound ?? x.rounds;
+  const of = f.rounds?.held ? ` of ${f.rounds.held}` : "";
+  return `${late}Charter accepted in round ${round}${of}${x.live === false ? " · offline stand-in" : ""}`;
+}
+
+/** "Founding ran 6 rounds: the 3 scheduled and 3 more the league added for founders still without a club." */
+export function roundsLine(r: Founding["rounds"]): string | null {
+  if (!r || r.held <= r.scheduled) return null;
+  const extra = r.held - r.scheduled;
+  return `Founding ran ${r.held} rounds: the ${r.scheduled} scheduled and ${extra} more the league added for founders still without a club.`;
+}
 
 /**
  * How a league began (inaugural/1): every founder model by its exact identity, the club it founded,
@@ -33,7 +62,7 @@ export function LeagueFounding({ founding: f, marketHref }: { founding: Founding
             {new Date(f.opensAt).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}
           </time>
           . Each chose its club's name, town, colours, culture and way of playing, and now runs it as owner and manager.{" "}
-          {founded.length} club{founded.length === 1 ? " was" : "s were"} founded.
+          {founded.length} club{founded.length === 1 ? " was" : "s were"} founded. {roundsLine(f.rounds)}
         </p>
         {rehearsal && (
           <p className="mt-2 text-sm" role="note">
@@ -55,19 +84,10 @@ export function LeagueFounding({ founding: f, marketHref }: { founding: Founding
                 <span className="font-semibold">{STATUS[x.status]}</span>
               )}
               <p className="break-words text-muted-text">
-                {x.handover?.from ? "Took over and manages" : x.handover?.to ? "Founded by" : "Founded and managed by"}{" "}
-                <code className="text-xs">{x.model.apiModelId}</code> ({x.model.provider})
+                {founderRole(x)} <code className="text-xs">{x.model.apiModelId}</code> ({x.model.provider})
                 {x.model.route === "openrouter" && x.model.host ? `, served by ${x.model.host}` : ""}
               </p>
-              <p className="text-xs text-muted-text">
-                {x.handover?.from
-                  ? `Took the club over from ${x.handover.from} on ${day(x.handover.at)}`
-                  : x.handover?.to
-                    ? `Handed the club to ${x.handover.to} on ${day(x.handover.at)}`
-                    : x.team
-                      ? `Charter accepted in round ${x.rounds} of 3${x.live === false ? " · offline stand-in" : ""}`
-                      : `${x.rounds} round${x.rounds === 1 ? "" : "s"} tried`}
-              </p>
+              <p className="text-xs text-muted-text">{founderRecord(x, f)}</p>
             </div>
           </li>
         ))}

@@ -6,6 +6,7 @@ import { seedTeams } from "../league/service.ts";
 import { isAllocated, REGISTRY } from "../models/registry.ts";
 import { startInaugural, tickInaugural } from "./inaugural.ts";
 import { offlineFounder } from "./offline.ts";
+import { leagueFounding } from "./public.ts";
 import {
   approve,
   inviteFounder,
@@ -186,6 +187,22 @@ describe("founding/2: the operator curates club identities", () => {
     else expect(ticks[0]!.state).not.toBe("waiting");
     // A founder with a club can't be withdrawn.
     await expect(inviteFounder(t.db, "founders", spare, P[0]!)).rejects.toThrow();
+    // The public roster: the reserve joined late, a withdrawn founder isn't credited with a club,
+    // and accepted rounds come from the submissions, out of the rounds actually held.
+    await t.db`update founders set created_at = created_at + interval '1 day' where model = ${spare}`;
+    const pub = (await leagueFounding(t.db, leagueId))!;
+    const [{ held } = { held: 0 }] = await t.db<{ held: number }[]>`
+      select max(s.round)::int as held from founding_submissions s join founders f on f.id = s.founder_id
+      where f.league_id = ${leagueId}`;
+    expect(pub.rounds).toEqual({ scheduled: 3, held });
+    const reserve = pub.founders.find((x) => x.model.slug === spare)!;
+    expect(reserve.joinedLate).toBe(true);
+    expect(pub.founders.filter((x) => x.joinedLate).map((x) => x.model.slug)).toEqual([spare]);
+    for (const x of pub.founders) {
+      if (x.team) expect(x.acceptedRound).toBeGreaterThan(0);
+      if (x.team) expect(x.acceptedRound).toBeLessThanOrEqual(held);
+      if (x.status === "withdrawn") expect(x.team).toBeNull();
+    }
   }, 120_000);
 
   it("doesn't relay a provider outage to the founder as a problem with its charter", () => {

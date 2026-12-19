@@ -215,6 +215,7 @@ describe("SeasonMarket", () => {
 const founding = FoundingSchema.parse({
   rule: "inaugural/1",
   opensAt: "2027-05-01T09:00:00Z",
+  rounds: { scheduled: 3, held: 3 },
   founders: [
     {
       model: {
@@ -226,6 +227,7 @@ const founding = FoundingSchema.parse({
       },
       status: "founded",
       rounds: 2,
+      acceptedRound: 2,
       team: harbour,
       live: true,
     },
@@ -253,7 +255,9 @@ describe("LeagueFounding", () => {
     expect(el.textContent).toMatch(/2 AI models were invited/);
     expect(el.textContent).toMatch(/mistralai\/mistral-small-4 \(mistral\), served by Mistral/);
     expect(el.textContent).toMatch(/Charter accepted in round 2 of 3/);
-    expect(el.textContent).toMatch(/No accepted charter after three rounds/);
+    expect(el.textContent).toMatch(/No accepted charter yet/);
+    expect(el.textContent).toMatch(/Invited: claude-opus-5-5/);
+    expect(el.textContent).not.toMatch(/Founded and managed by claude-opus-5-5/);
     expect(el.textContent).toMatch(/41 signings, then 2 players assigned by the safety net/);
     expect(within(el).getByRole("link", { name: "Every signing" }).getAttribute("href")).toBe(
       "/seasons/pilot-season-1/market",
@@ -301,5 +305,39 @@ describe("LeagueFounding", () => {
     expect(el.textContent).toMatch(/Took over and manages claude-haiku-5-5/);
     expect(el.textContent).toMatch(/Took the club over from mistral-small-4 on 3 May 2027/);
     expect(el.textContent).toMatch(/1 club was founded/);
+  });
+
+  it("tells extra rounds and a replacement apart from the scheduled founding, and never credits a withdrawn founder", () => {
+    const [mistral, opus] = founding.founders;
+    const extra = FoundingSchema.parse({
+      ...founding,
+      rounds: { scheduled: 3, held: 6 },
+      founders: [
+        { ...mistral, rounds: 5, acceptedRound: 5 },
+        {
+          ...opus,
+          model: { ...opus!.model, slug: "glm-5-3", apiModelId: "glm-5.3", provider: "zai" },
+          status: "withdrawn",
+          rounds: 6,
+        },
+        {
+          ...mistral,
+          model: { ...mistral!.model, slug: "minimax-m3", apiModelId: "minimax-m3", provider: "minimax" },
+          rounds: 1,
+          acceptedRound: 6,
+          joinedLate: true,
+        },
+      ],
+    });
+    inRouter(<LeagueFounding founding={extra} marketHref={null} />);
+    const el = screen.getByTestId("league-founding");
+    expect(el.textContent).toMatch(/Founding ran 6 rounds: the 3 scheduled and 3 more the league added/);
+    expect(el.textContent).toMatch(/Charter accepted in round 5 of 6/);
+    expect(el.textContent).not.toMatch(/of 3/);
+    expect(el.textContent).toMatch(/Withdrawn by the league without a club/);
+    expect(el.textContent).toMatch(/Invited, then withdrawn: glm-5\.3 \(zai\)/);
+    expect(el.textContent).not.toMatch(/Founded and managed by glm/);
+    expect(el.textContent).toMatch(/6 rounds tried/);
+    expect(el.textContent).toMatch(/Joined after founding opened\. Charter accepted in round 6 of 6/);
   });
 });

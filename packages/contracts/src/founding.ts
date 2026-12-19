@@ -61,6 +61,8 @@ export type CharterResponse = z.infer<typeof CharterResponse>;
 export const LeagueFounding = z.object({
   rule: z.string(),
   opensAt: Timestamp,
+  /** Founding rounds the rules scheduled, and the rounds actually held (more when the league added some). */
+  rounds: z.object({ scheduled: z.number().int().positive(), held: z.number().int().nonnegative() }).optional(),
   founders: z.array(
     z.object({
       model: z.object({
@@ -82,8 +84,12 @@ export const LeagueFounding = z.object({
         .object({ from: z.string().nullable(), to: z.string().nullable(), at: Timestamp })
         .nullable()
         .optional(),
-      /** Founding rounds it took (rejected submissions get the reasons and try again, at most 3). */
+      /** Founding rounds it took part in (rejected submissions get the reasons and try again). */
       rounds: z.number().int().nonnegative(),
+      /** The league round in which its charter was accepted, from the submission record. */
+      acceptedRound: z.number().int().positive().nullable().optional(),
+      /** Invited after founding opened, e.g. in place of a founder the league withdrew (#134). */
+      joinedLate: z.boolean().optional(),
       team: Team.nullable(),
       /** Whether the charter came from the live model (false: the offline stand-in, e.g. a rehearsal). */
       live: z.boolean().nullable(),
