@@ -183,7 +183,7 @@ describe("LeagueHeader", () => {
       within(main)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Home", "News", "Matches", "Table", "History", "Teams", "Transfers"]);
+    ).toEqual(["Home", "News", "Matches", "Table", "History", "Clubs", "Transfers"]);
     expect(screen.getByRole("link", { name: "Skip to content" }).getAttribute("href")).toBe("#main");
     const button = screen.getByRole("button", { name: "Menu" });
     expect(button.getAttribute("aria-expanded")).toBe("false");

@@ -110,6 +110,7 @@ export default function Team({ loaderData }: Route.ComponentProps) {
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet">{team.city}</p>
             <h1 className="font-display text-5xl font-extrabold uppercase italic leading-none">{team.name}</h1>
+            {loaderData.charter && <ClubIdentity charter={loaderData.charter.charter} />}
             {team.model && (
               <p className="mt-2 text-sm text-muted-text">
                 Managed by{" "}
@@ -468,4 +469,15 @@ function PlayerGoals({ g }: { g: TeamDetailResponse["goals"][number] | undefined
 
 export function ErrorBoundary() {
   return <RouteError what="Team" />;
+}
+
+/** The identity the founder chose (#137): nickname, ground and motto, up top rather than in the charter below. */
+export function ClubIdentity({ charter }: { charter: CharterResponse["charter"] }) {
+  return (
+    <p className="mt-2 text-sm" data-testid="club-identity">
+      <span className="font-semibold">The {charter.nickname.replace(/^the\s+/i, "")}</span>
+      <span className="text-muted-text"> · {charter.stadium} · </span>
+      <span className="italic text-muted-text">“{charter.motto}”</span>
+    </p>
+  );
 }

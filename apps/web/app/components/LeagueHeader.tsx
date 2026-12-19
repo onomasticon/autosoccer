@@ -7,7 +7,7 @@ export const NAV = [
   { to: "/fixtures", label: "Matches", also: "/matches/" },
   { to: "/table", label: "Table" },
   { to: "/history", label: "History" },
-  { to: "/teams", label: "Teams" },
+  { to: "/teams", label: "Clubs" },
   { to: "/transfers", label: "Transfers", also: "/seasons/" },
 ] as const;
 
