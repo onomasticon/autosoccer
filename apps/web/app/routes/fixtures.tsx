@@ -1,4 +1,5 @@
 import type { FixtureStory, FixturesResponse } from "@autosoccer/contracts";
+import { useEffect } from "react";
 import { StoryCard } from "../components/FixtureStory";
 import { FixtureCard } from "../components/MatchScoreCard";
 import { RouteError } from "../components/RouteError";
@@ -19,7 +20,20 @@ export async function loader({ request }: Route.LoaderArgs) {
     const s = await apiMaybe<FixtureStory>(`/api/v1/fixtures/${encodeURIComponent(f.id)}/story`);
     if (s) stories[f.id] = s;
   }
-  return { ...data, nextRound: next?.round ?? null, stories };
+  return { ...data, nextRound: next?.round ?? null, focusRound: focusRound(data.rounds), stories };
+}
+
+/**
+ * The round the page opens at: one being played, else the latest with results (the next round
+ * follows straight below it), else round 1 before a ball is kicked. Null when that's the top anyway.
+ */
+export function focusRound(rounds: FixturesResponse["rounds"]): number | null {
+  const started = (f: FixturesResponse["rounds"][number]["fixtures"][number]) =>
+    f.status !== "scheduled" && f.status !== "ready";
+  const live = rounds.find((r) => r.fixtures.some(started) && !r.fixtures.every((f) => f.status === "completed"));
+  const played = rounds.filter((r) => r.fixtures.some(started)).at(-1);
+  const round = (live ?? played)?.round ?? null;
+  return round === rounds[0]?.round ? null : round;
 }
 
 export const meta: Route.MetaFunction = ({ data }) =>
@@ -29,19 +43,37 @@ export const meta: Route.MetaFunction = ({ data }) =>
   );
 
 export default function Fixtures({ loaderData }: Route.ComponentProps) {
-  const { season, rounds, nextRound, stories } = loaderData;
+  const { season, rounds, nextRound, focusRound: focus, stories } = loaderData;
+  // Open at the current round unless the address already names one (#round-3).
+  useEffect(() => {
+    if (focus && !window.location.hash) document.getElementById(`round-${focus}`)?.scrollIntoView({ block: "start" });
+  }, [focus]);
   const played = rounds.flatMap((r) => r.fixtures).filter((f) => f.status === "completed").length;
   const total = rounds.flatMap((r) => r.fixtures).length;
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <SectionHeader as="h1" banner eyebrow={`${season.name} · ${played}/${total} played`} title="Fixtures & results" />
+      {rounds.length > 1 && (
+        <nav aria-label="Rounds" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+          {rounds.map((r) => (
+            <a
+              key={r.round}
+              href={`#round-${r.round}`}
+              aria-current={r.round === (focus ?? rounds[0]?.round) ? "true" : undefined}
+              className="tabular shrink-0 rounded-md px-2.5 py-1.5 text-sm font-semibold text-muted-text hover:bg-lavender hover:text-ink aria-[current]:bg-violet aria-[current]:text-white"
+            >
+              R{r.round}
+            </a>
+          ))}
+        </nav>
+      )}
       {!rounds.length && (
         <EmptyState title="No fixtures yet">The calendar appears once the season is scheduled.</EmptyState>
       )}
       {rounds.map((r) => (
         <section key={r.round} aria-labelledby={`round-${r.round}`}>
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 id={`round-${r.round}`} className="font-display text-2xl font-extrabold uppercase italic">
+            <h2 id={`round-${r.round}`} className="scroll-mt-24 font-display text-2xl font-extrabold uppercase italic">
               Round {r.round}
             </h2>
             <span className="text-sm text-muted-text">
