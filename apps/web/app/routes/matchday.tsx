@@ -8,6 +8,7 @@ import {
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { StoryCard } from "../components/FixtureStory";
+import { FollowThroughBlock } from "../components/FollowThrough";
 import { ManagerArc } from "../components/ManagerArc";
 import { ModelMark } from "../components/ModelMark";
 import { MatchViewer } from "../components/match-viewer/MatchViewer";
@@ -85,7 +86,7 @@ function LocalKickoff({ iso }: { iso: string | null }) {
   return local ? <span className="block text-xs opacity-80">{local}</span> : null;
 }
 
-function Decision({ side }: { side: StorySide }) {
+function Decision({ side, round }: { side: StorySide; round: number }) {
   const d = side.decision;
   const text =
     !d || d.status === "pending"
@@ -108,6 +109,9 @@ function Decision({ side }: { side: StorySide }) {
         <ModelMark model={side.team.model} variant="short" size={12} className="text-xs font-normal text-muted-text" />
       </p>
       <p className="mt-0.5">{text}</p>
+      <div className="mt-2">
+        <FollowThroughBlock previous={side.previous} decision={d} round={round} matchId={null} />
+      </div>
       {d?.rationale && (
         <p className="mt-1 rounded-lg bg-lavender/60 px-2 py-1 text-xs">
           <span className="font-semibold">Stated reason</span> (AI-written, unverified): {tidyCredits(d.rationale)}
@@ -249,8 +253,8 @@ export default function Matchday({ loaderData }: Route.ComponentProps) {
               <p className="text-sm">No decisions: neither manager picks a side for a fixture that won't be played.</p>
             ) : (
               <>
-                <Decision side={home} />
-                <Decision side={away} />
+                <Decision side={home} round={story.round} />
+                <Decision side={away} round={story.round} />
               </>
             )}
             {contrast.length > 0 && (

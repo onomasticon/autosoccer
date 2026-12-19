@@ -94,6 +94,14 @@ export const StorySide = z.object({
   reflection: DugoutReflection.nullable(),
   /** The club's next fixture after this one (null at the end of the season). */
   next: StoryNextFixture.nullable(),
+  /**
+   * What the manager said after its previous match (its public lesson), to set beside this decision:
+   * the plan it stated, then what it actually deployed. Null when there's no earlier review.
+   */
+  previous: z
+    .object({ round: z.number().int().positive(), matchId: Id.nullable(), lesson: z.string() })
+    .nullable()
+    .optional(),
 });
 export type StorySide = z.infer<typeof StorySide>;
 

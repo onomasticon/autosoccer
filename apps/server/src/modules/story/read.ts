@@ -303,7 +303,10 @@ export async function fixtureStory(db: Db, fixtureId: string, now = new Date()):
 
   const side = async (team: Team): Promise<StorySide> => {
     const story = await teamDugout(db, season!, team);
-    const chapter = story.chapters.find((c) => c.fixtureId === f.id) ?? null;
+    const at = story.chapters.findIndex((c) => c.fixtureId === f.id);
+    const chapter = at >= 0 ? story.chapters[at]! : null;
+    const before_ = at > 0 ? story.chapters[at - 1]! : null;
+    const lesson = before_?.reflection?.status === "reviewed" ? before_.reflection.lesson : null;
     return {
       team,
       manager: story.manager ? { slug: story.manager.slug, name: story.manager.name } : null,
@@ -312,6 +315,7 @@ export async function fixtureStory(db: Db, fixtureId: string, now = new Date()):
       decision: chapter?.decision ?? null,
       reflection: completed ? (chapter?.reflection ?? null) : null,
       next: await nextFixture(db, f.season_id, team.id, f.round, teams),
+      previous: before_ && lesson ? { round: before_.round, matchId: before_.result?.matchId ?? null, lesson } : null,
     };
   };
   const [hs, as] = [await side(home), await side(away)];

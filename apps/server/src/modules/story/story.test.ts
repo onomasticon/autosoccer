@@ -163,6 +163,33 @@ describe("fixture stories over a season", () => {
     }
   });
 
+  it("sets each manager's previous lesson beside this decision, from the round before, never a later one", async () => {
+    const fixtures = await t.db<{ id: string; round: number }[]>`
+      select id, round from fixtures where season_id = ${seasonId} order by round, id`;
+    let linked = 0;
+    for (const f of fixtures) {
+      const s = (await fixtureStory(t.db, f.id))!;
+      for (const side of [s.home, s.away]) {
+        if (f.round === 1) {
+          expect(side.previous ?? null).toBeNull();
+          continue;
+        }
+        if (!side.previous) continue;
+        linked++;
+        expect(side.previous.round).toBe(f.round - 1);
+        // It's the lesson of that earlier match, as its own story tells it.
+        const [prev] = await t.db<{ id: string }[]>`
+          select id from fixtures where season_id = ${seasonId} and round = ${f.round - 1}
+            and ${side.team.id}::uuid in (home_team_id, away_team_id)`;
+        const earlier = (await fixtureStory(t.db, prev!.id))!;
+        const mine = earlier.home.team.id === side.team.id ? earlier.home : earlier.away;
+        expect(side.previous.lesson).toBe(mine.reflection!.lesson);
+        expect(side.previous.matchId).toBe(earlier.match!.id);
+      }
+    }
+    expect(linked).toBeGreaterThan(0);
+  });
+
   it("publishes exactly one grounded preview per fixture, before kickoff, linked from the story", async () => {
     const previews = await t.db<{ fixture_id: string; published_at: Date; started_at: Date; status: string }[]>`
       select a.fixture_id, a.published_at, m.started_at, a.status from articles a

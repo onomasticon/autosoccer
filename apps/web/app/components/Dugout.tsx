@@ -14,6 +14,7 @@ import { tidyCredits } from "@autosoccer/contracts";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { formatDate } from "../lib/format";
+import { FollowThroughBlock } from "./FollowThrough";
 import { ModelMark } from "./ModelMark";
 import { Panel } from "./SectionHeader";
 import { TeamBadge } from "./TeamBadge";
@@ -407,27 +408,43 @@ export function DugoutTimeline({ story }: { story: ManagerStory }) {
     <div className="space-y-3">
       <ProvenanceKey />
       <ol className="space-y-3">
-        {[...story.chapters].reverse().map((c) => (
-          <li key={c.fixtureId} className="card-surface p-4">
-            <h3 className="flex flex-wrap items-baseline gap-x-2 font-semi text-lg font-extrabold">
-              <span className="rounded bg-lavender px-1.5 text-sm">R{c.round}</span>
-              {c.venue === "home" ? "vs" : "at"} {c.opponent.name}
-              {c.status === "upcoming" && <span className="text-sm font-semibold text-muted-text">Upcoming</span>}
-            </h3>
-            {c.status === "upcoming" ? (
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                <DecisionBlock d={c.decision} />
-                <NextBlock c={c} seasonComplete={false} />
+        {[...story.chapters].reverse().map((c) => {
+          const i = story.chapters.indexOf(c);
+          const prev = i > 0 ? story.chapters[i - 1]! : null;
+          const previous =
+            prev?.reflection?.status === "reviewed" && prev.reflection.lesson
+              ? { round: prev.round, matchId: prev.result?.matchId ?? null, lesson: prev.reflection.lesson }
+              : null;
+          return (
+            <li key={c.fixtureId} className="card-surface p-4">
+              <h3 className="flex flex-wrap items-baseline gap-x-2 font-semi text-lg font-extrabold">
+                <span className="rounded bg-lavender px-1.5 text-sm">R{c.round}</span>
+                {c.venue === "home" ? "vs" : "at"} {c.opponent.name}
+                {c.status === "upcoming" && <span className="text-sm font-semibold text-muted-text">Upcoming</span>}
+              </h3>
+              <div className="mt-3">
+                <FollowThroughBlock
+                  previous={previous}
+                  decision={c.decision}
+                  round={c.round}
+                  matchId={c.result?.matchId}
+                />
               </div>
-            ) : (
-              <div className="mt-3 grid gap-4 md:grid-cols-3">
-                <DecisionBlock d={c.decision} />
-                <RecordBlock c={c} />
-                <ReflectionBlock r={c.reflection} />
-              </div>
-            )}
-          </li>
-        ))}
+              {c.status === "upcoming" ? (
+                <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  <DecisionBlock d={c.decision} />
+                  <NextBlock c={c} seasonComplete={false} />
+                </div>
+              ) : (
+                <div className="mt-3 grid gap-4 md:grid-cols-3">
+                  <DecisionBlock d={c.decision} />
+                  <RecordBlock c={c} />
+                  <ReflectionBlock r={c.reflection} />
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ol>
       {story.seasonComplete && <p className="text-sm text-muted-text">Season complete.</p>}
     </div>
