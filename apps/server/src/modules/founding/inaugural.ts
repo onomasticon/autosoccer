@@ -255,8 +255,8 @@ async function createInauguralSeason(db: Db, l: League, now: Date): Promise<stri
     // The shared pool: one deterministic set of unattached players, the league's own.
     for (const [i, p] of generatePool(s.seed, clubs.length).entries()) {
       const [row] = await t<{ id: string }[]>`
-        insert into players (team_id, pool_league_id, name, shirt_number, position, born_season)
-        values (null, ${l.id}, ${p.name}, ${(i % 99) + 1}, ${p.position}, ${1 - p.age}) returning id`;
+        insert into players (team_id, pool_league_id, name, shirt_number, position, born_season, preferences)
+        values (null, ${l.id}, ${p.name}, ${(i % 99) + 1}, ${p.position}, ${1 - p.age}, ${t.json(p.prefs)}) returning id`;
       await t`insert into player_ratings (player_id, season_id, attributes, overall, rule, basis)
         values (${row!.id}, ${seasonId}, ${t.json(p.attributes as never)}, ${p.overall}, ${RECRUIT.version},
           ${t.json({ pool: p.id, potential: p.potential, age: p.age })})`;
@@ -296,9 +296,11 @@ export async function runSafetyNet(db: Db, seasonId: string): Promise<{ assigned
         position: PoolPlayer["position"];
         overall: number | null;
         born_season: number | null;
+        preferences: { minWage: number } | null;
       }[]
     >`
-      select p.id, p.team_id, p.position, r.overall, p.born_season
+      select p.id, p.team_id, p.position, r.overall, p.born_season,
+        case when not exists (select 1 from player_contracts c where c.player_id = p.id) then p.preferences end as preferences
       from players p left join player_ratings r on r.player_id = p.id and r.season_id = ${seasonId}
       where p.retired_season_id is null and (p.team_id in (select team_id from season_teams where season_id = ${seasonId})
         or (p.team_id is null and p.pool_league_id = ${season!.league_id}))`;
@@ -313,7 +315,12 @@ export async function runSafetyNet(db: Db, seasonId: string): Promise<{ assigned
           attributes: {} as never,
           overall: p.overall ?? 50,
           potential: p.overall ?? 50,
-          prefs: { minWage: minWage(p.overall ?? 50, season!.rounds), years: 1, playingTime: 0 },
+          // The net signs at the player's own minimum (stored preference, else free agency's), shortest term.
+          prefs: {
+            minWage: p.preferences?.minWage ?? minWage(p.overall ?? 50, season!.rounds),
+            years: 1,
+            playingTime: 0,
+          },
           club: p.team_id,
         },
       ]),

@@ -108,6 +108,27 @@ describe("the inaugural phase: founding, recruitment and the first season", () =
     expect(pool!.n).toBe(generatePool(21, 4).length);
   });
 
+  it("stores each pool player's generated preferences, and signs nobody below their own minimum (#96)", async () => {
+    // Stored exactly as recruit/1 generated them, matched by the pool's unique names.
+    const generated = new Map(generatePool(21, 4).map((p) => [p.name, p.prefs]));
+    const stored = await t.db<{ name: string; preferences: unknown }[]>`
+      select name, preferences from players where pool_league_id = ${leagueId}`;
+    expect(stored.length).toBe(generated.size);
+    for (const p of stored) expect(p.preferences).toEqual(generated.get(p.name));
+    // Every offer signed in the recruitment met that player's own minimum wage.
+    const signed = await t.db<{ wage: string; min: number }[]>`
+      select o.wage_per_season::text as wage, (p.preferences->>'minWage')::int as min
+      from free_agent_offers o join market_windows w on w.id = o.window_id join players p on p.id = o.player_id
+      where w.season_id = ${seasonId} and w.kind = 'recruitment' and o.outcome = 'signed'`;
+    expect(signed.length).toBeGreaterThan(0);
+    for (const o of signed) expect(Number(o.wage)).toBeGreaterThanOrEqual(o.min);
+    // Offers below a player's own minimum were refused as such.
+    const below = await t.db<{ outcome: string }[]>`
+      select o.outcome from free_agent_offers o join market_windows w on w.id = o.window_id join players p on p.id = o.player_id
+      where w.season_id = ${seasonId} and w.kind = 'recruitment' and o.wage_per_season < (p.preferences->>'minWage')::bigint`;
+    for (const o of below) expect(o.outcome).toBe("below-terms");
+  });
+
   it("runs three offer rounds in order, then the safety net, before activation", async () => {
     const w = await t.db<{ round: number; phase: string; summary: { signed?: number } }[]>`
       select round, phase, summary from market_windows where season_id = ${seasonId} and kind = 'recruitment' order by round`;
