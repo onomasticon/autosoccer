@@ -94,9 +94,11 @@ function Decision({ side }: { side: StorySide }) {
         ? `On the club's pre-season plan: ${d.summary}.`
         : d.status === "skipped_budget"
           ? `No decision: the season's compute budget is spent, so the last valid setup plays (${d.summary}).`
-          : d.status === "failed" || d.status === "rejected"
-            ? `The decision run didn't produce a valid setup, so the last valid one plays (${d.summary}).`
-            : `${d.status === "kept" ? "Kept the same setup" : "Committed a new setup"}: ${d.summary}${d.revisionVersion ? ` (revision v${d.revisionVersion})` : ""}.`;
+          : d.status === "failed" && d.failure === "service"
+            ? `No decision: the AI service failed (not the manager's choice), so the setup it last chose plays${d.revisionVersion ? `, revision v${d.revisionVersion}` : ""} (${d.summary}).`
+            : d.status === "failed" || d.status === "rejected"
+              ? `The decision run didn't produce a valid setup, so the last valid one plays${d.revisionVersion ? `, revision v${d.revisionVersion}` : ""} (${d.summary}).`
+              : `${d.status === "kept" ? "Kept the same setup" : "Committed a new setup"}: ${d.summary}${d.revisionVersion ? ` (revision v${d.revisionVersion})` : ""}.`;
   return (
     <div className="text-sm">
       <p className="flex flex-wrap items-center gap-x-2 font-semibold">

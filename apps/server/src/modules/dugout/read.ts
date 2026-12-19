@@ -22,6 +22,7 @@ import {
 import type { Db } from "@autosoccer/db";
 import { fixtureViews, type SeasonRow, seasonTeams } from "../league/read.ts";
 import type { RevisionRow } from "../mappers.ts";
+import { classifyFailure } from "../ops/watch.ts";
 
 const LABELS: Record<keyof TacticalConfigV1, string> = {
   formation: "Formation",
@@ -50,6 +51,7 @@ interface RunRow {
   fixture_id: string;
   status: "queued" | "running" | "succeeded" | "failed" | "skipped_budget";
   output: unknown;
+  error: string | null;
   finished_at: Date | null;
 }
 interface PlayerLite {
@@ -104,7 +106,7 @@ async function storyFor(db: Db, l: Loaded, team: Team): Promise<ManagerStory> {
   const byId = new Map(revisions.map((r) => [r.id, r]));
   const runs = manager
     ? await db<RunRow[]>`
-        select purpose, fixture_id, status, output, finished_at from agent_runs
+        select purpose, fixture_id, status, output, error, finished_at from agent_runs
         where agent_kind = 'manager' and agent_id = ${manager.id} and season_id = ${l.season.id}
           and purpose in ('pre_match', 'post_match') and fixture_id is not null`
     : [];
@@ -146,6 +148,7 @@ async function storyFor(db: Db, l: Loaded, team: Team): Promise<ManagerStory> {
         : "the league baseline tactics";
     return {
       status,
+      ...(status === "failed" ? { failure: failureOf(pre?.error ?? null) } : {}),
       revisionVersion: used?.version ?? null,
       tactics,
       summary,
@@ -305,4 +308,9 @@ export async function seasonDugout(db: Db, season: SeasonRow): Promise<Omit<Dugo
     reviewed[0] ??
     (completed[0] ? shared(completed[0]) : null);
   return { seasonId: season.id, featured: pick, stories };
+}
+
+/** A failed decision run's cause, for the public: the service failed, or the answer did (see DugoutDecision). */
+export function failureOf(error: string | null): "service" | "answer" {
+  return classifyFailure(error) === "bad-answer" ? "answer" : "service";
 }

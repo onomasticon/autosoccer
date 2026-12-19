@@ -37,6 +37,12 @@ export const DugoutDecision = z.object({
    * pending: the decision for an upcoming match hasn't been made yet.
    */
   status: z.enum(["new", "opening", "kept", "skipped_budget", "rejected", "failed", "pending"]),
+  /**
+   * Why a failed decision failed, from the run's recorded error: service (the model's provider
+   * couldn't be used: out of credit, rate-limited, timed out or down) or answer (the model replied,
+   * but not with a usable setup). Absent unless status is failed.
+   */
+  failure: z.enum(["service", "answer"]).optional(),
   revisionVersion: z.number().int().positive().nullable(),
   tactics: TacticalConfigV1.nullable(),
   summary: z.string().describe("plain-language summary of the deployed setup"),

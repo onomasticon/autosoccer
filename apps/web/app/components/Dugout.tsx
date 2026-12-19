@@ -78,6 +78,17 @@ export const DECISION_TEXT: Record<DugoutDecision["status"], string> = {
   failed: "Decision didn't complete: last valid tactics kept",
   pending: "Decision due before kick-off",
 };
+/**
+ * The decision's headline. A failed run says whose failure it was: the service (the model's provider
+ * couldn't be used), not a choice the manager made, or an answer that wasn't a usable setup.
+ */
+export function decisionHeadline(d: Pick<DugoutDecision, "status" | "failure">): string {
+  if (d.status === "failed" && d.failure === "service")
+    return "No decision: the AI service failed, not the manager's choice. The last setup it chose played";
+  if (d.status === "failed" && d.failure === "answer")
+    return "No decision: the manager's answer wasn't a usable setup. The last valid setup played";
+  return DECISION_TEXT[d.status];
+}
 const REFLECTION_TEXT: Record<DugoutReflection["status"], string> = {
   reviewed: "",
   skipped_budget: "No review: compute budget spent.",
@@ -132,7 +143,7 @@ function DecisionBlock({ d, compact = false }: { d: DugoutDecision; compact?: bo
   return (
     <Step kind="decision">
       <p className="font-semibold">
-        {DECISION_TEXT[d.status]}
+        {decisionHeadline(d)}
         {d.revisionVersion !== null && <span className="font-normal text-muted-text"> · v{d.revisionVersion}</span>}
       </p>
       {d.status !== "pending" && <p className="mt-0.5 text-muted-text">{d.summary}</p>}
