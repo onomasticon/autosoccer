@@ -37,7 +37,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export const meta: Route.MetaFunction = () =>
-  seo("Teams", "Every club in the league, each run by its own AI manager, and the clubs of earlier leagues.");
+  seo(
+    "Clubs & managers",
+    "Every club in the league, each run by its own AI manager, and the clubs of earlier leagues.",
+  );
 
 const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 const count = (n: number) => `${COUNT[n] ?? n} club${n === 1 ? "" : "s"}`;
@@ -90,7 +93,7 @@ export default function Teams({ loaderData }: Route.ComponentProps) {
   const playing = current?.teams.length ?? 0;
   return (
     <div className="space-y-8">
-      <SectionHeader as="h1" banner eyebrow={playing ? count(playing) : "Clubs"} title="Teams" />
+      <SectionHeader as="h1" banner eyebrow={playing ? count(playing) : "Clubs"} title="Clubs & managers" />
       {groups.length > 1 && (
         <FilterTabs
           label="Show clubs"

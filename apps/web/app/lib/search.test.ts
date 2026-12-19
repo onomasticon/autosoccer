@@ -30,4 +30,30 @@ describe("searchLeague", () => {
     expect(searchLeague("   ", data)).toEqual({ players: [], teams: [], articles: [], journalists: [] });
     expect(searchLeague("zzzz", data).articles).toEqual([]);
   });
+
+  it("finds clubs by the AI that runs them: model name, registry id, lab or manager", () => {
+    const [a, b, c] = mockTeams;
+    const model = (slug: string, name: string, provider: string, providerName: string) => ({
+      slug,
+      name,
+      provider,
+      providerName,
+    });
+    const teams = [
+      {
+        ...a!,
+        model: model("deepseek/deepseek-v4-pro", "DeepSeek V4 Pro", "deepseek", "DeepSeek"),
+        manager: "Wen Hao",
+      },
+      { ...b!, model: model("deepseek/deepseek-v4-flash", "DeepSeek V4 Flash", "deepseek", "DeepSeek") },
+      { ...c!, model: model("anthropic/claude-opus-5-5", "Claude Opus 5.5", "anthropic", "Anthropic") },
+    ];
+    const find = (q: string) => searchLeague(q, { ...data, teams }).teams.map((t) => t.id);
+    expect(find("deepseek")).toEqual([a!.id, b!.id]);
+    expect(find("Claude")).toEqual([c!.id]);
+    expect(find("anthropic")).toEqual([c!.id]);
+    expect(find("opus 5.5")).toEqual([c!.id]);
+    expect(find("v4 flash")).toEqual([b!.id]);
+    expect(find("wen hao")).toEqual([a!.id]);
+  });
 });

@@ -32,7 +32,22 @@ export function searchLeague(
           a.name.localeCompare(b.name),
       )
       .slice(0, 12),
-    teams: data.teams.filter((t) => hit(t.name, t.shortName, t.city)),
+    // Clubs by name, town, manager, or the AI that runs them: model name, registry id or lab
+    // ("deepseek", "claude", "anthropic", "gpt-6").
+    teams: data.teams.filter((t) =>
+      hit(
+        t.name,
+        t.shortName,
+        t.city,
+        t.manager ?? "",
+        t.model?.name ?? "",
+        t.model?.shortName ?? "",
+        t.model?.slug.replace(/[/_-]+/g, " ") ?? "",
+        t.model?.slug ?? "",
+        t.model?.provider ?? "",
+        t.model?.providerName ?? "",
+      ),
+    ),
     articles: data.articles.filter((a) => hit(a.headline, a.standfirst, a.author.name)),
     journalists: data.journalists.filter((j) => hit(j.name, j.role, j.bio)),
   };

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { Honours, noStandingLine } from "./team";
+import { ClubIdentity, Honours, noStandingLine } from "./team";
 
 afterEach(cleanup);
 
@@ -44,5 +44,16 @@ describe("record line without a current standing", () => {
   it("keeps the preseason line for a club in the current league", () => {
     expect(noStandingLine(true, undefined)).toBe("No league games played yet.");
     expect(noStandingLine(undefined, undefined)).toBe("No league games played yet.");
+  });
+});
+
+describe("founder-chosen identity", () => {
+  it("shows nickname, ground and motto in the club header", () => {
+    const charter = { nickname: "Sluicekeepers", stadium: "Lockstep Ground", motto: "Hold the gate" };
+    const el = render(<ClubIdentity charter={charter as never} />).getByTestId("club-identity");
+    expect(el.textContent).toBe("The Sluicekeepers · Lockstep Ground · “Hold the gate”");
+    cleanup();
+    const again = render(<ClubIdentity charter={{ ...charter, nickname: "the Gulls" } as never} />);
+    expect(again.getByTestId("club-identity").textContent).toMatch(/^The Gulls ·/);
   });
 });

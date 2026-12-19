@@ -4,6 +4,7 @@ import {
   type PlayerListResponse,
   playerHref,
   type SeasonResponse,
+  type StandingsResponse,
 } from "@autosoccer/contracts";
 import { Form, Link } from "react-router";
 import { AgentProfileCard } from "../components/AgentProfileCard";
@@ -15,29 +16,43 @@ import { EmptyState } from "../components/States";
 import { TeamBadge } from "../components/TeamBadge";
 import { apiMaybe, apiOptional } from "../lib/api.server";
 import { NO_STORE } from "../lib/cache";
+import { divisionName } from "../lib/divisions";
 import { searchLeague } from "../lib/search";
 import { seo } from "../lib/seo";
 import type { Route } from "./+types/search";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const q = (new URL(request.url).searchParams.get("q") ?? "").trim().slice(0, 100);
-  if (!q) return { q, results: null };
+  if (!q) return { q, results: null, standing: {} as Record<string, string> };
   const [season, articles, journalists, players] = await Promise.all([
     apiOptional<SeasonResponse>("/api/v1/seasons/current"),
     apiMaybe<ArticleListResponse>("/api/v1/articles?limit=50"),
     apiMaybe<JournalistListResponse>("/api/v1/journalists"),
     apiMaybe<PlayerListResponse>("/api/v1/players"),
   ]);
-  return {
-    q,
-    results: searchLeague(q, {
-      players: players?.items ?? [],
-      teams: season?.teams ?? [],
-      articles: articles?.items ?? [],
-      journalists: journalists?.items ?? [],
-    }),
-  };
+  const results = searchLeague(q, {
+    players: players?.items ?? [],
+    teams: season?.teams ?? [],
+    articles: articles?.items ?? [],
+    journalists: journalists?.items ?? [],
+  });
+  // Where each club found stands: the current table, when there is one.
+  const table =
+    results.teams.length && season
+      ? await apiMaybe<StandingsResponse>(`/api/v1/seasons/${season.season.slug}/standings`)
+      : null;
+  const standing: Record<string, string> = {};
+  for (const r of table?.rows ?? [])
+    if (table?.afterRound)
+      standing[r.team.id] =
+        `${ordinal(r.position)}${r.division ? ` in ${divisionName(r.division)}` : ""} · ${r.points} pts`;
+  return { q, results, standing };
 }
+
+const ordinal = (n: number) => {
+  const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return `${n}${s}`;
+};
 
 /** Results depend on the query string: never cache at the edge. */
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": NO_STORE });
@@ -45,7 +60,7 @@ export const headers: Route.HeadersFunction = () => ({ "Cache-Control": NO_STORE
 export const meta: Route.MetaFunction = ({ data }) => seo(data?.q ? `Search: ${data.q}` : "Search");
 
 export default function Search({ loaderData }: Route.ComponentProps) {
-  const { q, results } = loaderData;
+  const { q, results, standing } = loaderData;
   const total = results
     ? results.players.length + results.teams.length + results.articles.length + results.journalists.length
     : 0;
@@ -61,7 +76,7 @@ export default function Search({ loaderData }: Route.ComponentProps) {
           name="q"
           type="search"
           defaultValue={q}
-          placeholder="Try a player, “Rovers” or “high press”"
+          placeholder="Try a player, “Rovers”, “DeepSeek” or “high press”"
           className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 py-3 text-lg shadow-[var(--shadow-card)]"
         />
         <button type="submit" className="parallelogram grad-violet font-semi text-lg font-bold uppercase text-white">
@@ -71,7 +86,8 @@ export default function Search({ loaderData }: Route.ComponentProps) {
       {results &&
         (total === 0 ? (
           <EmptyState title={`Nothing found for “${q}”`}>
-            Search covers players, club names, story headlines and the league's journalists.
+            Search covers players, clubs (by name, manager, AI model or lab), story headlines and the league's
+            journalists.
           </EmptyState>
         ) : (
           <p className="text-sm text-muted-text" role="status">
@@ -105,7 +121,7 @@ export default function Search({ loaderData }: Route.ComponentProps) {
       )}
       {results && results.teams.length > 0 && (
         <section aria-labelledby="r-teams">
-          <SectionHeader id="r-teams" title="Teams" />
+          <SectionHeader id="r-teams" title="Clubs" />
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {results.teams.map((t) => (
               <li key={t.id}>
@@ -114,6 +130,7 @@ export default function Search({ loaderData }: Route.ComponentProps) {
                   <span className="flex min-w-0 flex-col leading-tight">
                     <span className="font-semi text-xl font-bold">{t.name}</span>
                     <ModelMark model={t.model} variant="short" size={12} className="text-xs text-muted-text" />
+                    {standing[t.id] && <span className="tabular text-xs text-muted-text">{standing[t.id]}</span>}
                   </span>
                 </Link>
               </li>
