@@ -71,7 +71,7 @@ describe("charter validation", () => {
       charter({ brand: { ...charter().brand, crest: { ...charter().brand.crest, ...crest } } });
     expect(charterProblems(withMotif({ motif: "fox", composition: "dominant" }), emptyTaken())).toEqual([]);
     expect(charterProblems(withMotif({ motif: "unicorn-x" }), emptyTaken())).toContain(
-      'crest motif "unicorn-x" isn't in the motif catalogue; pick an id from it',
+      `crest motif "unicorn-x" isn't in the motif catalogue; pick an id from it`,
     );
     expect(charterProblems(withMotif({ composition: "split" }), emptyTaken())).toContain(
       "the split crest layout is built around a motif; choose a motif or use monogram",
