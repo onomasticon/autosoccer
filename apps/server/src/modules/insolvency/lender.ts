@@ -101,6 +101,7 @@ async function openLoan(
   amount: number,
   round: number | null,
   liens: string[] = [],
+  request: { key: string; reason: string; runId: string | null } | null = null,
 ): Promise<string> {
   const term =
     kind === "secured"
@@ -109,8 +110,9 @@ async function openLoan(
         ? INSOLVENCY_2.emergency.termSeasons
         : 3;
   const [loan] = await db<{ id: string }[]>`
-    insert into club_loans (team_id, season_id, opened_round, kind, principal, due_season, rule)
-    values (${teamId}, ${s.id}, ${round}, ${kind}, ${amount}, ${s.number + term - 1}, ${INSOLVENCY_2_RULE}) returning id`;
+    insert into club_loans (team_id, season_id, opened_round, kind, principal, due_season, rule, request_key, reason, run_id)
+    values (${teamId}, ${s.id}, ${round}, ${kind}, ${amount}, ${s.number + term - 1}, ${INSOLVENCY_2_RULE},
+      ${request?.key ?? null}, ${request?.reason ?? null}, ${request?.runId ?? null}) returning id`;
   const id = loan!.id;
   await db`insert into loan_entries (loan_id, season_id, round, kind, amount, key) values (${id}, ${s.id}, ${round}, 'disbursement', ${amount}, ${`disburse:${id}`})`;
   await db`insert into club_ledger (team_id, season_id, round, kind, amount, key, rule, memo, basis)
@@ -189,7 +191,26 @@ function sellable(squad: SquadPlayer[]): SquadPlayer[] {
 }
 
 /**
- * One compulsory sealed-bid auction. Every eligible club bids once (league rule, see above); the
+ * A club's latest standing auction mandate (#97), with what it has spent at auctions since lodging it.
+ * Null when its manager never lodged one: the league's default bidding rule applies.
+ */
+export async function mandateOf(
+  db: Db,
+  teamId: string,
+): Promise<{ id: string; maxShare: number; budget: number; positions: string[]; spent: number } | null> {
+  const [m] = await db<{ id: string; max_share: string; budget: string; positions: string[]; created_at: Date }[]>`
+    select id, max_share::text, budget::text, positions, created_at from auction_mandates
+    where team_id = ${teamId} order by created_at desc, id limit 1`;
+  if (!m) return null;
+  const [spent] = await db<{ n: string }[]>`
+    select coalesce(sum(amount), 0)::text as n from collateral_auctions
+    where winner_team_id = ${teamId} and status = 'sold' and created_at >= ${m.created_at}`;
+  return { id: m.id, maxShare: Number(m.max_share), budget: Number(m.budget), positions: m.positions, spent: Number(spent!.n) };
+}
+
+/**
+ * One compulsory sealed-bid auction. Every eligible club bids once: by its manager's standing mandate,
+ * or by the league's default rule without one; the
  * winner pays the seller, takes the player's contract and registration from this round, and the
  * proceeds go to the seller's lender. Returns whether the player was sold.
  */
@@ -198,19 +219,30 @@ async function auction(db: Db, s: Season, sellerId: string, p: SquadPlayer, roun
   const teams = await db<
     { team_id: string }[]
   >`select team_id from season_teams where season_id = ${s.id} order by team_id`;
-  const bids: Array<{ club: string; amount: number }> = [];
+  const bids: Array<{ club: string; amount: number; basis: "mandate" | "league-rule" }> = [];
   for (const { team_id } of teams) {
     if (team_id === sellerId || (await administered(db, team_id))) continue;
     if ((await loansOf(db, team_id)).some((l) => l.kind === "emergency")) continue;
     const squad = await squadOf(db, s, team_id);
     if (squad.length >= SQUAD_MAX) continue;
+    const bill = (await contractPayroll(db, s.id, team_id, round)).perRound;
+    // Never bid away the three rounds of wages a club must keep in hand.
+    const spare = (await cashOf(db, team_id)) - 3 * bill;
+    const mandate = await mandateOf(db, team_id);
+    if (mandate) {
+      // The manager's standing sealed bid (#97): its ceiling, its budget left, its positions.
+      if (mandate.positions.length && !mandate.positions.includes(p.position)) continue;
+      const ceiling = Math.floor((guide * mandate.maxShare) / 10_000) * 10_000;
+      const amount = Math.min(spare, mandate.budget - mandate.spent, ceiling);
+      if (amount > 0) bids.push({ club: team_id, amount, basis: "mandate" });
+      continue;
+    }
+    // No mandate: the league's default rule (bid when he'd play, at 60% of the guide fee).
     const same = squad.filter((x) => x.position === p.position).sort((a, b) => b.overall - a.overall);
     const weakestStarter = same[p.position === "GK" ? 0 : Math.min(1, same.length - 1)];
     if (weakestStarter && p.overall < weakestStarter.overall - 2) continue;
-    const bill = (await contractPayroll(db, s.id, team_id, round)).perRound;
-    const spare = (await cashOf(db, team_id)) - 3 * bill;
     const amount = Math.min(spare, Math.round((guide * 0.6) / 10_000) * 10_000);
-    if (amount > 0) bids.push({ club: team_id, amount });
+    if (amount > 0) bids.push({ club: team_id, amount, basis: "league-rule" });
   }
   const win = auctionWinner(bids, guide);
   const key = `auction:${s.id}:${round}:${p.id}`;
@@ -380,11 +412,19 @@ export async function borrowSecured(
   teamId: string,
   amount: number,
   playerIds: string[],
+  request: { key: string; reason: string; runId: string | null } | null = null,
 ): Promise<{ ok: true; loanId: string } | { ok: false; reason: string }> {
   const s = await season(db, seasonId);
   if (!s) return { ok: false, reason: "this season has no lender" };
   return db.begin(async (tx) => {
     const t = tx as unknown as Db;
+    if (request) {
+      // A manager's request is granted at most once (a retried decision finds its loan).
+      await t`select pg_advisory_xact_lock(hashtext(${request.key}))`;
+      const [done] = await t<{ id: string }[]>`select id from club_loans where request_key = ${request.key}`;
+      if (done) return { ok: true as const, loanId: done.id };
+    }
+    if (new Set(playerIds).size !== playerIds.length) return { ok: false as const, reason: "a player is pledged twice" };
     if (await administered(t, teamId)) return { ok: false as const, reason: "the club is in administration" };
     const loans = await loansOf(t, teamId);
     if (loans.some((l) => l.kind === "emergency"))
@@ -418,6 +458,53 @@ export async function borrowSecured(
     );
     if (amount <= 0 || amount > capacity)
       return { ok: false as const, reason: `at most Ȼ${capacity.toLocaleString("en-GB")} against that collateral` };
-    return { ok: true as const, loanId: await openLoan(t, s, teamId, "secured", amount, null, playerIds) };
+    return { ok: true as const, loanId: await openLoan(t, s, teamId, "secured", amount, null, playerIds, request) };
   });
 }
+
+/**
+ * What a club's manager can borrow, for its market decision (#97): its debt and cap, the secured
+ * loan's terms, and each player it could pledge with his collateral value. Null without a lender.
+ */
+export async function borrowingOptions(
+  db: Db,
+  seasonId: string,
+  teamId: string,
+): Promise<{
+  debt: number;
+  cap: number;
+  ltv: number;
+  interestPerSeason: number;
+  termSeasons: number;
+  blocked: string | null;
+  pledgeable: Array<{ playerId: string; name: string; value: number }>;
+} | null> {
+  const s = await season(db, seasonId);
+  if (!s) return null;
+  const loans = await loansOf(db, teamId);
+  const bill = (await contractPayroll(db, seasonId, teamId, 1)).perRound * s.rounds;
+  const until = s.number + INSOLVENCY_2.secured.termSeasons - 1;
+  const blocked = (await administered(db, teamId))
+    ? "the club is in administration"
+    : loans.some((l) => l.kind === "emergency")
+      ? "emergency financing is outstanding"
+      : null;
+  const pledgeable: Array<{ playerId: string; name: string; value: number }> = [];
+  for (const p of await squadOf(db, s, teamId)) {
+    const [c] = await db<{ ends_season: number }[]>`
+      select ends_season from player_contracts where player_id = ${p.id} and status = 'active'`;
+    const [lien] = await db`select 1 from loan_liens where player_id = ${p.id} and released_at is null`;
+    const value = collateralValue({ guideFee: guideFee(p.overall, 0), contractUntil: c?.ends_season ?? 0, pledged: !!lien }, until);
+    if (value > 0) pledgeable.push({ playerId: p.id, name: p.name, value });
+  }
+  return {
+    debt: loans.reduce((a, l) => a + l.balance, 0),
+    cap: debtCap(bill),
+    ltv: INSOLVENCY_2.secured.ltv,
+    interestPerSeason: INSOLVENCY_2.secured.interestPerSeason,
+    termSeasons: INSOLVENCY_2.secured.termSeasons,
+    blocked,
+    pledgeable: pledgeable.sort((a, b) => b.value - a.value),
+  };
+}
+

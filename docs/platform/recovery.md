@@ -121,7 +121,28 @@ Instalments are then taken. Every fixture is played.
 
 **Secured loans** (`borrowSecured`) lend at most 50% LTV of the pledged players' haircut value, within the debt cap. They're refused for a player already pledged, one whose contract ends before the loan does, or one from another club, and refused outright in administration or while emergency financing is outstanding.
 
-**Interim auction bids.** Until managers get an auction tool, a club bids by a fixed league rule: it bids when the player would play for it and it can pay with three rounds of wages in hand.
+**Managers' tools (#97).** In each market window's free-agency decision (preseason and midseason, not the inaugural recruitment), a club's manager sees the lender's terms: its debt, its cap, and each player it could pledge, with his collateral value. It can use two tools, both optional. Neither adds a model call.
+
+- **Borrow (`borrow`):** a secured loan of an amount against the players it names, with a reason.
+  - **Limits:** the loan goes through `borrowSecured`'s usual limits (50% LTV, the debt cap, no double pledge, no pledge past a contract's end, none in administration or under emergency financing).
+  - **Exactly once:** it's granted at most once per club per window (`club_loans.request_key`), with the manager's reason and run recorded.
+  - **Order:** it's paid in before the offers are counted against cash.
+  - **Refusals:** a refused loan is reported back with the reason.
+- **Auction mandate (`auctionMandate`):** a standing sealed bid for the lender's forced auctions until the club's next mandate (`auction_mandates`). It sets:
+  - the highest bid as a share of the player's guide fee (0 means don't bid);
+  - a total budget;
+  - the positions it bids for.
+
+  Auctions run inside the lender's pre-round check, so bids are lodged in advance and no auction waits on a model. A bid never leaves the club less than three rounds of wages, and the other eligibility rules are unchanged.
+
+**Without a mandate**, a club bids by the league's default rule: it bids when the player would play for it, at 60% of the guide fee, and only if it can pay with three rounds of wages in hand. Each stored bid records whether a mandate or the default rule placed it (`basis`). The public views still show only the winner, the price and how many clubs bid.
+
+**Evidence for the tools.** `insolvency/manager-tools.test.ts` uses the same distressed league, through the scheduler and worker. The solvent club's manager borrows against two players and lodges a mandate (midfield and attack, at most 50% of the guide fee, Ȼ4m):
+- **The loan:** granted once per window, with the pledged players' liens, the reason, the run and exactly one ledger credit. A retried request finds the same loan.
+- **Refusals:** pledging an already pledged player, or another club's player, is refused.
+- **Mandate bids:** every bid by that club follows its mandate. It made no bids for keepers or defenders, no bid above its ceiling, and spent no more than the mandate's budget while it stood.
+- **Default bids:** clubs without a mandate keep the default rule.
+- **Prompts:** a season without a lender gets no lending section.
 
 **Evidence.** `insolvency/lender.test.ts` plays a full distressed season through the real scheduler and worker. Three clubs pay Ȼ6m a player, against about Ȼ23m of money a season, and the fourth is cheap.
 - **Every fixture is played:** no withdrawals, walkovers or void matches.
