@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { Honours } from "./team";
+import { Honours, noStandingLine } from "./team";
 
 afterEach(cleanup);
 
@@ -24,5 +24,25 @@ describe("club honours", () => {
     expect(render(<Honours history={[season(2, 4)]} />).container.textContent).toContain("no titles yet");
     cleanup();
     expect(render(<Honours history={[]} />).container.textContent).toBe("");
+  });
+  it("marks a season that ended early, with no title for its leader", () => {
+    const early = { ...season(17, 1), champion: false, endedEarly: { afterRound: 2, plannedRounds: 18 } };
+    const text = render(<Honours history={[early, season(16, 21)]} />).container.textContent;
+    expect(text).toContain("no titles yet");
+    expect(text).toContain("S16 21st and S17 1st after round 2 of 18 (ended early)");
+  });
+});
+
+describe("record line without a current standing", () => {
+  it("says an archived club isn't in the current league, with its last season", () => {
+    const early = { ...season(17, 4), endedEarly: { afterRound: 2, plannedRounds: 18 } };
+    expect(noStandingLine(false, early)).toBe(
+      "Not in the current league. Last season: Season 17, 4th after round 2 of 18 (ended early).",
+    );
+    expect(noStandingLine(false, undefined)).toBe("Not in the current league.");
+  });
+  it("keeps the preseason line for a club in the current league", () => {
+    expect(noStandingLine(true, undefined)).toBe("No league games played yet.");
+    expect(noStandingLine(undefined, undefined)).toBe("No league games played yet.");
   });
 });

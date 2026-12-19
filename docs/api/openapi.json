@@ -9398,6 +9398,26 @@
                       "type": "null"
                     }
                   ]
+                },
+                "endedEarly": {
+                  "type": "object",
+                  "properties": {
+                    "afterRound": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "plannedRounds": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "afterRound",
+                    "plannedRounds"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -9409,6 +9429,9 @@
               ],
               "additionalProperties": false
             }
+          },
+          "inCurrentLeague": {
+            "type": "boolean"
           },
           "identities": {
             "type": "array",

@@ -195,25 +195,35 @@ export function leagueRoutes({ db }: { db: Db }) {
     >`
       select id, slug, name, persona, philosophy, model, memory from manager_agents where team_id = ${t.id}`;
     const season = await currentSeason(db);
-    // Club history: final position in each completed season.
-    const done = await db<{ id: string; slug: string; name: string }[]>`
-      select s.id, s.slug, s.name from seasons s join season_teams st on st.season_id = s.id
-      where st.team_id = ${t.id} and s.status = 'completed' order by s.starts_at desc nulls last, s.created_at desc`;
+    // Club history: final position in each completed season, and the standing a season ended early
+    // left (no title: an ended-early season has no champion).
+    const done = await db<
+      { id: string; slug: string; name: string; ended_after_round: number | null; planned_rounds: number | null }[]
+    >`
+      select s.id, s.slug, s.name, s.ended_after_round, s.planned_rounds from seasons s
+      join season_teams st on st.season_id = s.id
+      where st.team_id = ${t.id} and s.status in ('completed', 'ended_early')
+      order by s.starts_at desc nulls last, s.created_at desc`;
     const history = [];
     for (const s of done) {
       const row = (await standingRows(db, s.id)).rows.find((x) => x.team.id === t.id);
       const [w] = await db<{ effective_round: number; reason: string }[]>`
         select effective_round, reason from club_withdrawals where season_id = ${s.id} and team_id = ${t.id}`;
-      if (row)
+      const early =
+        s.ended_after_round != null && s.planned_rounds != null
+          ? { afterRound: s.ended_after_round, plannedRounds: s.planned_rounds }
+          : null;
+      if (row && row.played > 0)
         history.push({
           season: { slug: s.slug, name: s.name },
           position: row.position,
           points: row.points,
           played: row.played,
-          champion: row.position === 1 && (row.division ?? 1) === 1 && !w,
-          ...(row.division ? { division: row.division, divisionWinner: row.position === 1 && !w } : {}),
+          champion: row.position === 1 && (row.division ?? 1) === 1 && !w && !early,
+          ...(row.division ? { division: row.division, divisionWinner: row.position === 1 && !w && !early } : {}),
           ...(row.team.name !== t.name ? { name: row.team.name } : {}),
           ...(w ? { withdrawn: { round: w.effective_round, reason: w.reason } } : {}),
+          ...(early ? { endedEarly: early } : {}),
         });
     }
     const identities = (
@@ -258,6 +268,10 @@ export function leagueRoutes({ db }: { db: Db }) {
           order by r.finished_at desc nulls last limit 1`
       : [];
     let standing = null;
+    const [member] = season
+      ? await db<{ n: number }[]>`
+          select count(*)::int as n from season_teams where season_id = ${season.id} and team_id = ${t.id}`
+      : [];
     let fixtures: Awaited<ReturnType<typeof fixtureViews>> = [];
     let currentRevision = null;
     if (season) {
@@ -288,6 +302,7 @@ export function leagueRoutes({ db }: { db: Db }) {
       fixtures,
       currentRevision,
       history,
+      ...(season ? { inCurrentLeague: (member?.n ?? 0) > 0 } : {}),
       identities,
       goals,
       memoryWrittenAfter: written ? { season: written.name, round: written.round } : null,

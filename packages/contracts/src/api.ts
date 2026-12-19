@@ -263,7 +263,7 @@ export const TeamDetailResponse = z.object({
     rationale: true,
     createdAt: true,
   }).nullable(),
-  /** Final position in every completed season, newest first. */
+  /** Final position in every completed or ended-early season, newest first. */
   history: z.array(
     z.object({
       season: Season.pick({ slug: true, name: true }),
@@ -279,8 +279,14 @@ export const TeamDetailResponse = z.object({
       name: z.string().optional(),
       /** Set when the club withdrew from that season (bankrupt). */
       withdrawn: z.object({ round: z.number().int().positive(), reason: z.string() }).nullable().optional(),
+      /** Set when the season was ended early: the standing is after that round, with no title or prizes. */
+      endedEarly: z
+        .object({ afterRound: z.number().int().positive(), plannedRounds: z.number().int().positive() })
+        .optional(),
     }),
   ),
+  /** The league the current season belongs to, and whether this club plays in it (archived clubs don't). */
+  inCurrentLeague: z.boolean().optional(),
   /** Dated identities, oldest first: the founding name, then one per takeover. */
   identities: z
     .array(
