@@ -11,13 +11,8 @@
  * (the club is founded) or rejects it with a reason (the founder tries again). See review.ts.
  */
 import { createHash } from "node:crypto";
-import {
-  type CharterResponse,
-  FoundingCharter as CharterSchema,
-  crestSvg,
-  type FoundingCharter,
-  kitSvg,
-} from "@autosoccer/contracts";
+import { fromCrest1, renderCrest, renderKit } from "@autosoccer/brand";
+import { type CharterResponse, FoundingCharter as CharterSchema, type FoundingCharter } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import type { LlmClient } from "../agents/llm.ts";
 import { modelBySlug } from "../models/registry.ts";
@@ -304,10 +299,21 @@ export async function charterOf(db: Db, teamSlug: string): Promise<CharterRespon
       reasons: s.reasons,
       submittedAt: s.created_at.toISOString(),
     })),
-    assets: {
-      crestSvg: crestSvg(c.brand, `${c.name} crest`),
-      homeKitSvg: kitSvg(c.brand.home, `${c.name} home kit`),
-      awayKitSvg: kitSvg(c.brand.away, `${c.name} away kit`),
-    },
+    assets: charterAssets(c),
+  };
+}
+
+/** The charter's crest and kits, drawn by the league brand engine (#109) from exactly what the founder chose. */
+export function charterAssets(c: FoundingCharter): CharterResponse["assets"] {
+  const brand = fromCrest1({
+    name: c.name,
+    colors: { primary: c.brand.primaryColor, secondary: c.brand.secondaryColor },
+    crest: c.brand.crest,
+    kits: { home: c.brand.home, away: c.brand.away },
+  });
+  return {
+    crestSvg: renderCrest(brand),
+    homeKitSvg: renderKit(brand.kits.home, `${c.name} home kit`, brand),
+    awayKitSvg: renderKit(brand.kits.away, `${c.name} away kit`, brand),
   };
 }

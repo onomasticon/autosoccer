@@ -12,6 +12,7 @@
     "@autosoccer/db": "workspace:*",
     "hono": "4.9.12",
     "zod": "4.1.12",
+    "@autosoccer/brand": "workspace:*",
     "@autosoccer/contracts": "workspace:*",
     "@autosoccer/sim-adapter": "workspace:*",
     "@anthropic-ai/sdk": "1.3.0"

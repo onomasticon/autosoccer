@@ -4,11 +4,38 @@
  */
 import type { BrandSpec2 } from "./spec.ts";
 
+export interface LegacyKit {
+  shirt: string;
+  shorts: string;
+  socks: string;
+  trim: string;
+  pattern?: string;
+}
 export interface LegacyTeam {
   name: string;
   colors: { primary: string; secondary: string };
   crest: { shape: "shield" | "circle" | "hexagon" | "diamond"; glyph: string; pattern?: string };
+  /** The kits the club chose at founding, where known; otherwise kits come from its two colours. */
+  kits?: { home: LegacyKit; away: LegacyKit };
 }
+
+const KIT: Record<string, BrandSpec2["kits"]["home"]["pattern"]> = {
+  plain: "plain",
+  stripes: "stripes",
+  hoops: "hoops",
+  sash: "sash",
+  halves: "halves",
+  pinstripe: "pinstripes",
+};
+
+/** A founded (crest/1-era) kit as a brand/2 kit: the same colours and pattern. */
+export const fromKit1 = (k: LegacyKit): BrandSpec2["kits"]["home"] => ({
+  pattern: KIT[k.pattern ?? "plain"] ?? "plain",
+  shirt: k.shirt,
+  trim: k.trim,
+  shorts: k.shorts,
+  socks: k.socks,
+});
 
 const SHAPE = { shield: "shield", circle: "roundel", hexagon: "hex", diamond: "diamond" } as const;
 const PATTERN: Record<string, BrandSpec2["crest"]["pattern"]> = {
@@ -35,9 +62,11 @@ export function fromCrest1(t: LegacyTeam): BrandSpec2 {
       border: "single",
       type: "condensed-italic",
     },
-    kits: {
-      home: { pattern: "plain", shirt: primary, trim: secondary, shorts: secondary, socks: primary },
-      away: { pattern: "plain", shirt: secondary, trim: primary, shorts: primary, socks: secondary },
-    },
+    kits: t.kits
+      ? { home: fromKit1(t.kits.home), away: fromKit1(t.kits.away) }
+      : {
+          home: { pattern: "plain", shirt: primary, trim: secondary, shorts: secondary, socks: primary },
+          away: { pattern: "plain", shirt: secondary, trim: primary, shorts: primary, socks: secondary },
+        },
   };
 }

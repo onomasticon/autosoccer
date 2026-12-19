@@ -42,9 +42,18 @@ describe("TeamBadge", () => {
     expect(screen.getByRole("img", { name: "Harbour City crest" })).toBeTruthy();
     expect(container.querySelectorAll('[aria-hidden="true"]').length).toBe(1);
   });
-  it("picks a readable glyph colour for the team colour", () => {
-    const { container } = render(<TeamBadge team={mockTeams[3]!} />); // amber → ink glyph
-    expect(container.querySelector("text")?.getAttribute("fill")).toBe("#20203B");
+  it("draws the club's crest from the brand engine, with a small mark at small sizes", () => {
+    const { container } = render(
+      <>
+        <TeamBadge team={mockTeams[3]!} size="lg" />
+        <TeamBadge team={mockTeams[3]!} size="xs" />
+      </>,
+    );
+    const [full, mark] = [...container.querySelectorAll('[data-testid="team-badge"]')];
+    // Lettering is drawn as paths, so no <text> (and no font) is needed.
+    expect(container.querySelector("text")).toBeNull();
+    expect(full?.innerHTML).toContain(mockTeams[3]!.colors.primary);
+    expect(full?.innerHTML).not.toBe(mark?.innerHTML);
   });
 });
 
