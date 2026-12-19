@@ -23,6 +23,17 @@ const TAG_TONE: Record<ArticleCardView["kind"], string> = {
   news: "bg-ink text-white",
 };
 
+/** "Round 6" beside the kind, so an older piece says how current it is. */
+function RoundNote({ article }: { article: ArticleCardData }) {
+  if (!article.round) return null;
+  return (
+    <span className="ml-2 align-middle text-xs font-semibold text-muted-text" data-testid="article-round">
+      Round {article.round}
+      {article.roundsSince ? ` · ${article.roundsSince} round${article.roundsSince === 1 ? "" : "s"} ago` : ""}
+    </span>
+  );
+}
+
 /** Small highlighted category label (mockup "TACTICAL ANALYSIS"). Text, so never colour-only. */
 export function KindTag({ kind }: { kind: ArticleCardView["kind"] }) {
   return (
@@ -50,6 +61,7 @@ export function ArticleCard({
         <div className="flex min-w-0 flex-col gap-1">
           <p>
             <KindTag kind={article.kind} />
+            <RoundNote article={article} />
           </p>
           <h3 className="font-semi text-lg font-bold leading-[1.12] sm:text-[1.3rem]">
             <Link to={`/news/${article.slug}`} className="underline-offset-4 hover:underline">
@@ -83,6 +95,7 @@ export function ArticleCard({
       <div className={`flex flex-1 flex-col gap-2 ${lead ? "p-6" : "p-4"}`}>
         <p>
           <KindTag kind={article.kind} />
+          <RoundNote article={article} />
         </p>
         <h3 className={`font-display font-extrabold leading-tight ${lead ? "text-3xl sm:text-4xl" : "text-xl"}`}>
           <Link to={`/news/${article.slug}`} className="underline-offset-4 hover:underline">

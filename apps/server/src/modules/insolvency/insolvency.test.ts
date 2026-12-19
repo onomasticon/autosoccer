@@ -382,7 +382,7 @@ describe("bankruptcy through the season lifecycle", () => {
     // Served to readers with topic and priority; the homepage ranking is biggest story first (fading with age).
     const list = await get("/articles?limit=50&sort=priority", ArticleListResponse);
     const rank = (a: (typeof list.items)[number]) =>
-      (a.priority ?? 0) - ((Date.now() - Date.parse(a.publishedAt!)) / 3_600_000) * 8;
+      (a.priority ?? 0) - ((Date.now() - Date.parse(a.publishedAt!)) / 3_600_000) * 8 - (a.roundsSince ?? 0) * 30;
     const ranks = list.items.map(rank);
     expect(ranks).toEqual([...ranks].sort((a, b) => b - a));
     expect(list.items.filter((a) => a.kind === "news").every((a) => a.author.role === "correspondent")).toBe(true);

@@ -312,6 +312,31 @@ describe("AI newsroom over a season", () => {
     expect((await app.request("/api/v1/articles/nope")).status).toBe(404);
   });
 
+  it("labels each piece with its round, and ranks a story down for every round played since", async () => {
+    const app = createApp({ db: t.db, store: new MemoryReplayStore() });
+    const list = ArticleListResponse.parse(await (await app.request("/api/v1/articles?limit=50")).json());
+    const reports = list.items.filter((a) => a.kind === "match_report");
+    expect(reports.every((a) => a.round !== null && a.round! >= 1)).toBe(true);
+    const lastRound = Math.max(...reports.map((a) => a.round!));
+    // A report from the final round has nothing played after it; one from round 1 has the rest of the season.
+    expect(reports.filter((a) => a.round === lastRound).every((a) => a.roundsSince === 0)).toBe(true);
+    expect(reports.filter((a) => a.round === 1).every((a) => (a.roundsSince ?? 0) >= 1)).toBe(true);
+
+    // Make an old round piece the biggest story and as fresh as anything: rounds played since still
+    // put it below the latest round's reports.
+    const old = list.items.find((a) => a.round === 1 && a.kind !== "match_report")!;
+    const [row] = await t.db<{ newest: Date }[]>`
+      select max(published_at) as newest from articles where status = 'published'`;
+    const newest = row!.newest;
+    await t.db`update articles set priority = 100, published_at = ${newest} where id = ${old.id}`;
+    const ranked = ArticleListResponse.parse(
+      await (await app.request("/api/v1/articles?limit=50&sort=priority")).json(),
+    );
+    const at = (id: string) => ranked.items.findIndex((a) => a.id === id);
+    const latest = ranked.items.find((a) => a.round === lastRound && a.kind === "match_report")!;
+    expect(at(old.id)).toBeGreaterThan(at(latest.id));
+  });
+
   it("an article with an invented score is repaired once, else stored as rejected and never served", async () => {
     const [m] = await t.db<{ id: string }[]>`select id from matches order by id limit 1`;
     await t.db`delete from articles where match_id = ${m!.id}`;

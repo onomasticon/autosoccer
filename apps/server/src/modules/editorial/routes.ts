@@ -54,6 +54,9 @@ interface ArticleRow {
   a_name: string;
   a_role: EditorialAgent["role"];
   a_avatar: EditorialAgent["avatar"];
+  /** Joined by the list query (see base). */
+  round?: number | null;
+  rounds_since?: number;
 }
 
 const card = (r: ArticleRow) => ({
@@ -69,13 +72,17 @@ const card = (r: ArticleRow) => ({
   priority: r.priority,
   publishedAt: r.published_at?.toISOString() ?? null,
   author: { slug: r.a_slug, name: r.a_name, role: r.a_role, avatar: r.a_avatar },
+  ...(r.round !== undefined ? { round: r.round } : {}),
+  ...(r.rounds_since !== undefined ? { roundsSince: r.rounds_since } : {}),
 });
 
 /**
  * How the homepage ranks stories: by size (priority), losing 8 points an hour, so a champion leads
- * for most of a day but a fresh report soon outranks yesterday's preview.
+ * for most of a day but a fresh report soon outranks yesterday's preview; and 30 points for every
+ * round played since, so at a fast pace (several rounds a day) a story about the table six rounds
+ * ago can't lead the news of round nine.
  */
-const RANK = "a.priority - extract(epoch from (now() - a.published_at)) / 3600 * 8";
+const RANK = "a.priority - extract(epoch from (now() - a.published_at)) / 3600 * 8 - a.rounds_since * 30";
 
 /**
  * Only published articles are ever served, and only once their place in the news cycle has come
@@ -87,6 +94,24 @@ export function editorialRoutes({ db }: { db: Db }) {
     select a.*, e.slug as a_slug, e.name as a_name, e.role as a_role, e.avatar as a_avatar
     from articles a join editorial_agents e on e.id = a.editorial_agent_id
     where a.status = 'published' and a.published_at <= now()`;
+  // The list adds each piece's round and how many rounds have been played since (see RANK).
+  const listed = (db: Db) => db`
+    select * from (
+      select a.*, e.slug as a_slug, e.name as a_name, e.role as a_role, e.avatar as a_avatar,
+        r.round,
+        -- Rounds of its season with a result after the piece's own round (0 while it's the latest).
+        (select count(distinct f.round) from fixtures f join matches m on m.fixture_id = f.id
+          where f.season_id = a.season_id and m.status = 'completed' and f.round > coalesce(r.round, 0))::int as rounds_since
+      from articles a join editorial_agents e on e.id = a.editorial_agent_id
+      -- Its round: the fixture's, else the latest round with a result when it was written (the news
+      -- cycle may schedule publication later, so the write time is what places it).
+      cross join lateral (select coalesce(
+          (select f.round from fixtures f where f.id = a.fixture_id),
+          (select max(f.round) from fixtures f join matches m on m.fixture_id = f.id
+            where f.season_id = a.season_id and m.status = 'completed' and m.completed_at <= a.created_at)
+        ) as round) r
+      where a.status = 'published' and a.published_at <= now()
+    ) a where true`;
 
   r.get("/articles", async (c) => {
     const limit = Math.min(50, Math.max(1, Number(c.req.query("limit") ?? 20) || 20));
@@ -96,7 +121,7 @@ export function editorialRoutes({ db }: { db: Db }) {
     const [teamRow] = team ? await db<{ id: string }[]>`select id from teams where slug = ${team}` : [];
     if (team && !teamRow) return contractJson(c, ArticleListResponse, { items: [], total: 0 });
     const where = db`
-      ${base(db)}
+      ${listed(db)}
       and (${teamRow?.id ?? null}::uuid is null or ${teamRow?.id ?? null}::uuid = any(a.team_ids))
       and (${match}::uuid is null or a.match_id = ${match}::uuid)`;
     // Newest first; pieces placed at the same moment, biggest story first.

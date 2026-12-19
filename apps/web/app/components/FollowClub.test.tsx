@@ -207,6 +207,29 @@ describe("YourClub: next match and catch-up", () => {
     await noAxe(container);
   });
 
+  it("doesn't repeat the page's hero as the club's moment when there's a next match", async () => {
+    followClub(RRR.slug);
+    const moment = {
+      season: { slug: "season-5", name: "Season 5" },
+      round: 9,
+      matchId: "m-9",
+      player: { id: "p-castell", name: "Uma Castell", slug: "uma-castell" },
+      headline: "Uma Castell's hat-trick",
+      detail: "Three goals in 30 minutes.",
+      action: "Watch the goals",
+    } as never;
+    inRouter(yourClub({ season: "season-5", moments: { [RRR.id]: moment }, hero: moment }));
+    expect((await screen.findByTestId("club-moment-above")).textContent).toMatch(/Uma Castell's moment leads the page/);
+    expect(screen.queryByTestId("club-moment")).toBeNull();
+    expect(screen.getByTestId("next-match")).toBeTruthy();
+    cleanup();
+    // Someone else leads the page: the club's own moment shows.
+    followClub(RRR.slug);
+    const other = { ...(moment as object), player: { id: "p-varga", name: "Nils Varga", slug: "nils-varga" } } as never;
+    inRouter(yourClub({ season: "season-5", moments: { [RRR.id]: moment }, hero: other }));
+    expect((await screen.findByTestId("club-moment")).textContent).toMatch(/hat-trick/);
+  });
+
   it("a returning visitor sees the results they missed, once; a first visit shows none", async () => {
     followClub(RRR.slug);
     // First visit: nothing to catch up on, but the visit is remembered.

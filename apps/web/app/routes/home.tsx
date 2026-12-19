@@ -317,6 +317,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         nextStories={nextStories}
         reasons={reasons}
         moments={moments}
+        hero={spot}
       />
       {!previous && <FeaturedMatchday fixtures={fixtures} />}
       {!spot && replay}
