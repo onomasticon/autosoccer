@@ -17,6 +17,7 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-router": "7.9.4",
+    "@autosoccer/brand": "workspace:*",
     "@autosoccer/contracts": "workspace:*",
     "@autosoccer/telemetry": "workspace:*",
     "@autosoccer/sim-core": "workspace:*"

@@ -6,6 +6,7 @@ COPY package.json bun.lock ./
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY apps/characters/package.json apps/characters/
+COPY packages/brand/package.json packages/brand/
 COPY packages/characters/package.json packages/characters/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/db/package.json packages/db/
