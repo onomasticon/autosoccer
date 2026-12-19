@@ -11,3 +11,7 @@ docs/media
 vendor/autosoccer-sim/node_modules
 vendor/autosoccer-sim/docs/media
 vendor/autosoccer-sim/out
+# Character models and their Blender sources (Git LFS) aren't used by the site or the worker.
+packages/characters/assets
+assets/characters
+assets/players
