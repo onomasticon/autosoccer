@@ -5,6 +5,8 @@ import { ControllerDeployment, Lineup } from "./deployment.ts";
 export const Crest = z.object({
   shape: z.enum(["shield", "circle", "hexagon", "diamond"]),
   glyph: z.string().min(1).max(3).describe("short monogram rendered on the badge"),
+  /** The field pattern the club chose at founding (older clubs have none). */
+  pattern: z.enum(["plain", "stripe", "chevron", "quartered", "star", "wave"]).optional(),
 });
 
 /** The AI model that runs a club (its manager), for display. */

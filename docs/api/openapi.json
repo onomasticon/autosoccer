@@ -2150,6 +2150,17 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 3
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plain",
+                                    "stripe",
+                                    "chevron",
+                                    "quartered",
+                                    "star",
+                                    "wave"
+                                  ]
                                 }
                               },
                               "required": [
@@ -2415,6 +2426,17 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 3
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plain",
+                                    "stripe",
+                                    "chevron",
+                                    "quartered",
+                                    "star",
+                                    "wave"
+                                  ]
                                 }
                               },
                               "required": [
@@ -2684,6 +2706,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -3025,6 +3058,17 @@
                                       "type": "string",
                                       "minLength": 1,
                                       "maxLength": 3
+                                    },
+                                    "pattern": {
+                                      "type": "string",
+                                      "enum": [
+                                        "plain",
+                                        "stripe",
+                                        "chevron",
+                                        "quartered",
+                                        "star",
+                                        "wave"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -3439,6 +3483,17 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 3
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plain",
+                                    "stripe",
+                                    "chevron",
+                                    "quartered",
+                                    "star",
+                                    "wave"
+                                  ]
                                 }
                               },
                               "required": [
@@ -3704,6 +3759,17 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 3
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plain",
+                                    "stripe",
+                                    "chevron",
+                                    "quartered",
+                                    "star",
+                                    "wave"
+                                  ]
                                 }
                               },
                               "required": [
@@ -3973,6 +4039,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -4191,6 +4268,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -4373,6 +4461,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -4552,6 +4651,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -4740,6 +4850,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -4879,6 +5000,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -5231,6 +5363,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -5558,6 +5701,17 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 3
+                    },
+                    "pattern": {
+                      "type": "string",
+                      "enum": [
+                        "plain",
+                        "stripe",
+                        "chevron",
+                        "quartered",
+                        "star",
+                        "wave"
+                      ]
                     }
                   },
                   "required": [
@@ -5926,6 +6080,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -6175,6 +6340,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -6317,6 +6493,17 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 3
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "enum": [
+                              "plain",
+                              "stripe",
+                              "chevron",
+                              "quartered",
+                              "star",
+                              "wave"
+                            ]
                           }
                         },
                         "required": [
@@ -6474,6 +6661,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -6667,6 +6865,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -6809,6 +7018,17 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 3
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plain",
+                                    "stripe",
+                                    "chevron",
+                                    "quartered",
+                                    "star",
+                                    "wave"
+                                  ]
                                 }
                               },
                               "required": [
@@ -7218,6 +7438,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -7357,6 +7588,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -7695,6 +7937,17 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 3
+                    },
+                    "pattern": {
+                      "type": "string",
+                      "enum": [
+                        "plain",
+                        "stripe",
+                        "chevron",
+                        "quartered",
+                        "star",
+                        "wave"
+                      ]
                     }
                   },
                   "required": [
@@ -7845,6 +8098,17 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 3
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "stripe",
+                      "chevron",
+                      "quartered",
+                      "star",
+                      "wave"
+                    ]
                   }
                 },
                 "required": [
@@ -8198,6 +8462,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -8337,6 +8612,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -8771,6 +9057,17 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 3
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "enum": [
+                              "plain",
+                              "stripe",
+                              "chevron",
+                              "quartered",
+                              "star",
+                              "wave"
+                            ]
                           }
                         },
                         "required": [
@@ -9084,6 +9381,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -9223,6 +9531,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -10054,6 +10373,17 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 3
+                      },
+                      "pattern": {
+                        "type": "string",
+                        "enum": [
+                          "plain",
+                          "stripe",
+                          "chevron",
+                          "quartered",
+                          "star",
+                          "wave"
+                        ]
                       }
                     },
                     "required": [
@@ -10193,6 +10523,17 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 3
+                      },
+                      "pattern": {
+                        "type": "string",
+                        "enum": [
+                          "plain",
+                          "stripe",
+                          "chevron",
+                          "quartered",
+                          "star",
+                          "wave"
+                        ]
                       }
                     },
                     "required": [
@@ -11657,6 +11998,17 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 3
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "enum": [
+                              "plain",
+                              "stripe",
+                              "chevron",
+                              "quartered",
+                              "star",
+                              "wave"
+                            ]
                           }
                         },
                         "required": [
@@ -11798,6 +12150,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -12077,6 +12440,17 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 3
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "plain",
+                                      "stripe",
+                                      "chevron",
+                                      "quartered",
+                                      "star",
+                                      "wave"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -12330,6 +12704,17 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 3
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plain",
+                                    "stripe",
+                                    "chevron",
+                                    "quartered",
+                                    "star",
+                                    "wave"
+                                  ]
                                 }
                               },
                               "required": [
@@ -12471,6 +12856,17 @@
                                       "type": "string",
                                       "minLength": 1,
                                       "maxLength": 3
+                                    },
+                                    "pattern": {
+                                      "type": "string",
+                                      "enum": [
+                                        "plain",
+                                        "stripe",
+                                        "chevron",
+                                        "quartered",
+                                        "star",
+                                        "wave"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -12750,6 +13146,17 @@
                                           "type": "string",
                                           "minLength": 1,
                                           "maxLength": 3
+                                        },
+                                        "pattern": {
+                                          "type": "string",
+                                          "enum": [
+                                            "plain",
+                                            "stripe",
+                                            "chevron",
+                                            "quartered",
+                                            "star",
+                                            "wave"
+                                          ]
                                         }
                                       },
                                       "required": [
@@ -12990,6 +13397,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -13166,6 +13584,17 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 3
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "stripe",
+                      "chevron",
+                      "quartered",
+                      "star",
+                      "wave"
+                    ]
                   }
                 },
                 "required": [
@@ -13468,6 +13897,17 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 3
+                            },
+                            "pattern": {
+                              "type": "string",
+                              "enum": [
+                                "plain",
+                                "stripe",
+                                "chevron",
+                                "quartered",
+                                "star",
+                                "wave"
+                              ]
                             }
                           },
                           "required": [
@@ -13912,6 +14352,17 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 3
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "enum": [
+                              "plain",
+                              "stripe",
+                              "chevron",
+                              "quartered",
+                              "star",
+                              "wave"
+                            ]
                           }
                         },
                         "required": [
@@ -14053,6 +14504,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -14332,6 +14794,17 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 3
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "plain",
+                                      "stripe",
+                                      "chevron",
+                                      "quartered",
+                                      "star",
+                                      "wave"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -14546,6 +15019,17 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 3
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "enum": [
+                              "plain",
+                              "stripe",
+                              "chevron",
+                              "quartered",
+                              "star",
+                              "wave"
+                            ]
                           }
                         },
                         "required": [
@@ -14765,6 +15249,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -14904,6 +15399,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -15129,6 +15635,17 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 3
+                          },
+                          "pattern": {
+                            "type": "string",
+                            "enum": [
+                              "plain",
+                              "stripe",
+                              "chevron",
+                              "quartered",
+                              "star",
+                              "wave"
+                            ]
                           }
                         },
                         "required": [
@@ -16426,6 +16943,17 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 3
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "stripe",
+                      "chevron",
+                      "quartered",
+                      "star",
+                      "wave"
+                    ]
                   }
                 },
                 "required": [
@@ -16780,6 +17308,17 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 3
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "stripe",
+                      "chevron",
+                      "quartered",
+                      "star",
+                      "wave"
+                    ]
                   }
                 },
                 "required": [
@@ -17147,6 +17686,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -17301,6 +17851,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -17476,6 +18037,17 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 3
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "plain",
+                                      "stripe",
+                                      "chevron",
+                                      "quartered",
+                                      "star",
+                                      "wave"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -18104,6 +18676,17 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 3
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "plain",
+                                      "stripe",
+                                      "chevron",
+                                      "quartered",
+                                      "star",
+                                      "wave"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -18739,6 +19322,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -18930,6 +19524,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -19577,6 +20182,17 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 3
+                      },
+                      "pattern": {
+                        "type": "string",
+                        "enum": [
+                          "plain",
+                          "stripe",
+                          "chevron",
+                          "quartered",
+                          "star",
+                          "wave"
+                        ]
                       }
                     },
                     "required": [
@@ -19768,6 +20384,17 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 3
+                            },
+                            "pattern": {
+                              "type": "string",
+                              "enum": [
+                                "plain",
+                                "stripe",
+                                "chevron",
+                                "quartered",
+                                "star",
+                                "wave"
+                              ]
                             }
                           },
                           "required": [
@@ -20496,6 +21123,17 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 3
+                      },
+                      "pattern": {
+                        "type": "string",
+                        "enum": [
+                          "plain",
+                          "stripe",
+                          "chevron",
+                          "quartered",
+                          "star",
+                          "wave"
+                        ]
                       }
                     },
                     "required": [
@@ -21120,6 +21758,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -21341,6 +21990,17 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 3
+                      },
+                      "pattern": {
+                        "type": "string",
+                        "enum": [
+                          "plain",
+                          "stripe",
+                          "chevron",
+                          "quartered",
+                          "star",
+                          "wave"
+                        ]
                       }
                     },
                     "required": [
@@ -21965,6 +22625,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -22576,6 +23247,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -22726,6 +23408,17 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 3
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plain",
+                                    "stripe",
+                                    "chevron",
+                                    "quartered",
+                                    "star",
+                                    "wave"
+                                  ]
                                 }
                               },
                               "required": [
@@ -22921,6 +23614,17 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 3
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "stripe",
+                      "chevron",
+                      "quartered",
+                      "star",
+                      "wave"
+                    ]
                   }
                 },
                 "required": [
@@ -23312,6 +24016,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -23588,6 +24303,17 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 3
+                            },
+                            "pattern": {
+                              "type": "string",
+                              "enum": [
+                                "plain",
+                                "stripe",
+                                "chevron",
+                                "quartered",
+                                "star",
+                                "wave"
+                              ]
                             }
                           },
                           "required": [
@@ -23849,6 +24575,17 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 3
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plain",
+                                    "stripe",
+                                    "chevron",
+                                    "quartered",
+                                    "star",
+                                    "wave"
+                                  ]
                                 }
                               },
                               "required": [
@@ -24195,6 +24932,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -24430,6 +25178,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -24626,6 +25385,17 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 3
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "stripe",
+                      "chevron",
+                      "quartered",
+                      "star",
+                      "wave"
+                    ]
                   }
                 },
                 "required": [
@@ -24930,6 +25700,17 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 3
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "stripe",
+                                  "chevron",
+                                  "quartered",
+                                  "star",
+                                  "wave"
+                                ]
                               }
                             },
                             "required": [
@@ -25301,6 +26082,17 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 3
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "stripe",
+                      "chevron",
+                      "quartered",
+                      "star",
+                      "wave"
+                    ]
                   }
                 },
                 "required": [
@@ -26014,6 +26806,17 @@
                                       "type": "string",
                                       "minLength": 1,
                                       "maxLength": 3
+                                    },
+                                    "pattern": {
+                                      "type": "string",
+                                      "enum": [
+                                        "plain",
+                                        "stripe",
+                                        "chevron",
+                                        "quartered",
+                                        "star",
+                                        "wave"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -26461,6 +27264,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -26671,6 +27485,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [
@@ -26810,6 +27635,17 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 3
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "stripe",
+                            "chevron",
+                            "quartered",
+                            "star",
+                            "wave"
+                          ]
                         }
                       },
                       "required": [

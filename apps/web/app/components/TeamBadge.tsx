@@ -1,30 +1,44 @@
+import { fromCrest1, renderCrest } from "@autosoccer/brand";
 import type { Team } from "@autosoccer/contracts";
-import { onColor } from "../lib/format";
 
 const SIZES = { xs: 20, sm: 28, md: 40, lg: 72, xl: 112 } as const;
 
-const SHAPES: Record<Team["crest"]["shape"], string> = {
-  shield: "M50 4 L92 16 V48 C92 74 74 90 50 98 C26 90 8 74 8 48 V16 Z",
-  circle: "M50 4 A46 46 0 1 1 49.99 4 Z",
-  hexagon: "M50 4 L90 27 V73 L50 96 L10 73 V27 Z",
-  diamond: "M50 3 L97 50 L50 97 L3 50 Z",
-};
+/** Below this size the simplified small mark replaces the full crest. */
+const MARK_BELOW = 32;
 
 export interface TeamBadgeProps {
   team: Pick<Team, "name" | "colors" | "crest">;
   size?: keyof typeof SIZES | number;
   /** Decorative when the team name is printed next to it (hidden from assistive tech). */
   decorative?: boolean;
+  /** The surface the crest sits on: dark surfaces get a light keyline. */
+  theme?: "light" | "dark";
   className?: string;
 }
 
+const cache = new Map<string, string>();
+/** The club's crest from the league brand engine (#109), drawn from the choices it made at founding. */
+function crestMarkup(team: TeamBadgeProps["team"], mark: boolean, theme: "light" | "dark"): string {
+  const key = JSON.stringify([team.name, team.colors, team.crest, mark, theme]);
+  let svg = cache.get(key);
+  if (!svg) {
+    svg = renderCrest(fromCrest1(team), { variant: mark ? "mark" : "full", theme });
+    if (cache.size > 500) cache.clear();
+    cache.set(key, svg);
+  }
+  return svg;
+}
+
 /** Flat vector crest. Team colours override only the badge itself, never site tokens. */
-export function TeamBadge({ team, size = "md", decorative = false, className = "" }: TeamBadgeProps) {
+export function TeamBadge({ team, size = "md", decorative = false, theme = "light", className = "" }: TeamBadgeProps) {
   const px = typeof size === "number" ? size : SIZES[size];
-  const glyphColor = onColor(team.colors.primary);
+  const svg = crestMarkup(team, px < MARK_BELOW, theme);
+  // The root stays an <svg> so the badge also works inside SVG artwork (the lead story's hero).
+  const viewBox = svg.match(/viewBox="([^"]+)"/)?.[1] ?? "0 0 100 100";
+  const inner = svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
   return (
     <svg
-      viewBox="0 0 100 100"
+      viewBox={viewBox}
       width={px}
       height={px}
       className={`shrink-0 ${className}`}
@@ -32,22 +46,8 @@ export function TeamBadge({ team, size = "md", decorative = false, className = "
       aria-hidden={decorative || undefined}
       aria-label={decorative ? undefined : `${team.name} crest`}
       data-testid="team-badge"
-    >
-      <path d={SHAPES[team.crest.shape]} fill={team.colors.primary} stroke={team.colors.secondary} strokeWidth="5" />
-      <path d={SHAPES[team.crest.shape]} fill="none" stroke="rgb(32 32 59 / 0.18)" strokeWidth="1.5" />
-      <text
-        x="50"
-        y="53"
-        textAnchor="middle"
-        dominantBaseline="middle"
-        fontFamily="Barlow Condensed, Arial Narrow, sans-serif"
-        fontWeight="800"
-        fontStyle="italic"
-        fontSize={team.crest.glyph.length > 1 ? 38 : 50}
-        fill={glyphColor}
-      >
-        {team.crest.glyph}
-      </text>
-    </svg>
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: brand renderer output; spec text is escaped or drawn as paths
+      dangerouslySetInnerHTML={{ __html: inner }}
+    />
   );
 }
