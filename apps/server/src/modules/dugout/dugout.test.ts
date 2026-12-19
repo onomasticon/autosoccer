@@ -140,6 +140,39 @@ describe("Inside the Dugout read model", () => {
     expect(r2.reflection).toMatchObject({ status: "skipped_budget", lesson: null, summary: null });
   });
 
+  it("a failed decision says whether the service or the answer failed, and which setup played", async () => {
+    // Synthetic failures on recorded runs: the provider refusing the call (out of credit), and an unusable answer.
+    // Two clubs whose latest decision succeeded and deployed a revision of its own.
+    const picked = await t.db<{ slug: string; id: string; fixture_id: string }[]>`
+      select distinct on (t.slug) t.slug, r.id, r.fixture_id from agent_runs r
+      join manager_agents m on m.id = r.agent_id join teams t on t.id = m.team_id join fixtures f on f.id = r.fixture_id
+      where r.purpose = 'pre_match' and r.status = 'succeeded' and f.status = 'completed'
+        and exists (select 1 from tactical_revisions v where v.fixture_id = f.id and v.team_id = t.id and v.status = 'valid')
+      order by t.slug, f.round desc limit 2`;
+    expect(picked).toHaveLength(2);
+    const [one, two] = picked as [(typeof picked)[number], (typeof picked)[number]];
+    const fail = async (p: typeof one, error: string) => {
+      await t.db`update agent_runs set status = 'failed', error = ${error} where id = ${p.id}`;
+      return p.fixture_id;
+    };
+    const billing = await fail(
+      one,
+      '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
+    );
+    const answer = await fail(two, "rejected: answer failed schema validation");
+    const chapter = async (slug: string, fixtureId: string) =>
+      TeamDugoutResponse.parse(await (await app.request(`/api/v1/teams/${slug}/dugout`)).json()).story.chapters.find(
+        (c) => c.fixtureId === fixtureId,
+      )!;
+    const a = await chapter(one.slug, billing);
+    expect(a.decision).toMatchObject({ status: "failed", failure: "service", rationale: null });
+    expect(a.decision.revisionVersion).not.toBeNull();
+    expect((await chapter(two.slug, answer)).decision).toMatchObject({
+      status: "failed",
+      failure: "answer",
+    });
+  });
+
   it("successive tactical revisions show what changed", async () => {
     const d = await dugout();
     const changed = d.stories.flatMap((s) => s.chapters).filter((c) => c.decision.changes.length > 0);

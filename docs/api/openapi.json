@@ -17102,6 +17102,13 @@
                                   "pending"
                                 ]
                               },
+                              "failure": {
+                                "type": "string",
+                                "enum": [
+                                  "service",
+                                  "answer"
+                                ]
+                              },
                               "revisionVersion": {
                                 "anyOf": [
                                   {
@@ -17721,6 +17728,13 @@
                                   "rejected",
                                   "failed",
                                   "pending"
+                                ]
+                              },
+                              "failure": {
+                                "type": "string",
+                                "enum": [
+                                  "service",
+                                  "answer"
                                 ]
                               },
                               "revisionVersion": {
@@ -18540,6 +18554,13 @@
                               "rejected",
                               "failed",
                               "pending"
+                            ]
+                          },
+                          "failure": {
+                            "type": "string",
+                            "enum": [
+                              "service",
+                              "answer"
                             ]
                           },
                           "revisionVersion": {
@@ -19373,6 +19394,13 @@
                             "pending"
                           ]
                         },
+                        "failure": {
+                          "type": "string",
+                          "enum": [
+                            "service",
+                            "answer"
+                          ]
+                        },
                         "revisionVersion": {
                           "anyOf": [
                             {
@@ -20179,6 +20207,13 @@
                           "pending"
                         ]
                       },
+                      "failure": {
+                        "type": "string",
+                        "enum": [
+                          "service",
+                          "answer"
+                        ]
+                      },
                       "revisionVersion": {
                         "anyOf": [
                           {
@@ -20976,6 +21011,13 @@
                           "rejected",
                           "failed",
                           "pending"
+                        ]
+                      },
+                      "failure": {
+                        "type": "string",
+                        "enum": [
+                          "service",
+                          "answer"
                         ]
                       },
                       "revisionVersion": {
