@@ -302,6 +302,7 @@ export function SeasonStandings({
           afterRound={afterRound}
           seasonCompleted={done}
           endedEarly={season.endedEarly}
+          rows={rows}
           className={compact ? "px-2" : ""}
         />
         <StandingsTable
@@ -331,6 +332,7 @@ export function SeasonStandings({
             seasonCompleted={done}
             endedEarly={season.endedEarly}
             division={d.division > 1 ? d.name : undefined}
+            rows={rows.filter((r) => r.division === d.division)}
             className={compact ? "px-2" : ""}
           />
           <StandingsTable
