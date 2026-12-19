@@ -73,9 +73,26 @@ bun run leagues activate --league founders --confirm founders
 
 recruit/1's viability test used to ask only for 9 players and a keeper. A club that signed, say, four keepers and five outfielders counted as viable but couldn't field a 7-a-side team, and the safety net could fill an empty squad with keepers. A viable squad now also needs 6 outfielders, and the net takes one keeper and then outfielders. Regression tests are in `players/recruitment.test.ts`. The end-to-end test found it: because team ids are random, its seeded tie-break order differs from run to run.
 
+## Pool preferences
+
+Each pool player's generated preferences are stored with them (`players.preferences`, migration 0037) when the league's pool is created:
+
+- **Minimum wage:** the least they'll sign for per season.
+- **Years wanted:** their preferred contract length.
+- **Wants to start:** from 0 (any role) to 1 (must start).
+
+They hold until the player's first contract:
+
+- **Managers see them.** The free-agent list shows each player's own minimum, the years they want, and whether they must start, prefer to start or are open to any role.
+- **Settlement uses them.** recruit/1's offer round checks offers against the player's own minimum. Each player weighs the money over the years they want, and a starting place by how much they want one.
+- **The safety net uses them.** It signs at the player's own minimum, on the shortest term.
+
+After a first contract, free agency uses the rating-derived terms: 90% of the market wage, length by age. The same applies to players from before pools. The Founders League's pool predates the column, so its remaining free agents also use those terms. Across a 20-club pool, the stored minimums run at a median of 1.05× the rating-derived ones (the middle 80% within 0.91–1.18×), so this changes who signs where more than how much money moves.
+
+Tests: `founding/inaugural.test.ts` checks that every pool player's stored preferences match recruit/1's generation, that every recruitment signing met the player's own minimum, and that offers below it were refused as `below-terms`. `contracts/shortlist.test.ts` covers the fallback.
+
 ## Not yet
 
-- **Pool preferences.** The pool's generated preferences (asking wage, preferred length, playing time) aren't stored yet. Recruitment uses the free-agency terms derived from each player's rating: 90% of the market wage, with the contract length by age.
 - **Founding deadlines.** A founding round waits for every founder's call, bounded by each client's timeout. There's no separate deadline.
 
 ## Managers name themselves

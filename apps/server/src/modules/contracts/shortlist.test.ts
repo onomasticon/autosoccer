@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FREE_AGENT_SHORTLIST, minWage, shortlist } from "./service.ts";
+import { startWish } from "./decisions.ts";
+import { FREE_AGENT_SHORTLIST, minWage, shortlist, termsOf, yearsFor } from "./service.ts";
 
 const pool = ["GK", "DF", "MF", "FW"].flatMap((position) =>
   Array.from({ length: 60 }, (_, i) => ({
@@ -29,5 +30,27 @@ describe("the free-agent shortlist", () => {
 
   it("shows a small pool in full", () => {
     expect(shortlist(pool.slice(0, 7), 38)).toHaveLength(7);
+  });
+});
+
+describe("termsOf: a pool player's own preferences, until their first contract (#96)", () => {
+  const s = { rounds: 18, number: 1 };
+  it("uses the stored preferences while there are any", () => {
+    const prefs = { minWage: 450_000, years: 2, playingTime: 0.8 };
+    expect(termsOf({ overall: 59, born_season: -24, preferences: prefs }, s)).toEqual({
+      ...prefs,
+      source: "preferences",
+    });
+  });
+  it("falls back to free agency's rating-derived terms", () => {
+    expect(termsOf({ overall: 59, born_season: -24, preferences: null }, s)).toEqual({
+      minWage: minWage(59, 18),
+      years: yearsFor(25),
+      playingTime: 0.5,
+      source: "rating",
+    });
+  });
+  it("tells managers how much a player wants to start, in words", () => {
+    expect([0.1, 0.5, 0.9, undefined].map(startWish)).toEqual(["open", "prefers", "must", "open"]);
   });
 });

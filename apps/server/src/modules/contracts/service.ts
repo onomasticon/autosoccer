@@ -159,12 +159,40 @@ interface PlayerRowLite {
   shirt_number: number;
   born_season: number | null;
   attributes: PlayerAttributes | null;
+  /** recruit/1's stored preferences, while the player has never been under contract (#96). */
+  preferences: PoolPreferences | null;
+}
+
+/** A pool player's generated preferences, as stored at pool generation (players.preferences). */
+export interface PoolPreferences {
+  minWage: number;
+  years: number;
+  playingTime: number;
+}
+
+/**
+ * The terms a free agent signs on: a pool player's own stored preferences until their first contract
+ * (#96), else free agency's rating-derived terms (90% of the market wage, length by age, no role
+ * demand beyond the middle).
+ */
+export function termsOf(
+  p: { overall: number; born_season: number | null; preferences: PoolPreferences | null },
+  s: { rounds: number; number: number },
+): PoolPreferences & { source: "preferences" | "rating" } {
+  if (p.preferences) return { ...p.preferences, source: "preferences" };
+  return {
+    minWage: minWage(p.overall, s.rounds),
+    years: yearsFor(ageOf(p.born_season, s.number)),
+    playingTime: 0.5,
+    source: "rating",
+  };
 }
 
 /** Players with their ratings for the season (snapshot where there is one, else the baseline). */
 async function playersOf(db: Db, seasonId: string, where: { teamId?: string; unattached?: boolean }) {
   const rows = await db<PlayerRowLite[]>`
-    select p.id, p.name, p.team_id, p.position, p.shirt_number, p.born_season, r.attributes
+    select p.id, p.name, p.team_id, p.position, p.shirt_number, p.born_season, r.attributes,
+      case when not exists (select 1 from player_contracts c where c.player_id = p.id) then p.preferences end as preferences
     from players p left join player_ratings r on r.player_id = p.id and r.season_id = ${seasonId}
     where p.retired_season_id is null
       and (${where.teamId ?? null}::uuid is null or p.team_id = ${where.teamId ?? null}::uuid)
@@ -232,15 +260,22 @@ export async function contractFacts(db: Db, w: MarketWindow, step: Step, teamId:
     const ending = new Set(contracts.filter((c) => c.ends_season < s.number).map((c) => c.player_id));
     return { ...base, expiring: squad.filter((p) => ending.has(p.id)).map(fact) };
   }
-  const free = shortlist(await playersOf(db, s.id, { unattached: true }), s.rounds);
+  const free = shortlist(
+    (await playersOf(db, s.id, { unattached: true })).map((p) => ({ ...p, minWage: termsOf(p, s).minWage })),
+    s.rounds,
+  );
   return {
     ...base,
-    freeAgents: free.map((p) => ({
-      ...fact(p),
-      wagePerSeason: 0,
-      minWagePerSeason: minWage(p.overall, s.rounds),
-      wantsYears: yearsFor(ageOf(p.born_season, s.number)),
-    })),
+    freeAgents: free.map((p) => {
+      const t = termsOf(p, s);
+      return {
+        ...fact(p),
+        wagePerSeason: 0,
+        minWagePerSeason: t.minWage,
+        wantsYears: t.years,
+        wantsToStart: t.playingTime,
+      };
+    }),
   };
 }
 
@@ -251,14 +286,18 @@ export async function contractFacts(db: Db, w: MarketWindow, step: Step, teamId:
  */
 export const FREE_AGENT_SHORTLIST = { bestPerPosition: 10, cheapestPerPosition: 5 } as const;
 
-export function shortlist<P extends { id: string; position: string; overall: number }>(free: P[], rounds: number): P[] {
+export function shortlist<P extends { id: string; position: string; overall: number; minWage?: number }>(
+  free: P[],
+  rounds: number,
+): P[] {
+  const wage = (p: P) => p.minWage ?? minWage(p.overall, rounds);
   const out: P[] = [];
   for (const pos of ["GK", "DF", "MF", "FW"]) {
     const at = free.filter((p) => p.position === pos).sort((a, b) => b.overall - a.overall || a.id.localeCompare(b.id));
     const best = at.slice(0, FREE_AGENT_SHORTLIST.bestPerPosition);
     const cheapest = at
       .slice(FREE_AGENT_SHORTLIST.bestPerPosition)
-      .sort((a, b) => minWage(a.overall, rounds) - minWage(b.overall, rounds) || a.id.localeCompare(b.id))
+      .sort((a, b) => wage(a) - wage(b) || a.id.localeCompare(b.id))
       .slice(0, FREE_AGENT_SHORTLIST.cheapestPerPosition);
     out.push(...best, ...cheapest);
   }
@@ -555,11 +594,7 @@ async function settleFreeAgencyTx(db: Db, windowId: string): Promise<{ signed: n
           attributes: p.attrs,
           overall: p.overall,
           potential: p.overall,
-          prefs: {
-            minWage: minWage(p.overall, s.rounds),
-            years: yearsFor(ageOf(p.born_season, s.number)),
-            playingTime: 0.5,
-          },
+          prefs: (({ source: _s, ...t }) => t)(termsOf(p, s)),
           club: null,
         },
       ]),
