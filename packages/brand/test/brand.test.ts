@@ -79,3 +79,27 @@ describe("brand/2 crests", () => {
     expect(validateBrand(b).ok).toBe(true);
   });
 });
+
+import { CREST_COMPOSITIONS } from "@autosoccer/contracts";
+import { COMPOSITIONS as BRAND_COMPOSITIONS, fromCrest1 as legacy } from "../src/index.ts";
+
+describe("founder catalogue", () => {
+  it("offers founders exactly the compositions the renderer draws", () => {
+    expect([...CREST_COMPOSITIONS]).toEqual([...BRAND_COMPOSITIONS]);
+  });
+  it("keeps a founder's motif and composition, and defaults sensibly", () => {
+    const base = { name: "Quarry Lane", colors: { primary: "#1D4E89", secondary: "#F4A261" } };
+    expect(legacy({ ...base, crest: { shape: "shield", glyph: "QL" } }).crest).toMatchObject({
+      motif: null,
+      composition: "monogram",
+    });
+    expect(legacy({ ...base, crest: { shape: "shield", glyph: "QL", motif: "fox" } }).crest).toMatchObject({
+      motif: "fox",
+      composition: "emblem",
+    });
+    expect(
+      legacy({ ...base, crest: { shape: "shield", glyph: "QL", motif: "fox", composition: "split" } }).crest
+        .composition,
+    ).toBe("split");
+  });
+});

@@ -7,6 +7,9 @@ export const Crest = z.object({
   glyph: z.string().min(1).max(3).describe("short monogram rendered on the badge"),
   /** The field pattern the club chose at founding (older clubs have none). */
   pattern: z.enum(["plain", "stripe", "chevron", "quartered", "star", "wave"]).optional(),
+  /** The motif and composition a club chose from the brand/2 catalogue, where it chose one. */
+  motif: z.string().nullable().optional(),
+  composition: z.string().optional(),
 });
 
 /** The AI model that runs a club (its manager), for display. */

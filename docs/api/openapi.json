@@ -1572,6 +1572,31 @@
                           "star",
                           "wave"
                         ]
+                      },
+                      "motif": {
+                        "description": "motif id from the catalogue, or null for lettering only",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{1,30}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "composition": {
+                        "type": "string",
+                        "enum": [
+                          "emblem",
+                          "emblem-initials",
+                          "monogram",
+                          "banner",
+                          "chief",
+                          "dominant",
+                          "split",
+                          "wordmark"
+                        ]
                       }
                     },
                     "required": [
@@ -2161,6 +2186,19 @@
                                     "star",
                                     "wave"
                                   ]
+                                },
+                                "motif": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "composition": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -2437,6 +2475,19 @@
                                     "star",
                                     "wave"
                                   ]
+                                },
+                                "motif": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "composition": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -2717,6 +2768,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -3069,6 +3133,19 @@
                                         "star",
                                         "wave"
                                       ]
+                                    },
+                                    "motif": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "composition": {
+                                      "type": "string"
                                     }
                                   },
                                   "required": [
@@ -3494,6 +3571,19 @@
                                     "star",
                                     "wave"
                                   ]
+                                },
+                                "motif": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "composition": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -3770,6 +3860,19 @@
                                     "star",
                                     "wave"
                                   ]
+                                },
+                                "motif": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "composition": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -4050,6 +4153,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -4279,6 +4395,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -4472,6 +4601,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -4662,6 +4804,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -4861,6 +5016,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -5011,6 +5179,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -5374,6 +5555,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -5712,6 +5906,19 @@
                         "star",
                         "wave"
                       ]
+                    },
+                    "motif": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "composition": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -6091,6 +6298,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -6351,6 +6571,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -6504,6 +6737,19 @@
                               "star",
                               "wave"
                             ]
+                          },
+                          "motif": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "composition": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -6672,6 +6918,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -6876,6 +7135,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -7029,6 +7301,19 @@
                                     "star",
                                     "wave"
                                   ]
+                                },
+                                "motif": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "composition": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -7449,6 +7734,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -7599,6 +7897,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -7948,6 +8259,19 @@
                         "star",
                         "wave"
                       ]
+                    },
+                    "motif": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "composition": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -8109,6 +8433,19 @@
                       "star",
                       "wave"
                     ]
+                  },
+                  "motif": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "composition": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -8473,6 +8810,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -8623,6 +8973,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -9068,6 +9431,19 @@
                               "star",
                               "wave"
                             ]
+                          },
+                          "motif": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "composition": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -9392,6 +9768,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -9542,6 +9931,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -10384,6 +10786,19 @@
                           "star",
                           "wave"
                         ]
+                      },
+                      "motif": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "composition": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -10534,6 +10949,19 @@
                           "star",
                           "wave"
                         ]
+                      },
+                      "motif": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "composition": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -12009,6 +12437,19 @@
                               "star",
                               "wave"
                             ]
+                          },
+                          "motif": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "composition": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -12161,6 +12602,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -12451,6 +12905,19 @@
                                       "star",
                                       "wave"
                                     ]
+                                  },
+                                  "motif": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "composition": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
@@ -12715,6 +13182,19 @@
                                     "star",
                                     "wave"
                                   ]
+                                },
+                                "motif": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "composition": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -12867,6 +13347,19 @@
                                         "star",
                                         "wave"
                                       ]
+                                    },
+                                    "motif": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "composition": {
+                                      "type": "string"
                                     }
                                   },
                                   "required": [
@@ -13157,6 +13650,19 @@
                                             "star",
                                             "wave"
                                           ]
+                                        },
+                                        "motif": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "composition": {
+                                          "type": "string"
                                         }
                                       },
                                       "required": [
@@ -13408,6 +13914,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -13595,6 +14114,19 @@
                       "star",
                       "wave"
                     ]
+                  },
+                  "motif": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "composition": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -13908,6 +14440,19 @@
                                 "star",
                                 "wave"
                               ]
+                            },
+                            "motif": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "composition": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -14363,6 +14908,19 @@
                               "star",
                               "wave"
                             ]
+                          },
+                          "motif": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "composition": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -14515,6 +15073,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -14805,6 +15376,19 @@
                                       "star",
                                       "wave"
                                     ]
+                                  },
+                                  "motif": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "composition": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
@@ -15030,6 +15614,19 @@
                               "star",
                               "wave"
                             ]
+                          },
+                          "motif": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "composition": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -15260,6 +15857,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -15410,6 +16020,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -15646,6 +16269,19 @@
                               "star",
                               "wave"
                             ]
+                          },
+                          "motif": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "composition": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -16954,6 +17590,19 @@
                       "star",
                       "wave"
                     ]
+                  },
+                  "motif": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "composition": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -17319,6 +17968,19 @@
                       "star",
                       "wave"
                     ]
+                  },
+                  "motif": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "composition": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -17697,6 +18359,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -17862,6 +18537,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -18048,6 +18736,19 @@
                                       "star",
                                       "wave"
                                     ]
+                                  },
+                                  "motif": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "composition": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
@@ -18687,6 +19388,19 @@
                                       "star",
                                       "wave"
                                     ]
+                                  },
+                                  "motif": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "composition": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
@@ -19333,6 +20047,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -19535,6 +20262,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -20193,6 +20933,19 @@
                           "star",
                           "wave"
                         ]
+                      },
+                      "motif": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "composition": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -20395,6 +21148,19 @@
                                 "star",
                                 "wave"
                               ]
+                            },
+                            "motif": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "composition": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -21134,6 +21900,19 @@
                           "star",
                           "wave"
                         ]
+                      },
+                      "motif": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "composition": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -21769,6 +22548,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -22001,6 +22793,19 @@
                           "star",
                           "wave"
                         ]
+                      },
+                      "motif": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "composition": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -22636,6 +23441,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -23258,6 +24076,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -23419,6 +24250,19 @@
                                     "star",
                                     "wave"
                                   ]
+                                },
+                                "motif": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "composition": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -23625,6 +24469,19 @@
                       "star",
                       "wave"
                     ]
+                  },
+                  "motif": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "composition": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -24027,6 +24884,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -24314,6 +25184,19 @@
                                 "star",
                                 "wave"
                               ]
+                            },
+                            "motif": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "composition": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -24586,6 +25469,19 @@
                                     "star",
                                     "wave"
                                   ]
+                                },
+                                "motif": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "composition": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -24943,6 +25839,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -25189,6 +26098,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -25396,6 +26318,19 @@
                       "star",
                       "wave"
                     ]
+                  },
+                  "motif": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "composition": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -25711,6 +26646,19 @@
                                   "star",
                                   "wave"
                                 ]
+                              },
+                              "motif": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "composition": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -26093,6 +27041,19 @@
                       "star",
                       "wave"
                     ]
+                  },
+                  "motif": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "composition": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -26817,6 +27778,19 @@
                                         "star",
                                         "wave"
                                       ]
+                                    },
+                                    "motif": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "composition": {
+                                      "type": "string"
                                     }
                                   },
                                   "required": [
@@ -27275,6 +28249,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -27496,6 +28483,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -27646,6 +28646,19 @@
                             "star",
                             "wave"
                           ]
+                        },
+                        "motif": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "composition": {
+                          "type": "string"
                         }
                       },
                       "required": [

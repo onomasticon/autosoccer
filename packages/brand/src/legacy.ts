@@ -1,8 +1,9 @@
 /**
  * Founded clubs' crests as brand/2 specs (#109). Founding used crest/1: a shape, 1–3 letters and a
- * pattern. Mapping keeps every choice the club made; it adds no motif and invents nothing.
+ * pattern; later founders may add a catalogue motif and composition. Mapping keeps every choice the
+ * club made; it adds no motif and invents nothing.
  */
-import type { BrandSpec2 } from "./spec.ts";
+import { type BrandSpec2, COMPOSITIONS } from "./spec.ts";
 
 export interface LegacyKit {
   shirt: string;
@@ -14,7 +15,14 @@ export interface LegacyKit {
 export interface LegacyTeam {
   name: string;
   colors: { primary: string; secondary: string };
-  crest: { shape: "shield" | "circle" | "hexagon" | "diamond"; glyph: string; pattern?: string };
+  crest: {
+    shape: "shield" | "circle" | "hexagon" | "diamond";
+    glyph: string;
+    pattern?: string;
+    /** Brand/2 choices a founder made from the catalogue (#109); absent for crest/1 clubs. */
+    motif?: string | null;
+    composition?: string;
+  };
   /** The kits the club chose at founding, where known; otherwise kits come from its two colours. */
   kits?: { home: LegacyKit; away: LegacyKit };
 }
@@ -56,8 +64,12 @@ export function fromCrest1(t: LegacyTeam): BrandSpec2 {
     colors: { primary, secondary },
     crest: {
       silhouette: SHAPE[t.crest.shape],
-      composition: "monogram",
-      motif: null,
+      composition: (COMPOSITIONS as readonly string[]).includes(t.crest.composition ?? "")
+        ? (t.crest.composition as BrandSpec2["crest"]["composition"])
+        : t.crest.motif
+          ? "emblem"
+          : "monogram",
+      motif: t.crest.motif ?? null,
       pattern: PATTERN[t.crest.pattern ?? "plain"] ?? "plain",
       border: "single",
       type: "condensed-italic",

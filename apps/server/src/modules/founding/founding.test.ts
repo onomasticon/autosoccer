@@ -66,6 +66,17 @@ describe("charter validation", () => {
     );
   });
 
+  it("accepts a catalogue motif and layout, and explains an unknown motif or a motif-led layout without one", () => {
+    const withMotif = (crest: Partial<FoundingCharter["brand"]["crest"]>) =>
+      charter({ brand: { ...charter().brand, crest: { ...charter().brand.crest, ...crest } } });
+    expect(charterProblems(withMotif({ motif: "fox", composition: "dominant" }), emptyTaken())).toEqual([]);
+    expect(charterProblems(withMotif({ motif: "unicorn-x" }), emptyTaken())).toContain(
+      `crest motif "unicorn-x" isn't in the motif catalogue; pick an id from it`,
+    );
+    expect(charterProblems(withMotif({ composition: "split" }), emptyTaken())).toContain(
+      "the split crest layout is built around a motif; choose a motif or use monogram",
+    );
+  });
   it("treats names that differ only in case, accents or 'FC' as the same", () => {
     expect(normaliseName("Árbol  F.C.")).toBe(normaliseName("arbol"));
     expect(clubSlug("Quarry Lane", new Set(["quarry-lane"]))).toBe("quarry-lane-2");
@@ -133,6 +144,13 @@ describe("the founding event", () => {
     expect(new Set(clubs.map((c) => normaliseName(c.name))).size).toBe(clubs.length);
     expect(new Set(clubs.map((c) => c.short_name)).size).toBe(clubs.length);
     for (const c of clubs) expect(c.manager).toBe(c.model);
+    // The crest keeps the founder's catalogue choices (#109), so every surface draws the same crest.
+    const crests = await t.db<{ crest: { motif?: string; composition?: string } }[]>`
+      select t.crest from founders f join teams t on t.id = f.team_id where f.league_id = ${leagueId}`;
+    for (const { crest } of crests) {
+      expect(crest.motif).toBeTruthy();
+      expect(crest.composition).toBeTruthy();
+    }
     const original = await t.db<
       { name: string }[]
     >`select name from teams where slug in ('harbour-city', 'red-rock-rovers')`;

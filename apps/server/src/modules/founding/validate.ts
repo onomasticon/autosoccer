@@ -2,6 +2,7 @@
  * Founding charter validation (#95): safe text, unique names, legible colours and distinct kits.
  * Every reason is phrased so the founder can fix it in its next submission.
  */
+import { MOTIF_BY_ID } from "@autosoccer/brand";
 import { colourDistance, contrastRatio, type FoundingCharter, kitsClash } from "@autosoccer/contracts";
 
 /** Lowercased, accents and punctuation removed, "fc/afc/club" dropped: what counts as the same name. */
@@ -103,6 +104,11 @@ export function charterProblems(c: FoundingCharter, taken: Taken): string[] {
       `primary and secondary colours contrast ${contrastRatio(b.primaryColor, b.secondaryColor).toFixed(1)}:1; at least 3:1 is needed`,
     );
   if (kitsClash(b.home, b.away)) out.push("home and away shirts are too similar to tell apart");
+  const { motif, composition } = b.crest;
+  if (motif && !MOTIF_BY_ID.has(motif))
+    out.push(`crest motif "${motif}" isn't in the motif catalogue; pick an id from it`);
+  if (!motif && composition && ["emblem", "dominant", "split"].includes(composition))
+    out.push(`the ${composition} crest layout is built around a motif; choose a motif or use monogram`);
   for (const [side, k] of [
     ["home", b.home],
     ["away", b.away],
