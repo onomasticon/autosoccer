@@ -11,7 +11,7 @@
  * (the club is founded) or rejects it with a reason (the founder tries again). See review.ts.
  */
 import { createHash } from "node:crypto";
-import { fromCrest1, renderCrest, renderKit } from "@autosoccer/brand";
+import { fromCrest1, MOTIFS, renderCrest, renderKit } from "@autosoccer/brand";
 import { type CharterResponse, FoundingCharter as CharterSchema, type FoundingCharter } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import type { LlmClient } from "../agents/llm.ts";
@@ -97,6 +97,17 @@ export interface RoundResult {
   awaiting: string[];
 }
 
+const COMPOSITION_GUIDE = [
+  "monogram: the initials fill the crest (the default without a motif)",
+  "emblem: the motif centred (the default with a motif)",
+  "emblem-initials: the motif above the initials",
+  "banner: the motif above a ribbon carrying the initials",
+  "chief: a band across the top with the initials, the motif below",
+  "dominant: an oversized motif breaking the frame",
+  "split: a diagonally split field behind the motif",
+  "wordmark: the motif above the initials in a bold band",
+];
+
 export function foundingPrompt(_f: Founder, round: number, taken: Taken, feedback: string[], review = false): string {
   const facts = {
     round,
@@ -106,13 +117,16 @@ export function foundingPrompt(_f: Founder, round: number, taken: Taken, feedbac
       "name 3–32 characters, unique; shortName exactly 3 capital letters, unique; nickname unique",
       "primary and secondary colours contrast at least 3:1",
       "home and away shirts clearly different; a kit pattern must be visible against its shirt",
-      "crest: a shape, an optional pattern and 1–3 capital letters or digits",
+      "crest: a shape, an optional pattern and 1–3 capital letters or digits; optionally a motif from motifCatalogue and a composition from crestCompositions (motif-led layouts need a motif)",
       ...(review
         ? [
             "the league curates club identities: its operator approves every club before it is founded, and may turn one down with a reason for you to act on",
           ]
         : []),
     ],
+    // The league's shared crest grammar (#109): every founder chooses from the same catalogue.
+    motifCatalogue: MOTIFS.map((m) => `${m.id}: ${m.description}`),
+    crestCompositions: COMPOSITION_GUIDE,
     namesTaken: [...taken.names].sort(),
     shortNamesTaken: [...taken.shortNames].sort(),
     yourPreviousSubmissionWasRejectedBecause: feedback,
@@ -220,7 +234,8 @@ export async function foundClub(
 ): Promise<string> {
   const usedSlugs = new Set((await t<{ slug: string }[]>`select slug from teams`).map((r) => r.slug));
   const slug = clubSlug(c.name, usedSlugs);
-  const crest = { shape: c.brand.crest.shape, glyph: c.brand.crest.glyph, pattern: c.brand.crest.pattern };
+  const { shape, glyph, pattern, motif, composition } = c.brand.crest;
+  const crest = { shape, glyph, pattern, ...(motif ? { motif } : {}), ...(composition ? { composition } : {}) };
   const [team] = await t<{ id: string }[]>`
     insert into teams (slug, name, short_name, city, primary_color, secondary_color, crest)
     values (${slug}, ${c.name}, ${c.shortName}, ${c.city}, ${c.brand.primaryColor}, ${c.brand.secondaryColor}, ${t.json(crest)})

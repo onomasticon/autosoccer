@@ -5,7 +5,8 @@
  * pick illegible colours, and it fixes what the validator reports.
  */
 import { createHash } from "node:crypto";
-import { CREST_PATTERNS, CREST_SHAPES, FoundingCharter, KIT_PATTERNS } from "@autosoccer/contracts";
+import { MOTIFS } from "@autosoccer/brand";
+import { CREST_COMPOSITIONS, CREST_PATTERNS, CREST_SHAPES, FoundingCharter, KIT_PATTERNS } from "@autosoccer/contracts";
 import type { LlmClient, LlmRequest, LlmResponse } from "../agents/llm.ts";
 
 const POPULAR = ["Northern Lights", "Harbour Athletic", "Iron Valley"];
@@ -117,6 +118,8 @@ export function offlineFounder(opts: OfflineFounderOptions = {}): LlmClient {
             shape: CREST_SHAPES[k[12]! % CREST_SHAPES.length]!,
             glyph: shortName.slice(0, 1 + (k[13]! % 3)),
             pattern: CREST_PATTERNS[k[14]! % CREST_PATTERNS.length]!,
+            motif: MOTIFS[k[18]! % MOTIFS.length]!.id,
+            composition: CREST_COMPOSITIONS[k[19]! % CREST_COMPOSITIONS.length]!,
           },
           home: {
             shirt: primary,

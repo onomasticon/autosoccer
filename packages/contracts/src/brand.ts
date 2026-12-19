@@ -11,6 +11,18 @@ export const CREST_SHAPES = ["shield", "circle", "hexagon", "diamond"] as const;
 export const CREST_PATTERNS = ["plain", "stripe", "chevron", "quartered", "star", "wave"] as const;
 export const KIT_PATTERNS = ["plain", "stripes", "hoops", "sash", "halves", "pinstripe"] as const;
 
+/** Brand/2 compositions (#109) a founder may choose; the brand package renders them. */
+export const CREST_COMPOSITIONS = [
+  "emblem",
+  "emblem-initials",
+  "monogram",
+  "banner",
+  "chief",
+  "dominant",
+  "split",
+  "wordmark",
+] as const;
+
 export const CrestSpec = z.object({
   shape: z.enum(CREST_SHAPES),
   /** 1–3 letters shown on the badge. */
@@ -19,6 +31,15 @@ export const CrestSpec = z.object({
     .regex(/^[A-Z0-9]{1,3}$/)
     .describe("1–3 capital letters or digits"),
   pattern: z.enum(CREST_PATTERNS).default("plain"),
+  /** A motif id from the league's motif catalogue (#109), or omitted/null for lettering only. */
+  motif: z
+    .string()
+    .regex(/^[a-z][a-z0-9-]{1,30}$/)
+    .nullable()
+    .optional()
+    .describe("motif id from the catalogue, or null for lettering only"),
+  /** How the crest is laid out; defaults to a monogram (lettering only) or an emblem when a motif is chosen. */
+  composition: z.enum(CREST_COMPOSITIONS).optional(),
 });
 export type CrestSpec = z.infer<typeof CrestSpec>;
 
