@@ -69,7 +69,7 @@ Twelve manager decisions were made (3 steps × 4 clubs), no transfer/1 window wa
 ## Still to come
 
 - **Done:** founding and the inaugural recruitment market as the season's first phase, in calendar/1's founding window (8 hours of founding, then recruitment) ([inaugural.md](inaugural.md)).
-- **Pause and resume midseason** for Phase 2 seasons, beyond what `bun run ops reschedule` already covers.
+- **Done:** pausing and resuming a season, in any phase (see below).
 
 ## Evidence
 
@@ -92,3 +92,25 @@ Twelve manager decisions were made (3 steps × 4 clubs), no transfer/1 window wa
 - **Recruitment.** Each inaugural recruitment round opens as soon as the previous one has settled.
 - **Spend.** The season's spend caps are unchanged, but the money is spent in days, not weeks. Allow for providers' daily limits.
 - **Back to the calendar.** `--calendar` restores calendar pace for the rest of the season. Later seasons always use calendar pace.
+
+## Pausing and resuming a season (pause/1)
+
+`bun run ops pause --season <slug> --reason "…" --confirm` pauses a season, and `bun run ops resume --season <slug> --confirm` resumes it. The code is in `league/pause.ts`.
+
+- **While paused:**
+  - **The scheduler releases nothing new.** No round kicks off, and no new pre-match decisions are asked for.
+  - **The season's market windows stand still.** No step opens, settles or lapses to the default.
+  - **Work already under way finishes.** Matches already playing and decision jobs already queued complete.
+  - **The site says so.** The homepage and fixtures page show the reason and since when.
+- **On resume:** every fixture that hasn't started, and every market window that isn't closed, moves later by exactly the paused time. The timetable keeps its shape: waves, the gaps between rounds, the order of windows and rounds, and each manager's remaining decision time. Nothing already played is rewritten.
+- **Records:** both commands are idempotent. Each pause is recorded in `season_pauses` with its reason, when it started and ended, and how far the timetable moved (migration 0038).
+- **Compared with `ops reschedule`:** reschedule moves unplayed rounds onto a new cadence, so the gaps change. Pause and resume keep the gaps, and they also hold the market windows. Without a pause, a window would close on defaults while the season stood still.
+
+**Evidence.** `league/pause.test.ts` plays a Phase 2 season on its real timetable (`respectSchedule`) through the scheduler and job worker with offline managers:
+- the season is paused with the midseason window open and the second half unplayed;
+- it is held for 61 hours while the scheduler ticks every 30 minutes past every kickoff and deadline in that stretch, and no match is played, no window step taken and no job queued;
+- on resume, every unplayed kickoff and all three window times move by exactly 61 hours;
+- the season then completes, with every fixture played and the pause on record.
+
+`SeasonPaused.test.tsx` covers the public notice.
+

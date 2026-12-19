@@ -139,7 +139,7 @@ export async function tickMarketWindows(db: Db, opts: { now?: Date } = {}): Prom
   const now = opts.now ?? new Date();
   const windows = await db<MarketWindow[]>`
     select w.* from market_windows w join seasons s on s.id = w.season_id join leagues l on l.id = s.league_id
-    where w.phase <> 'closed' and s.status in ('scheduled', 'active')
+    where w.phase <> 'closed' and s.status in ('scheduled', 'active') and s.paused_at is null
       -- Recruitment rounds run in the inaugural phase, before the league is activated.
       and (l.status = 'active' or (w.kind = 'recruitment' and l.status = 'draft'))
     order by w.opens_at, w.kind, w.round`;

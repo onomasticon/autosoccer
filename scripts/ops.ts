@@ -24,6 +24,12 @@
  *   bun run ops reschedule --cadence weekly [--season season-1] [--from ISO] [--dry-run]
  *                                            # move rounds that haven't started onto a cadence (UTC);
  *                                            # started rounds keep their recorded kickoffs
+ *   bun run ops pause --season founders-season-2 --reason "…" [--confirm]
+ *                                            # pause/1: nothing new kicks off and the season's market
+ *                                            # windows stand still; shown on the site with the reason
+ *   bun run ops resume --season founders-season-2 [--confirm]
+ *                                            # moves every unplayed kickoff and open window later by the
+ *                                            # paused time, then the season carries on
  *   bun run ops controller:switch --season founders-season-2 --from 10 [--confirm]
  *                                            # play controller 3.1 (keepers that defend shots from any
  *                                            # distance) from round 10; refused if that round is released
@@ -39,6 +45,7 @@ import { auditPublishedArticles } from "../apps/server/src/modules/editorial/aud
 import { newsKey, rewriteNews } from "../apps/server/src/modules/editorial/news.ts";
 import { rewriteRoundPieces } from "../apps/server/src/modules/editorial/service.ts";
 import { parseCadence, rescheduleUnplayed } from "../apps/server/src/modules/league/cadence.ts";
+import { pauseSeason, resumeSeason } from "../apps/server/src/modules/league/pause.ts";
 import { seasonBySlug } from "../apps/server/src/modules/league/read.ts";
 import { topUp } from "../apps/server/src/modules/ledger/service.ts";
 import { switchController } from "../apps/server/src/modules/matches/controller.ts";
@@ -145,6 +152,19 @@ try {
         for (const e of f.errors) console.log(`    - ${e}`);
       }
       console.log(`${findings.length} published article(s) fail the current checks`);
+    }
+  } else if (cmd === "pause" || cmd === "resume") {
+    const slug = opt("season");
+    const season = slug ? await seasonBySlug(db, slug) : null;
+    if (!season) throw new Error("--season <slug> is required and must exist");
+    if (opt("confirm") !== slug && !flag("confirm")) {
+      console.log(`would ${cmd} ${slug}; pass --confirm to do it`);
+    } else if (cmd === "pause") {
+      const reason = opt("reason");
+      if (!reason) throw new Error('--reason "…" is required: it is shown on the site');
+      console.log(JSON.stringify(await pauseSeason(db, season.id, reason)));
+    } else {
+      console.log(JSON.stringify(await resumeSeason(db, season.id)));
     }
   } else if (cmd === "reschedule") {
     const season = await seasonBySlug(db, opt("season") ?? "season-1");

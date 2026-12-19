@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { StoryCard } from "../components/FixtureStory";
 import { FixtureCard } from "../components/MatchScoreCard";
 import { RouteError } from "../components/RouteError";
+import { SeasonPaused } from "../components/SeasonPaused";
 import { SectionHeader } from "../components/SectionHeader";
 import { EmptyState } from "../components/States";
 import { apiMaybe, apiOr404, seasonSlugFrom } from "../lib/api.server";
@@ -53,6 +54,7 @@ export default function Fixtures({ loaderData }: Route.ComponentProps) {
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <SectionHeader as="h1" banner eyebrow={`${season.name} · ${played}/${total} played`} title="Fixtures & results" />
+      <SeasonPaused season={season} />
       {rounds.length > 1 && (
         <nav aria-label="Rounds" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
           {rounds.map((r) => (
