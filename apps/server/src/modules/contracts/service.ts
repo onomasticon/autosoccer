@@ -24,6 +24,7 @@ import {
   unlimitedGate,
 } from "../agents/service.ts";
 import { finance3, wageFor } from "../finance/rules.ts";
+import { borrowingOptions, borrowSecured, mandateOf } from "../insolvency/lender.ts";
 import { overallRating, playerAttributes } from "../league/attributes.ts";
 import { seasonNumber } from "../league/rollover.ts";
 import { type ClubState, type Offer, type PoolPlayer, settleRound } from "../players/recruitment.ts";
@@ -276,6 +277,10 @@ export async function contractFacts(db: Db, w: MarketWindow, step: Step, teamId:
         wantsToStart: t.playingTime,
       };
     }),
+    // insolvency/2's manager tools (#97), in a season's own windows (not the inaugural recruitment).
+    ...(w.kind === "recruitment"
+      ? {}
+      : { lending: await borrowingOptions(db, s.id, teamId), mandate: await mandateOf(db, teamId) }),
   };
 }
 
@@ -452,12 +457,32 @@ async function storeOffers(
 ) {
   const dropped: string[] = [];
   let stored = 0;
+  let borrowed = 0;
+  const [open] = await db<{ phase: string }[]>`select phase from market_windows where id = ${w.id}`;
+  if (open?.phase === "free_agency" && f.lending) {
+    if (out.borrow) {
+      const r = await borrowSecured(db, w.season_id, teamId, out.borrow.amount, out.borrow.pledge, {
+        key: `borrow:${w.id}:${teamId}`,
+        reason: out.borrow.reason,
+        runId,
+      });
+      if (r.ok) borrowed = out.borrow.amount;
+      else dropped.push(`loan refused: ${r.reason}`);
+    }
+    if (out.auctionMandate) {
+      const m = out.auctionMandate;
+      await db`insert into auction_mandates (team_id, season_id, window_id, max_share, budget, positions, reason, run_id)
+        values (${teamId}, ${w.season_id}, ${w.id}, ${m.maxShareOfGuideFee}, ${m.budget}, ${m.positions}, ${m.reason}, ${runId})
+        on conflict (window_id, team_id) do nothing`;
+    }
+  }
   const late = await db.begin(async (tx) => {
     const t = tx as unknown as Db;
     const [cur] = await t<{ phase: string }[]>`select phase from market_windows where id = ${w.id} for update`;
     if (cur?.phase !== "free_agency") return true;
     const free = new Map((f.freeAgents ?? []).map((p) => [p.playerId, p]));
     let committed = 0;
+    const cash = f.club.cash + borrowed;
     for (const o of out.offers) {
       const p = free.get(o.playerId);
       if (!p) {
@@ -468,7 +493,7 @@ async function storeOffers(
         dropped.push(`${p.name}: below his minimum of Ȼ${p.minWagePerSeason.toLocaleString("en-GB")}`);
         continue;
       }
-      if (committed + o.wagePerSeason > f.club.cash) {
+      if (committed + o.wagePerSeason > cash) {
         dropped.push(`${p.name}: more than your cash allows`);
         continue;
       }
