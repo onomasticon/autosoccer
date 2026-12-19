@@ -1,4 +1,4 @@
-import { LeagueDetailResponse, SeasonMarketResponse } from "@autosoccer/contracts";
+import { LeagueDetailResponse, PlayerProfileResponse, SeasonMarketResponse } from "@autosoccer/contracts";
 import { createTestDatabase, type TestDatabase } from "@autosoccer/db/testing";
 import { MemoryReplayStore } from "@autosoccer/sim-adapter";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -195,6 +195,41 @@ describe("the inaugural phase: founding, recruitment and the first season", () =
     >`select reason from free_agent_offers where outcome <> 'signed' and reason <> ''`;
     const text = JSON.stringify(m);
     for (const l of losing) if (!m.moves.some((x) => x.reason === l.reason)) expect(text).not.toContain(l.reason);
+  });
+
+  it("tells each player's origin: a manager's signing with its reason, or a safety-net assignment (#140)", async () => {
+    const app = createApp({ db: t.db, store: new MemoryReplayStore() });
+    const profile = async (id: string) =>
+      PlayerProfileResponse.parse(await (await app.request(`/api/v1/players/${id}`)).json());
+    const [signed] = await t.db<{ player_id: string; team_id: string; reason: string }[]>`
+      select o.player_id, o.team_id, o.reason from free_agent_offers o join market_windows w on w.id = o.window_id
+      where w.season_id = ${seasonId} and w.kind = 'recruitment' and o.outcome = 'signed'
+        and exists (select 1 from players p where p.id = o.player_id and p.team_id = o.team_id)
+      order by o.submitted_at limit 1`;
+    const a = (await profile(signed!.player_id)).origin!;
+    expect(a).toMatchObject({ via: "signed", reason: signed!.reason, season: { slug: "pilot-season-1" } });
+    expect(a.team.id).toBe(signed!.team_id);
+    expect(a.years).toBeGreaterThanOrEqual(1);
+    expect(a.wagePerSeason).toBeGreaterThan(0);
+    // The first goal, when there is one, is a goal for the signing club after the signing.
+    if (a.firstGoal) {
+      const [m] = await t.db<{ n: number }[]>`
+        select count(*)::int as n from matches m join fixtures f on f.id = m.fixture_id
+        cross join lateral jsonb_array_elements(m.events) g
+        where m.id = ${a.firstGoal.matchId} and g->>'type' = 'goal' and g->>'scorerId' = ${signed!.player_id}`;
+      expect(m!.n).toBeGreaterThan(0);
+    }
+    // A safety-net player: assigned by the league, no manager's reason. Made here if the market left none.
+    let [net] = await t.db<{ player_id: string }[]>`
+      select player_id from player_contracts where season_id = ${seasonId} and via = 'safety_net' limit 1`;
+    if (!net) {
+      const [c] = await t.db<{ id: string; player_id: string }[]>`
+        select c.id, c.player_id from player_contracts c where c.season_id = ${seasonId} and c.via = 'recruitment'
+          and c.player_id <> ${signed!.player_id} limit 1`;
+      await t.db`update player_contracts set via = 'safety_net' where id = ${c!.id}`;
+      net = { player_id: c!.player_id };
+    }
+    expect((await profile(net.player_id)).origin).toMatchObject({ via: "safety_net", reason: null });
   });
 
   it("keeps a draft league's market private", async () => {

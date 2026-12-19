@@ -4,6 +4,7 @@ import { PlayerTransfers } from "../components/Consequences";
 import { FollowButton } from "../components/FollowClub";
 import { ModelMark } from "../components/ModelMark";
 import { PlayerCareer } from "../components/PlayerCareer";
+import { PlayerOrigin } from "../components/PlayerOrigin";
 import { OverallBadge, PlayerRatings } from "../components/PlayerRatings";
 import { KIND_LABEL } from "../components/PlayerSpotlight";
 import { RouteError } from "../components/RouteError";
@@ -137,6 +138,12 @@ export default function PlayerPage({ loaderData }: Route.ComponentProps) {
               </EmptyState>
             )}
           </section>
+          {loaderData.origin && (
+            <section aria-labelledby="origin">
+              <SectionHeader id="origin" title="How they joined" meta="From the signing record" />
+              <PlayerOrigin origin={loaderData.origin} name={career.name} />
+            </section>
+          )}
           {(loaderData.transfers?.length ?? 0) > 0 && (
             <section aria-labelledby="transfers">
               <SectionHeader id="transfers" title="Transfers" meta="Completed deals" />
