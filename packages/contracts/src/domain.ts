@@ -111,6 +111,8 @@ export const Season = z.object({
     .object({ afterRound: z.number().int().nonnegative(), plannedRounds: z.number().int().positive() })
     .nullable()
     .optional(),
+  /** Paused by the league (pause/1): nothing new kicks off until it resumes; times then move later. */
+  paused: z.object({ since: Timestamp, reason: z.string() }).nullable().optional(),
 });
 export type Season = z.infer<typeof Season>;
 

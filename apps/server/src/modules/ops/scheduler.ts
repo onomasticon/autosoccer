@@ -67,6 +67,7 @@ export async function schedulerTick(db: Db, opts: TickOptions): Promise<TickResu
       const seasons = await db<{ id: string; slug: string }[]>`
         select s.id, s.slug from seasons s join leagues l on l.id = s.league_id
         where s.status in ('scheduled', 'active') and l.status = 'active'
+          and s.paused_at is null -- pause/1: a paused season releases nothing new
         order by s.starts_at nulls last, s.created_at`;
       const hook = managerRoundHook(db);
       const out: TickResult["seasons"] = [];
