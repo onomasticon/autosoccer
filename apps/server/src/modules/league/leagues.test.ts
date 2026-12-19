@@ -1,7 +1,13 @@
 import { cpSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LeagueDetailResponse, LeagueListResponse, SeasonListResponse, StandingsResponse } from "@autosoccer/contracts";
+import {
+  LeagueDetailResponse,
+  LeagueListResponse,
+  SeasonListResponse,
+  StandingsResponse,
+  TeamDetailResponse,
+} from "@autosoccer/contracts";
 import { createDb, type Db, listMigrations, MIGRATIONS_DIR, migrate } from "@autosoccer/db";
 
 import { createTestDatabase, TEST_DATABASE_URL, type TestDatabase } from "@autosoccer/db/testing";
@@ -388,5 +394,16 @@ describe("ending a season early (the original league stops for the new one)", ()
     expect(list.items[0]!.season.status).toBe("ended_early");
     const records = await (await app.request("/api/v1/records")).json();
     expect(records).toEqual({ mostPoints: [], perfectSeasons: [], mostGoalsInSeason: [], biggestWin: [] });
+  });
+
+  it("puts the ended-early season in each club's history, with no champion", async () => {
+    const app = createApp({ db: t.db, store });
+    const st = StandingsResponse.parse(await (await app.request("/api/v1/seasons/season-1/standings")).json());
+    const leader = st.rows[0]!.team.slug;
+    const team = TeamDetailResponse.parse(await (await app.request(`/api/v1/teams/${leader}`)).json());
+    expect(team.history).toEqual([
+      expect.objectContaining({ position: 1, champion: false, endedEarly: { afterRound: 2, plannedRounds: 6 } }),
+    ]);
+    expect(team.history[0]!.played).toBeGreaterThan(0);
   });
 });

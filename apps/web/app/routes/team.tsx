@@ -159,7 +159,9 @@ export default function Team({ loaderData }: Route.ComponentProps) {
                 </div>
               </dl>
             ) : (
-              <p className="mt-3 text-muted-text">No league games played yet.</p>
+              <p className="mt-3 text-muted-text" data-testid="no-standing">
+                {noStandingLine(loaderData.inCurrentLeague, history[0])}
+              </p>
             )}
             <Honours history={history} />
           </div>
@@ -380,7 +382,33 @@ export default function Team({ loaderData }: Route.ComponentProps) {
   );
 }
 
-const ordinal = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
+const ordinal = (n: number) => {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  const s = teen ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return `${n}${s}`;
+};
+
+/** A season's finish as a phrase: "4th", "4th in Division Two", "4th after round 2 of 18 (ended early)". */
+function finish(h: TeamDetailResponse["history"][number]) {
+  if (h.withdrawn) return `withdrawn (bankrupt, round ${h.withdrawn.round})`;
+  const div = h.division ? ` in ${divisionName(h.division)}` : "";
+  const early = h.endedEarly
+    ? ` after round ${h.endedEarly.afterRound} of ${h.endedEarly.plannedRounds} (ended early)`
+    : "";
+  return `${ordinal(h.position)}${div}${early}`;
+}
+
+/** What the record panel says when the club has no standing in the current season. */
+export function noStandingLine(
+  inCurrentLeague: boolean | undefined,
+  last: TeamDetailResponse["history"][number] | undefined,
+) {
+  if (inCurrentLeague === false)
+    return last
+      ? `Not in the current league. Last season: ${last.season.name}, ${finish(last)}.`
+      : "Not in the current league.";
+  return "No league games played yet.";
+}
 
 /** "Formerly Saltmarsh Athletic (to Season 2)", and why: the takeover or rebrand that renamed the club. */
 export function FormerNames({ identities }: { identities: NonNullable<TeamDetailResponse["identities"]> }) {
@@ -421,10 +449,7 @@ export function Honours({ history }: { history: TeamDetailResponse["history"] })
         {list(
           [...history]
             .reverse()
-            .map(
-              (h) =>
-                `${h.season.name.replace(/^Season /, "S")} ${h.withdrawn ? `withdrawn (bankrupt, round ${h.withdrawn.round})` : ordinal(h.position)}${h.division && !h.withdrawn ? ` in ${divisionName(h.division)}` : ""}${h.name ? ` as ${h.name}` : ""}`,
-            ),
+            .map((h) => `${h.season.name.replace(/^Season /, "S")} ${finish(h)}${h.name ? ` as ${h.name}` : ""}`),
         )}
       </p>
     </div>
