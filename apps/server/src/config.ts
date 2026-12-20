@@ -39,6 +39,8 @@ const Env = z.object({
    * account, one club's budget) or "offline" (the templates). Default: openai if OPENAI_API_KEY is set.
    */
   STORY_WRITER: z.enum(["openai", "offline"]).optional(),
+  /** Read podcast and watchalong posts aloud (speech/1, gpt-audio-1.5). Default: on if OPENAI_API_KEY is set. */
+  STORY_SPEECH: z.enum(["on", "off"]).optional(),
   /** Run the round scheduler inside the worker process (leader-elected across workers). */
   SCHEDULER_ENABLED: z.enum(["true", "false"]).default("true"),
   SCHEDULER_INTERVAL_MS: z.coerce.number().int().positive().default(5000),

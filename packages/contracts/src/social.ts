@@ -96,6 +96,11 @@ export const Post = z.object({
   knowledgeAsOf: Timestamp,
   /** Who wrote it: the offline template writer or a named model (always disclosed). */
   writer: z.object({ kind: z.enum(["offline", "model"]), model: z.string().nullable() }),
+  /** speech/1: the post read aloud by an AI voice (the post's own words, transcript-checked), if it was. */
+  audio: z
+    .object({ url: z.string(), voice: z.string(), model: z.string(), durationSec: z.number().int().nonnegative() })
+    .nullable()
+    .default(null),
   /** The developing story this post belongs to (story/1), if any. */
   story: z
     .object({

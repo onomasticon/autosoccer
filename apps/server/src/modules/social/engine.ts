@@ -24,6 +24,7 @@ import { extractEvents, type RoundMatch, roundMatches, type StoryEvent } from ".
 import { knowledgeFor } from "./knowledge.ts";
 import { offlineWriter, STORIES_ROUND_JOB, type StoryWriter, type WriteContext } from "./model-writer.ts";
 import { publishPost } from "./publish.ts";
+import { SPEECH_FORMATS, SPEECH_JOB } from "./speech.ts";
 import { offlineDraft, type Role, type WriteSpec } from "./writer.ts";
 
 export const STORY_RULE = "story/1";
@@ -450,6 +451,8 @@ async function act(
     costMicroUsd: written.costMicroUsd,
     dedupeKey: `story/1:${spec.key}`,
   });
+  if (res.ok && res.created && SPEECH_FORMATS.has(format))
+    await enqueue(db, { kind: SPEECH_JOB, key: `${SPEECH_JOB}:${res.id}`, payload: { postId: res.id } });
   return res.ok ? { ok: true, slug: res.slug } : res;
 }
 

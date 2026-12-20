@@ -12,6 +12,7 @@ import {
   VoicesResponse,
 } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
+import type { ReplayStore } from "@autosoccer/sim-adapter";
 import { Hono } from "hono";
 import { contractJson, notFound } from "../http.ts";
 import { listResponse, post, posts, stories, story } from "../social/read.ts";
@@ -22,7 +23,7 @@ import { outlet, supporterMoodOf, voices } from "./voices.ts";
 const SLUG = /^[a-z0-9-]{1,80}$/;
 
 /** People (cast/1) and the league's voices (media/1). */
-export function castRoutes({ db }: { db: Db }) {
+export function castRoutes({ db, store }: { db: Db; store?: ReplayStore }) {
   const r = new Hono();
   r.get("/people/:slug", async (c) => {
     const slug = c.req.param("slug");
@@ -61,6 +62,21 @@ export function castRoutes({ db }: { db: Db }) {
     const p = await post(db, slug);
     if (!p) return notFound(c, "Post");
     return contractJson(c, PostResponse, { contract: "social/1", post: p });
+  });
+  // speech/1: a post's audio (the post read aloud), from the replay store.
+  r.get("/posts/:slug/audio", async (c) => {
+    const slug = c.req.param("slug");
+    if (!SLUG.test(slug) || !store) return notFound(c, "Audio");
+    const [p] = await db<{ audio: { uri: string } | null }[]>`
+      select audio from posts where slug = ${slug} and withdrawn_at is null`;
+    if (!p?.audio) return notFound(c, "Audio");
+    const bytes = await store.get(p.audio.uri).catch(() => null);
+    if (!bytes) return notFound(c, "Audio file");
+    return c.body(bytes as Uint8Array<ArrayBuffer>, 200, {
+      "content-type": "audio/mpeg",
+      "content-length": String(bytes.byteLength),
+      "cache-control": "public, max-age=31536000, immutable",
+    });
   });
   // The people around a club (cast/1 staff): advice from the record; the AI manager decides.
   r.get("/teams/:slug/staff", async (c) => {

@@ -73,6 +73,31 @@ cite, the template writer's outline, and the voice's latest five posts, so it do
 `bun run story:demo -- --outcome return --writer openai` writes the demo with the model
 (`with-openai-token`). Without `--writer`, the templates write it.
 
+## Speech (speech/1)
+
+Podcast excerpts and watchalong threads are read aloud by **gpt-audio-1.5** (OpenAI, through Chat
+Completions). `gpt-4o-mini-tts` shuts down on 2027-01-06, and OpenAI names gpt-audio-1.5 as its
+replacement.
+
+- **What's read:** the published post, title then body, word for word. A score such as 1–0 is read
+  as "1 to 0".
+- **Transcript check:** the voice's own transcript must match at least 97% of the post's words, in
+  order, counting extra words against it. Anything else is discarded, so nothing is heard that
+  isn't on the page.
+- **Voices:** each host keeps one of the 13 voices (seeded by their person id). The delivery notes
+  come from the outlet kind and the host's persona.
+- **Storage:** `audio/<post slug>.mp3` in the replay store (R2 in production). It's served by
+  `GET /api/v1/posts/{slug}/audio` and proxied same-origin at `/posts/{slug}/audio.mp3`. The post's
+  `audio` field says it was read aloud, by which model, and how long it runs, and the page says the
+  voice is AI.
+- **Cost:** charged to the same `stories` account as the writer. In the demo, five threads of about
+  20 seconds each cost $0.025–0.030 apiece. No budget, an outage or a transcript that strays
+  means no audio; the text post stands. A retried job never pays twice.
+- **Where it runs:** `stories.speech` jobs, queued when such a post is published.
+  `bun scripts/stories-speech.ts [--limit n] [--confirm]` voices existing posts (it's a dry run
+  without `--confirm`).
+- **Configuration:** `STORY_SPEECH=on|off`, defaulting to `on` when `OPENAI_API_KEY` is set.
+
 ## Reproducing the two-match story
 
 ```sh

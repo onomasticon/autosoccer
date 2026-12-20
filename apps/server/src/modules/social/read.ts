@@ -29,11 +29,12 @@ interface Row {
   story: Post["story"];
   withdrawn_at: Date | null;
   withdrawn_reason: string | null;
+  audio: { voice: string; model: string; durationSec: number } | null;
 }
 
 const SELECT = (db: Db) => db`
   select p.id, p.slug, p.format, p.label, p.title, p.body, p.citations, p.prediction, p.revisits_post_id,
-    p.fixture_ids, p.published_at, p.knowledge_as_of, p.writer, p.withdrawn_at, p.withdrawn_reason,
+    p.fixture_ids, p.published_at, p.knowledge_as_of, p.writer, p.withdrawn_at, p.withdrawn_reason, p.audio,
     json_build_object('slug', o.slug, 'name', o.name, 'kind', o.kind, 'tagline', o.profile->>'tagline',
       'reach', o.reach, 'credibility', o.credibility, 'anonymous', o.anonymous,
       'team', case when t.id is null then null else json_build_object('id', t.id, 'slug', t.slug, 'name', t.name,
@@ -104,6 +105,14 @@ async function hydrate(db: Db, list: Row[]): Promise<Post[]> {
       publishedAt: r.published_at.toISOString(),
       knowledgeAsOf: r.knowledge_as_of.toISOString(),
       writer: { kind: r.writer.kind, model: r.writer.model ?? null },
+      audio: r.audio
+        ? {
+            url: `/posts/${r.slug}/audio.mp3`,
+            voice: r.audio.voice,
+            model: r.audio.model,
+            durationSec: r.audio.durationSec,
+          }
+        : null,
       story: r.story,
       withdrawn:
         r.withdrawn_at && r.withdrawn_reason ? { at: r.withdrawn_at.toISOString(), reason: r.withdrawn_reason } : null,
