@@ -24,6 +24,7 @@ import { FoundingCharter } from "../components/FoundingCharter";
 import { ManagerArc } from "../components/ManagerArc";
 import { FixtureCard } from "../components/MatchScoreCard";
 import { ModelMark } from "../components/ModelMark";
+import { OutletCard } from "../components/Outlets";
 import { PlayerCareer } from "../components/PlayerCareer";
 import { OverallBadge, PlayerRatings } from "../components/PlayerRatings";
 import { RouteError } from "../components/RouteError";
@@ -387,6 +388,24 @@ export default function Team({ loaderData }: Route.ComponentProps) {
               playing time and goals. Open a player to see all ten, and their career.
             </p>
           </section>
+          {(loaderData.voices?.length ?? 0) > 0 && (
+            <section aria-labelledby="club-voices">
+              <SectionHeader
+                id="club-voices"
+                title="Fans and supporters"
+                meta={
+                  <Link to="/voices" className="underline underline-offset-4">
+                    All voices
+                  </Link>
+                }
+              />
+              <ul className="space-y-3" data-testid="club-voices">
+                {loaderData.voices!.map((o) => (
+                  <OutletCard key={o.slug} o={o} />
+                ))}
+              </ul>
+            </section>
+          )}
         </aside>
       </div>
     </div>

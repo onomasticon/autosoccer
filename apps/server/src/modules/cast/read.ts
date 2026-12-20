@@ -85,6 +85,21 @@ async function playerRoles(db: Db, playerId: string): Promise<PersonRole[]> {
       });
     last = r.team_id;
   }
+  // No registrations on record (a club that never played a season): the club they belong to.
+  if (!spells.length && p?.team_id) {
+    const [t] = await db<{ id: string; slug: string; name: string; short_name: string }[]>`
+      select id, slug, name, short_name from teams where id = ${p.team_id}`;
+    if (t)
+      spells.push({
+        role: "player",
+        team: { id: t.id, slug: t.slug, name: t.name, shortName: t.short_name },
+        from: null,
+        to: null,
+        current: !p.retired,
+        link: { playerId },
+      });
+    return spells;
+  }
   const now = spells.at(-1);
   if (now && p && !p.retired && p.team_id === now.team?.id) {
     now.current = true;
@@ -114,15 +129,19 @@ export async function personProfile(db: Db, slug: string): Promise<PersonProfile
 
   const links = await db<
     {
-      role: "player" | "manager" | "journalist";
+      role: "player" | "manager" | "journalist" | "creator" | "supporter";
       player_id: string | null;
+      editorial_agent_id: string | null;
+      outlet_id: string | null;
+      title: string | null;
       manager_agent_id: string | null;
       team_id: string | null;
       model: string | null;
       started_at: Date;
       ended_at: Date | null;
     }[]
-  >`select role, player_id, manager_agent_id, team_id, model, started_at, ended_at from person_roles
+  >`select role, player_id, manager_agent_id, editorial_agent_id, outlet_id, title, team_id, model, started_at,
+      ended_at from person_roles
     where person_id = ${p.id} order by started_at desc`;
 
   for (const l of links) {
@@ -130,6 +149,35 @@ export async function personProfile(db: Db, slug: string): Promise<PersonProfile
       roles.push(...(await playerRoles(db, l.player_id)));
       relationships.push(...(await teammates(db, l.player_id)));
       if (p.persona) relationships.push(...(await sameHometown(db, p, l.player_id)));
+    } else if ((l.role === "creator" || l.role === "supporter") && l.outlet_id) {
+      const [o] = await db<{ slug: string; name: string; team: TeamRef | null }[]>`
+        select o.slug, o.name, case when t.id is null then null else
+          json_build_object('id', t.id, 'slug', t.slug, 'name', t.name, 'shortName', t.short_name) end as team
+        from outlets o left join teams t on t.id = o.team_id where o.id = ${l.outlet_id}`;
+      if (o)
+        roles.push({
+          role: l.role,
+          team: o.team,
+          from: null,
+          to: null,
+          current: !l.ended_at,
+          title: l.title,
+          link: { outlet: { slug: o.slug, name: o.name } },
+        });
+    } else if (l.role === "journalist" && l.editorial_agent_id) {
+      const [j] = await db<{ slug: string; model: string }[]>`
+        select slug, model from editorial_agents where id = ${l.editorial_agent_id}`;
+      if (j) {
+        roles.push({
+          role: "journalist",
+          team: null,
+          from: null,
+          to: null,
+          current: true,
+          link: { journalistSlug: j.slug },
+        });
+        model ??= teamModel(j.model) ?? null;
+      }
     } else if (l.role === "manager" && l.team_id && l.model) {
       const [t] = await db<
         (TeamRef & { current_model: string; persona: string; philosophy: string; founded: boolean })[]

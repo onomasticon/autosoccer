@@ -58,7 +58,7 @@ export const Persona = z.object({
 });
 export type Persona = z.infer<typeof Persona>;
 
-export const ROLES = ["player", "manager", "journalist"] as const;
+export const ROLES = ["player", "manager", "journalist", "creator", "supporter"] as const;
 export const Role = z.enum(ROLES);
 export type Role = z.infer<typeof Role>;
 
@@ -76,8 +76,15 @@ export const PersonRole = z.object({
   from: z.object({ slug: z.string(), name: z.string() }).nullable(),
   to: z.object({ slug: z.string(), name: z.string() }).nullable(),
   current: z.boolean(),
-  /** Where the record lives: the player's career page or the club's dugout. */
-  link: z.object({ playerId: Id.optional(), teamSlug: z.string().optional() }),
+  /** Within an outlet: host, co-host, chair, member (media/1). */
+  title: z.string().nullable().optional(),
+  /** Where it lives: the player's career page, the club's dugout, an outlet or a journalist page. */
+  link: z.object({
+    playerId: Id.optional(),
+    teamSlug: z.string().optional(),
+    outlet: z.object({ slug: z.string(), name: z.string() }).optional(),
+    journalistSlug: z.string().optional(),
+  }),
 });
 export type PersonRole = z.infer<typeof PersonRole>;
 
