@@ -23,7 +23,7 @@ import { DugoutResponse, ManagerProfile, TeamDugoutResponse } from "./dugout.ts"
 import { ClubFinancesResponse } from "./finance.ts";
 import { CharterResponse, LeagueFounding } from "./founding.ts";
 import { Match, OfficialEvent, TeamMatchStats } from "./match.ts";
-import { OutletResponse, OutletSummary, VoicesResponse } from "./media.ts";
+import { OutletResponse, OutletSummary, SupporterMoodResponse, VoicesResponse } from "./media.ts";
 import { PostListResponse, PostResponse, StoryListResponse, StoryResponse } from "./social.ts";
 import { PlayerListResponse, PlayerProfileResponse, SpotlightResponse } from "./spotlight.ts";
 import { FixtureStory } from "./story.ts";
@@ -608,6 +608,15 @@ export const ROUTES: RouteDef[] = [
     params: { league: Slug },
     response: LeagueCastResponse,
     responseName: "LeagueCastResponse",
+  },
+  {
+    method: "get",
+    path: "/teams/{team}/supporters",
+    operationId: "getSupporterMood",
+    summary: "How a club's supporters feel this season, from its results, and what each result did (consequences/1)",
+    params: { team: Slug },
+    response: SupporterMoodResponse,
+    responseName: "SupporterMoodResponse",
   },
   {
     method: "get",

@@ -60,6 +60,20 @@ interface Action {
   storyId: string | null;
   revisits?: string | null;
   prediction?: boolean;
+  /** A former player's time at the club (from registrations), for a pundit commenting on it. */
+  career?: { playerId: string; name: string; seasons: number };
+}
+
+/** The seasons a person spent at a club as a player, if they've left it (registrations). */
+async function formerClub(db: Db, personId: string, teamId: string) {
+  const [r] = await db<{ player_id: string; name: string; seasons: number }[]>`
+    select p.id as player_id, p.name, count(distinct g.season_id)::int as seasons
+    from person_roles pr join players p on p.id = pr.player_id
+    join player_registrations g on g.player_id = p.id and g.team_id = ${teamId}
+    where pr.person_id = ${personId} and pr.role = 'player'
+      and (p.retired_season_id is not null or p.team_id <> ${teamId})
+    group by p.id, p.name`;
+  return r && r.seasons > 0 ? { playerId: r.player_id, name: r.name, seasons: r.seasons } : null;
 }
 
 const slugify = (s: string) =>
@@ -106,6 +120,7 @@ export async function processRound(
     const channel = club.find((o) => o.kind === "fan-channel");
     const group = club.find(patient);
     const tactics = outlets.find((o) => o.kind === "tactics");
+    const podcast = outlets.find((o) => o.kind === "podcast");
     if (e.kind === "left-out") {
       // A win quiets it: no story warrants escalation.
       if (e.detail.result === "W") continue;
@@ -141,6 +156,19 @@ export async function processRound(
           match: m,
           teamId: e.teamId,
           storyId,
+        });
+      // A former player of the club hosting the league's podcast comments on their old club.
+      const career = podcast?.host ? await formerClub(db, podcast.host, e.teamId) : null;
+      if (podcast && career)
+        actions.push({
+          weight: stakes - 0.25,
+          outlet: podcast,
+          role: "pundit",
+          event: e,
+          match: m,
+          teamId: e.teamId,
+          storyId,
+          career,
         });
     } else {
       // Follow-ups to open stories rank first (unresolved history).
@@ -252,6 +280,16 @@ async function nextFixture(db: Db, seasonId: string, teamId: string, round: numb
   return f?.id ?? null;
 }
 
+function careerFact(c: NonNullable<Action["career"]>, e: StoryEvent): Fact {
+  return {
+    id: `career:${c.playerId}:${e.teamId}`,
+    kind: "stat",
+    statement: `${c.name} played for ${e.detail.team} in ${c.seasons} season${c.seasons === 1 ? "" : "s"}`,
+    value: { seasons: c.seasons },
+    source: { table: "player_registrations", id: c.playerId },
+  };
+}
+
 function scorerFact(seasonId: string, round: number, e: StoryEvent): Fact {
   return {
     id: `season:${seasonId}:goals:${e.playerId}:before-r${round}`,
@@ -278,7 +316,11 @@ async function act(
   const k = await knowledgeFor(db, fixtures, asOf);
   const knowledge: EditorialFacts = {
     ...k.facts,
-    facts: [...k.facts.facts, ...(e ? [scorerFact(seasonId, round, e)] : [])],
+    facts: [
+      ...k.facts.facts,
+      ...(e ? [scorerFact(seasonId, round, e)] : []),
+      ...(a.career && e ? [careerFact(a.career, e)] : []),
+    ],
   };
   const m = a.match;
   const side = m.home.teamId === a.teamId ? "home" : "away";
@@ -312,6 +354,7 @@ async function act(
       shots: f(`match:${m.matchId}:stat:shots`),
       possession: f(`match:${m.matchId}:stat:possession`),
       goal: goalFact,
+      career: a.career && e ? careerFact(a.career, e) : undefined,
       // This round's results only (not earlier meetings between the same clubs).
       scores:
         a.role === "round-thread"
@@ -325,11 +368,13 @@ async function act(
       ? "statement"
       : a.role === "analyst"
         ? "analysis"
-        : a.role === "round-thread"
-          ? "watchalong"
-          : a.revisits
-            ? "revisit"
-            : "reaction";
+        : a.role === "pundit"
+          ? "podcast-excerpt"
+          : a.role === "round-thread"
+            ? "watchalong"
+            : a.revisits
+              ? "revisit"
+              : "reaction";
   const label =
     a.role === "defender"
       ? "statement"

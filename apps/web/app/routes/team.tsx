@@ -10,6 +10,7 @@ import {
   playerHref,
   type SeasonResponse,
   type StoryListResponse,
+  type SupporterMoodResponse,
   type TeamDetailResponse,
   type TeamDugoutResponse,
 } from "@autosoccer/contracts";
@@ -59,6 +60,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   // Only model-founded clubs have a charter (#95); others get none, and the section doesn't render.
   const charter = await apiMaybe<CharterResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}/charter`);
   const staff = await apiMaybe<ClubStaffResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}/staff`);
+  const mood = await apiMaybe<SupporterMoodResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}/supporters`);
   const threads = await apiMaybe<StoryListResponse>(`/api/v1/stories?team=${encodeURIComponent(params.slug)}&limit=4`);
   return {
     ...detail,
@@ -68,6 +70,7 @@ export async function loader({ params }: Route.LoaderArgs) {
     charter,
     threads: threads?.stories ?? [],
     staff,
+    mood,
     news: news?.items ?? [],
     budget: budgetRow,
     dugout: dugout?.story ?? null,
@@ -419,6 +422,25 @@ export default function Team({ loaderData }: Route.ComponentProps) {
                   </Link>
                 }
               />
+              {loaderData.mood?.mood && (
+                <div className="card-surface mb-3 p-4 text-sm" data-testid="supporter-mood">
+                  <p>
+                    <span className="font-semibold">The supporters are {loaderData.mood.mood}.</span>{" "}
+                    <span className="text-muted-text">From {loaderData.mood.basis}.</span>
+                  </p>
+                  {loaderData.mood.history.length > 0 && (
+                    <p className="mt-1 text-xs text-muted-text">
+                      Recent moves:{" "}
+                      {loaderData.mood.history
+                        .map(
+                          (h) =>
+                            `R${h.round} ${h.score} ${h.result} (${h.after - h.before >= 0 ? "+" : ""}${h.after - h.before}${h.unresolvedStories ? ", a selection story unresolved" : ""})`,
+                        )
+                        .join(", ")}
+                    </p>
+                  )}
+                </div>
+              )}
               <ul className="space-y-3" data-testid="club-voices">
                 {loaderData.voices!.map((o) => (
                   <OutletCard key={o.slug} o={o} />

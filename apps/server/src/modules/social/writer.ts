@@ -15,7 +15,8 @@ export type Role =
   | "critic-again" // the fan channel, when the player stays out
   | "revisit-right" // the fan channel, when the player is back (and maybe scores)
   | "revisit-wrong" // the fan channel walks back a prediction the record proved wrong
-  | "round-thread"; // the watchalong's routine round thread
+  | "round-thread" // the watchalong's routine round thread
+  | "pundit"; // a former player of the club, on the league's podcast
 
 export interface WriteSpec {
   role: Role;
@@ -40,6 +41,8 @@ export interface WriteSpec {
     possession?: Fact;
     goal?: Fact;
     scores?: Fact[];
+    /** A pundit's time at the club, from registrations. */
+    career?: Fact;
   };
 }
 
@@ -153,6 +156,21 @@ export function offlineDraft(s: WriteSpec): PostDraft {
         ].join("\n\n"),
         citations: [...cite(s.facts.lineup, `${s.player} wasn't in the starting side`)],
       };
+    case "pundit": {
+      const seasons = (s.facts.career?.value as { seasons?: number } | undefined)?.seasons ?? 0;
+      return {
+        title: v([`I've been in that dressing room: ${s.team} and ${surname(s.player)}`, `A word on my old club`]),
+        body: [
+          `I played for ${s.team} for ${seasons} season${seasons === 1 ? "" : "s"}, so I'll say this carefully. ${resultPhrase(s)}, and ${s.player}, the club's leading scorer, didn't start.`,
+          `From the outside, I'd want my top scorer on the pitch. But I don't know what the manager saw this week, and nor does anyone else. Give it a match before anyone calls it a crisis.`,
+        ].join("\n\n"),
+        citations: [
+          ...cite(s.facts.career, `My seasons at ${s.team}`),
+          ...cite(s.facts.score, "The result"),
+          ...cite(s.facts.lineup, `${s.player} wasn't in the starting side`),
+        ],
+      };
+    }
     case "round-thread": {
       const scores = s.facts.scores ?? [];
       return {

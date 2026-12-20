@@ -141,3 +141,26 @@ bun run stories withdraw --story <slug> --reason "<why, for readers>" --confirm
 The story's status becomes `withdrawn`, and its posts stay readable at their addresses with a note
 giving the date and the reason. Withdrawn posts leave the feed, archives and story lists. Nothing is
 edited or deleted, and predictions keep their outcomes. The command is idempotent.
+
+## Consequences (consequences/1)
+
+Only verified records move anything, never posts, so nothing can amplify itself. Every effect is
+bounded and is logged in `consequences` with its inputs, once per cause, so a retry never rerolls it.
+
+- **Settled predictions** (`settlePredictions`) move the outlet:
+  - **Credibility:** +3 for a right call, −2 for a wrong one, kept within 5–95. The net change in
+    a season is capped at ±15.
+  - **Reach:** +4% for a right call, −1% for a wrong one. The net change in a season is capped at ±25%.
+  - Small voices that call it right earn attention this way. The outlet page shows the track
+    record and what each call changed.
+- **Supporter sentiment** (`applySentiment`, each tick): every official result moves the club's
+  mood within −100..100.
+  - A win is +6, a draw 0 and a defeat −6.
+  - It's −3 more while a selection story at the club was unresolved going into the match.
+  - A new season starts at half of the last one's mood.
+  - It's shown on the club page, and `GET /api/v1/teams/{team}/supporters` returns it.
+- **Manager context:** the pre-match prompt gets one line saying how the supporters feel and why,
+  marked as context only. It's not a new call, and nothing changes a lineup, a result or a rule.
+- **Former players:** when a story concerns a club that the league podcast's host (a retired
+  player) played for, the host comments on their old club. The post cites their seasons there,
+  from registrations.

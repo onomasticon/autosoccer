@@ -1,4 +1,5 @@
 /** Builds manager facts strictly from persisted official records. */
+
 import {
   type ControllerDeployment,
   describeTactics,
@@ -14,6 +15,7 @@ import { divisionName, promotedIn } from "../league/divisions.ts";
 import { seasonTeamSize, standingRows } from "../league/read.ts";
 import type { PlayerRow } from "../mappers.ts";
 import { defaultLineup } from "../matches/lineup.ts";
+import { supporterMood } from "../social/consequences.ts";
 import { latestValidRevision } from "../tactics/service.ts";
 import type { ManagerFacts, MatchSummaryFact, PostMatchFacts } from "./prompts.ts";
 
@@ -221,6 +223,7 @@ export async function managerFacts(
     recent: (await completedMatches(db, fixture.season_id, teamId, upTo)).map((m) => matchFact(m, teamId)),
     opponentRecent: (await completedMatches(db, fixture.season_id, oppId, upTo)).map((m) => matchFact(m, oppId)),
     finances: await clubPosition(db, fixture.season_id, teamId),
+    supporters: await supporterMood(db, teamId, fixture.season_id),
   };
 }
 

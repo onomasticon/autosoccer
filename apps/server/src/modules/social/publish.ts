@@ -3,9 +3,11 @@
  * it once per dedupe key: a retried job finds the post already there and publishes nothing new.
  * Published posts are never edited (a database trigger refuses it); a revisit is a new post.
  */
+
 import { createHash } from "node:crypto";
 import type { EditorialFacts, PostDraft, PostFormat, PostLabel, Prediction } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
+import { predictionConsequence } from "./consequences.ts";
 import { checkPost } from "./validate.ts";
 
 export interface PublishInput {
@@ -96,8 +98,8 @@ export async function publishPost(db: Db, input: PublishInput): Promise<PublishR
 
 /** Settles open predictions whose fixture has been played, from the official match record. */
 export async function settlePredictions(db: Db, now = new Date()): Promise<number> {
-  const open = await db<{ id: string; prediction: Prediction }[]>`
-    select id, prediction from posts where prediction is not null and prediction->>'outcome' is null`;
+  const open = await db<{ id: string; outlet_id: string; prediction: Prediction }[]>`
+    select id, outlet_id, prediction from posts where prediction is not null and prediction->>'outcome' is null`;
   let n = 0;
   for (const p of open) {
     const [m] = await db<
@@ -128,6 +130,9 @@ export async function settlePredictions(db: Db, now = new Date()): Promise<numbe
     const outcome = happened === t.expected ? "right" : "wrong";
     await db`update posts set prediction = prediction || ${db.json({ outcome, resolvedAt: now.toISOString() })}
       where id = ${p.id} and prediction->>'outcome' is null`;
+    // consequences/1: the record settled it, so the outlet's credibility and reach move (bounded, once).
+    const [f] = await db<{ season_id: string }[]>`select season_id from fixtures where id = ${p.prediction.fixtureId}`;
+    await predictionConsequence(db, { postId: p.id, outletId: p.outlet_id, outcome, seasonId: f?.season_id ?? null });
     n++;
   }
   return n;
