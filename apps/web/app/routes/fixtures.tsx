@@ -45,9 +45,14 @@ export const meta: Route.MetaFunction = ({ data }) =>
 
 export default function Fixtures({ loaderData }: Route.ComponentProps) {
   const { season, rounds, nextRound, focusRound: focus, stories } = loaderData;
-  // Open at the current round unless the address already names one (#round-3).
+  // Open at the current round unless the address already names one (#round-3). Focus moves to the
+  // round's heading too, as following a #round link would: screen readers hear where they are, and
+  // Tab continues from there rather than from wherever the scroll left the page.
   useEffect(() => {
-    if (focus && !window.location.hash) document.getElementById(`round-${focus}`)?.scrollIntoView({ block: "start" });
+    if (!focus || window.location.hash) return;
+    const heading = document.getElementById(`round-${focus}`);
+    heading?.scrollIntoView({ block: "start" });
+    heading?.focus({ preventScroll: true });
   }, [focus]);
   const played = rounds.flatMap((r) => r.fixtures).filter((f) => f.status === "completed").length;
   const total = rounds.flatMap((r) => r.fixtures).length;
@@ -75,7 +80,12 @@ export default function Fixtures({ loaderData }: Route.ComponentProps) {
       {rounds.map((r) => (
         <section key={r.round} aria-labelledby={`round-${r.round}`}>
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 id={`round-${r.round}`} className="scroll-mt-24 font-display text-2xl font-extrabold uppercase italic">
+            <h2
+              id={`round-${r.round}`}
+              tabIndex={-1}
+              data-landing={r.round === focus ? "" : undefined}
+              className="scroll-mt-24 font-display text-2xl font-extrabold uppercase italic focus:outline-none"
+            >
               Round {r.round}
             </h2>
             <span className="text-sm text-muted-text">
