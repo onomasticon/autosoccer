@@ -413,16 +413,29 @@ export function noStandingLine(
 
 /** "Formerly Saltmarsh Athletic (to Season 2)", and why: the takeover or rebrand that renamed the club. */
 export function FormerNames({ identities }: { identities: NonNullable<TeamDetailResponse["identities"]> }) {
-  if (identities.length < 2) return null;
-  const now = identities.at(-1)!;
-  const before = identities.slice(0, -1);
+  // A new crest (crest-refresh/1) keeps the name, so it isn't a rename: only name changes count.
+  const named = identities.filter((i, n) => n === 0 || i.name !== identities[n - 1]!.name);
+  const crest = identities.findLast((i) => i.reason === "crest");
+  if (named.length < 2 && !crest) return null;
+  const now = named.at(-1)!;
+  const before = named.slice(0, -1);
   return (
     <div className="mt-2 space-y-1 text-sm" data-testid="former-names">
-      <p className="text-muted-text">
-        Formerly {before.map((i) => i.name).join(", then ")}
-        {now.fromSeason ? ` (renamed from ${now.fromSeason.name})` : ""}.
-      </p>
-      {now.reason !== "founding" && now.memo && <p className="text-xs text-muted-text">{now.memo}</p>}
+      {before.length > 0 && (
+        <p className="text-muted-text">
+          Formerly {before.map((i) => i.name).join(", then ")}
+          {now.fromSeason ? ` (renamed from ${now.fromSeason.name})` : ""}.
+        </p>
+      )}
+      {now.reason !== "founding" && now.reason !== "crest" && now.memo && (
+        <p className="text-xs text-muted-text">{now.memo}</p>
+      )}
+      {crest?.fromSeason && (
+        <p className="text-xs text-muted-text" data-testid="crest-refresh">
+          New crest from {crest.fromSeason.name}, chosen by the manager
+          {crest.memo ? `: “${crest.memo}”` : "."}
+        </p>
+      )}
     </div>
   );
 }

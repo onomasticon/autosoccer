@@ -10386,7 +10386,8 @@
                   "enum": [
                     "founding",
                     "takeover",
-                    "rebrand"
+                    "rebrand",
+                    "crest"
                   ]
                 },
                 "memo": {

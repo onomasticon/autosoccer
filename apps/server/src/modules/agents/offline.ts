@@ -109,5 +109,10 @@ export function offlineManagerLlm(pricedAs: string) {
     "contracts.renewals": (c) => offlineRenewals(c as ContractFacts),
     "contracts.free_agency": (c) => offlineFreeAgentOffers(c as ContractFacts),
     "manager.name": (c) => offlineManagerName(c as { team: string; rejected: unknown[] }),
+    // crest-refresh/1: the stand-in never chooses an identity for a club, so it keeps the crest.
+    "manager.crest": () => ({
+      keep: true,
+      why: "The offline stand-in keeps the club's crest; it isn't a model's choice.",
+    }),
   });
 }
