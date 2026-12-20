@@ -88,6 +88,23 @@ Each post cites the event's own record (`player_contracts`, `club_loans`, `admin
 says nothing about why a club did it. Administrations come first, then loans, then fee transfers,
 then free agents by rating.
 
+## Off-day creator stories
+
+On a day with no league fixture, after 12:00 UTC, the scheduler queues one `stories.offday` job per
+active league (`social/offday.ts`). That covers the midseason break, and also preseason and the days
+between seasons, when the voices draw on the latest season with results. Two voices publish from the
+record:
+
+- **Prospect watch:** the league's tactics creator profiles a young player (21 or under) who has
+  started at least 3 matches, and at least half of their club's matches, in that season. The fact is
+  their age, starts and goals. Each player gets one profile a season.
+- **Looking back:** the league podcast revisits a prediction a voice got wrong that season, quoting
+  the claim as written. The original post stays up. Each prediction is revisited once, and the
+  excerpt is read aloud like other podcast posts.
+
+Dedupe keys carry the date, so a retried job publishes nothing twice. A day with no prospect and no
+wrong call publishes nothing.
+
 ## Speech (speech/1)
 
 Podcast excerpts and watchalong threads are read aloud by **gpt-audio-1.5** (OpenAI, through Chat

@@ -247,7 +247,7 @@ export function offlineDraft(s: WriteSpec): PostDraft {
         body: [
           `${ev.statement}.`,
           v([
-            "Young players don't follow straight lines, so I won't promise anything. But the minutes say the manager trusts them.",
+            "Young players don't follow straight lines, so I won't promise anything. But the team sheets say the manager trusts them.",
             `Keep an eye on ${surname(s.player)}. It's early, and that's exactly why it's interesting.`,
           ]),
         ].join("\n\n"),

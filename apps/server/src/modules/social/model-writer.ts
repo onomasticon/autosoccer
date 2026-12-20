@@ -98,9 +98,9 @@ const BRIEF: Record<WriteSpec["role"], string> = {
   worry:
     "As the club's patient supporter group, respond to news about the club's finances: calm, loyal, no blame, no speculation.",
   prospect:
-    "As the tactics creator, on a quiet day, profile a young player whose season so far is on record. Interested, not hype; no predictions stated as certain.",
+    "As the tactics creator, on a day without league football, profile a young player whose season is on record (say which season). Interested, not hype; no predictions stated as certain.",
   retrospective:
-    "As the league podcast host, on a quiet day, look back at a call a voice made that the record proved wrong. Fair, a little wry, never cruel; the original post stays up.",
+    "As the league podcast host, on a day without league football, look back at a call a voice made that the record proved wrong. Fair, a little wry, never cruel; the original post stays up.",
   pundit:
     "You're a former player of this club, hosting the league podcast. Comment on your old club's selection talking point with the perspective of someone who played there, citing your seasons there.",
 };

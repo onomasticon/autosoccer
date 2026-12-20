@@ -23,6 +23,7 @@ import { refreshUpcomingSeason, rolloverSeason } from "../league/rollover.ts";
 import { type AdvanceResult, advanceSeason } from "../league/service.ts";
 import { applySentiment } from "../social/consequences.ts";
 import { tickStories } from "../social/engine.ts";
+import { tickOffDays } from "../social/offday.ts";
 import { settlePredictions } from "../social/publish.ts";
 import { tickTransfers } from "../transfers/window.ts";
 
@@ -115,6 +116,10 @@ export async function schedulerTick(db: Db, opts: TickOptions): Promise<TickResu
       // story/1: developing stories from the latest completed round (never touches matches).
       await tickStories(db, { now: opts.now, enqueue: true }).catch((e: Error) =>
         opts.log?.error("story engine failed; retrying next tick", { error: e.message }),
+      );
+      // Off-day creator stories: a prospect watch and a look back, on days without a round.
+      await tickOffDays(db, opts.now).catch((e: Error) =>
+        opts.log?.error("off-day stories failed; retrying next tick", { error: e.message }),
       );
       // League news (champions, league changes, takeovers, bankruptcies, the window, club money).
       if (opts.previews) await enqueueNews(db);
