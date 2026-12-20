@@ -20,6 +20,7 @@ import { tickInaugural } from "../founding/inaugural.ts";
 import { rolloverPhase2 } from "../founding/rollover.ts";
 import { refreshUpcomingSeason, rolloverSeason } from "../league/rollover.ts";
 import { type AdvanceResult, advanceSeason } from "../league/service.ts";
+import { settlePredictions } from "../social/publish.ts";
 import { tickTransfers } from "../transfers/window.ts";
 
 const LEADER_LOCK = 727275;
@@ -104,6 +105,7 @@ export async function schedulerTick(db: Db, opts: TickOptions): Promise<TickResu
       // cast/1: a person for every new player and manager (idempotent, additive).
       await syncCast(db)
         .then(() => syncMedia(db))
+        .then(() => settlePredictions(db))
         .catch((e: Error) => opts.log?.error("cast sync failed; retrying next tick", { error: e.message }));
       // League news (champions, league changes, takeovers, bankruptcies, the window, club money).
       if (opts.previews) await enqueueNews(db);

@@ -13,6 +13,7 @@ export default [
   route("people/:slug", "routes/person.tsx"),
   route("voices", "routes/voices.tsx"),
   route("voices/:slug", "routes/outlet.tsx"),
+  route("posts/:slug", "routes/post.tsx"),
   route("matches/:id", "routes/match.tsx"),
   route("matchday/:fixtureId", "routes/matchday.tsx"),
   route("matches/:id/replay.json.gz", "routes/replay.ts"),
