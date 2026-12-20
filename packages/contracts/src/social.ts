@@ -96,6 +96,10 @@ export const Post = z.object({
   knowledgeAsOf: Timestamp,
   /** Who wrote it: the offline template writer or a named model (always disclosed). */
   writer: z.object({ kind: z.enum(["offline", "model"]), model: z.string().nullable() }),
+  /** The developing story this post belongs to (story/1), if any. */
+  story: z
+    .object({ slug: Slug, title: z.string(), status: z.enum(["open", "developing", "resolved", "fizzled"]) })
+    .nullable(),
 });
 export type Post = z.infer<typeof Post>;
 
@@ -113,3 +117,52 @@ export const Belief = z.object({
   until: Timestamp.nullable(),
 });
 export type Belief = z.infer<typeof Belief>;
+
+/** story/1: a story that develops over matchdays, read from the record. */
+export const DEVELOPING_STORY_CONTRACT = "story/1" as const;
+export const STORY_STATUSES = ["open", "developing", "resolved", "fizzled"] as const;
+export const StoryEventKind = z.enum(["left-out", "returned", "stayed-out"]);
+
+export const StorySummary = z.object({
+  slug: Slug,
+  title: z.string(),
+  kind: z.enum(["selection"]),
+  status: z.enum(STORY_STATUSES),
+  season: z.object({ slug: Slug, name: z.string() }),
+  team: z.object({ slug: Slug, name: z.string() }),
+  player: z.object({ id: Id, name: z.string(), slug: Slug.nullable() }).nullable(),
+  openedRound: z.number().int(),
+  lastRound: z.number().int(),
+  /** What the record shows that settled it, or null while it's still going. */
+  resolution: z.string().nullable(),
+  postCount: z.number().int(),
+});
+export type StorySummary = z.infer<typeof StorySummary>;
+
+/** One step of a story's timeline: a recorded event (with its match) or a post. */
+export const TimelineItem = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("event"),
+    at: z.string(),
+    round: z.number().int(),
+    kind: StoryEventKind,
+    /** A plain statement of what the record shows. */
+    text: z.string(),
+    matchId: Id,
+  }),
+  z.object({ type: z.literal("post"), at: z.string(), post: Post }),
+]);
+export type TimelineItem = z.infer<typeof TimelineItem>;
+
+export const StoryResponse = z.object({
+  contract: z.literal(DEVELOPING_STORY_CONTRACT),
+  story: StorySummary,
+  timeline: z.array(TimelineItem),
+});
+export type StoryResponse = z.infer<typeof StoryResponse>;
+
+export const StoryListResponse = z.object({
+  contract: z.literal(DEVELOPING_STORY_CONTRACT),
+  stories: z.array(StorySummary),
+});
+export type StoryListResponse = z.infer<typeof StoryListResponse>;

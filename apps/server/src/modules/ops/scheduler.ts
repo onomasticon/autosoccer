@@ -20,6 +20,7 @@ import { tickInaugural } from "../founding/inaugural.ts";
 import { rolloverPhase2 } from "../founding/rollover.ts";
 import { refreshUpcomingSeason, rolloverSeason } from "../league/rollover.ts";
 import { type AdvanceResult, advanceSeason } from "../league/service.ts";
+import { tickStories } from "../social/engine.ts";
 import { settlePredictions } from "../social/publish.ts";
 import { tickTransfers } from "../transfers/window.ts";
 
@@ -107,6 +108,10 @@ export async function schedulerTick(db: Db, opts: TickOptions): Promise<TickResu
         .then(() => syncMedia(db))
         .then(() => settlePredictions(db))
         .catch((e: Error) => opts.log?.error("cast sync failed; retrying next tick", { error: e.message }));
+      // story/1: developing stories from the latest completed round (never touches matches).
+      await tickStories(db, { now: opts.now }).catch((e: Error) =>
+        opts.log?.error("story engine failed; retrying next tick", { error: e.message }),
+      );
       // League news (champions, league changes, takeovers, bankruptcies, the window, club money).
       if (opts.previews) await enqueueNews(db);
       return { leader: true, seasons: out, rolledOver };

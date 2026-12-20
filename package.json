@@ -39,7 +39,8 @@
     "models": "bun scripts/models.ts",
     "characters": "bun --cwd apps/characters vite",
     "characters:cli": "bun scripts/characters.ts",
-    "cast": "bun scripts/cast.ts"
+    "cast": "bun scripts/cast.ts",
+    "story:demo": "bun scripts/story-demo.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.5",
