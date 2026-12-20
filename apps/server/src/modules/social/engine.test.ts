@@ -1,9 +1,9 @@
-import { StoryListResponse, StoryResponse } from "@autosoccer/contracts";
+import { PostListResponse, StoryListResponse, StoryResponse } from "@autosoccer/contracts";
 import { createTestDatabase, type TestDatabase } from "@autosoccer/db/testing";
 import { MemoryReplayStore } from "@autosoccer/sim-adapter";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../app.ts";
-import { processRound, tickStories } from "./engine.ts";
+import { processRound, tickStories, withdrawStory } from "./engine.ts";
 import { runScenario, type ScenarioResult } from "./scenario.ts";
 import { offlineDraft } from "./writer.ts";
 
@@ -141,6 +141,51 @@ describe("story/1: the leading scorer stays out", () => {
   });
 });
 
+describe("story/1: a player who hasn't been starting isn't 'left out'", () => {
+  let t: TestDatabase;
+  let r: ScenarioResult;
+  beforeAll(async () => {
+    t = await createTestDatabase();
+    // Out for rounds 4, 5 and 6: the story opens once (round 4) and develops; it never reopens.
+    r = await runScenario(t.db, { seed: SEED, team: TEAM, bench: [4, 5, 6], rounds: 6 });
+  }, 300_000);
+  afterAll(async () => {
+    await t.drop();
+  });
+
+  it("opens one story for the change, never a new one for a player already out", async () => {
+    expect(r.rounds.flatMap((s) => s.events.filter((e) => e.kind === "left-out")).length).toBe(1);
+    // Close the story by hand: the next round still finds no fresh 'left-out' (he didn't start last time).
+    await t.db`update stories set status = 'fizzled'`;
+    await t.db`delete from story_rounds where round = 6`;
+    await t.db`delete from story_events where round = 6`;
+    const again = await processRound(t.db, r.seasonId, 6);
+    expect(again.events).toEqual([]);
+  });
+
+  it("withdraws a story without editing or deleting anything, and keeps it readable", async () => {
+    const [s] = await t.db<{ slug: string }[]>`select slug from stories limit 1`;
+    const before = await postsOf(t);
+    const res = await withdrawStory(t.db, s!.slug, "It was generated from a misread of the record.");
+    expect(res).toEqual({ story: true, posts: before.filter((p) => p.story_id).length });
+    expect(await withdrawStory(t.db, s!.slug, "It was generated from a misread of the record.")).toEqual({
+      story: false,
+      posts: 0,
+    });
+    const after = await postsOf(t);
+    expect(after.map((p) => p.body)).toEqual(before.map((p) => p.body)); // nothing edited or deleted
+    const app = createApp({ db: t.db, store: new MemoryReplayStore() });
+    const feed = PostListResponse.parse(await (await app.request("/api/v1/posts")).json());
+    expect(feed.posts.some((p) => p.story)).toBe(false);
+    expect(StoryListResponse.parse(await (await app.request("/api/v1/stories")).json()).stories).toEqual([]);
+    const story = StoryResponse.parse(await (await app.request(`/api/v1/stories/${s!.slug}`)).json());
+    expect(story.story.status).toBe("withdrawn");
+    const post = story.timeline.find((i) => i.type === "post");
+    expect(post?.type === "post" && post.post.withdrawn?.reason).toMatch(/misread/);
+    await expect(withdrawStory(t.db, s!.slug, "short")).rejects.toThrow(/reason/);
+  });
+});
+
 describe("story/1: nobody is left out", () => {
   let t: TestDatabase;
   let r: ScenarioResult;
@@ -191,5 +236,9 @@ describe("story/1 writer", () => {
     const keys = new Set(["a", "b", "c", "d", "e", "f"].map((key) => offlineDraft({ ...spec, key }).title));
     expect(keys.size).toBeGreaterThan(1);
     expect(offlineDraft(spec).body).toMatch(/2 league goals this season, and Nell Hart started instead/);
+    // Without a single named replacement on record, it says nothing about who came in.
+    const none = offlineDraft({ ...spec, replacements: [] }).body;
+    expect(none).toMatch(/2 league goals this season\./);
+    expect(none).not.toMatch(/side was changed|instead/);
   });
 });

@@ -12,7 +12,9 @@ for each one, `processRound`:
 
 1. **Extracts events** from the record (`social/events.ts`). Each event is stored once per dedupe key.
    - `left-out`: a club's clear leading league scorer (at least one goal, strictly ahead of
-     everyone else at the club) didn't start, while fit, registered and not replaced for injury.
+     everyone else at the club) started the club's previous match but not this one, while fit,
+     registered and not replaced for injury. A player who hasn't been starting for a while isn't
+     "left out" again, and posts name a replacement only when the record shows exactly one.
      An injured or departed player isn't "left out": the reason is on record, so there's no debate.
    - `returned` / `stayed-out`: the next match of a player with an open selection story.
 2. **Opens, develops or resolves stories.** A `left-out` in a match the club didn't win opens a
@@ -97,3 +99,18 @@ the last 24 hours, makes no model calls, and logs and retries next tick if anyth
 - **Club page:** "Talking points" lists the club's stories. **Player page:** "Talked about" lists
   stories about the player.
 - Every post card links to its story; the story page links to the match records and the people.
+
+## Withdrawing a story (recovery)
+
+If the engine publishes coverage from a misread of the record, the story is withdrawn rather than
+edited or deleted. This is for engine bugs only: a voice changing its mind is a revisit.
+
+```sh
+bun run stories list --league founders
+bun run stories withdraw --story <slug> --reason "<why, for readers>"            # dry run
+bun run stories withdraw --story <slug> --reason "<why, for readers>" --confirm
+```
+
+The story's status becomes `withdrawn`, and its posts stay readable at their addresses with a note
+giving the date and the reason. Withdrawn posts leave the feed, archives and story lists. Nothing is
+edited or deleted, and predictions keep their outcomes. The command is idempotent.

@@ -27,11 +27,13 @@ interface Row {
   outlet: Post["outlet"];
   author: Post["author"];
   story: Post["story"];
+  withdrawn_at: Date | null;
+  withdrawn_reason: string | null;
 }
 
 const SELECT = (db: Db) => db`
   select p.id, p.slug, p.format, p.label, p.title, p.body, p.citations, p.prediction, p.revisits_post_id,
-    p.fixture_ids, p.published_at, p.knowledge_as_of, p.writer,
+    p.fixture_ids, p.published_at, p.knowledge_as_of, p.writer, p.withdrawn_at, p.withdrawn_reason,
     json_build_object('slug', o.slug, 'name', o.name, 'kind', o.kind, 'tagline', o.profile->>'tagline',
       'reach', o.reach, 'credibility', o.credibility, 'anonymous', o.anonymous,
       'team', case when t.id is null then null else json_build_object('id', t.id, 'slug', t.slug, 'name', t.name,
@@ -65,7 +67,9 @@ async function rows(db: Db, f: PostFilter, limit: number): Promise<Row[]> {
               ? db`p.slug = ${f.slug}`
               : db`true`;
   const order = "storyId" in f ? db`p.published_at asc` : db`p.published_at desc`;
-  return db<Row[]>`select * from (${SELECT(db)} where ${where} order by ${order}, p.id limit ${limit}) x`;
+  // Withdrawn posts leave the feed and archives; their own page and story timeline keep them, marked.
+  const live = "slug" in f || "storyId" in f ? db`true` : db`p.withdrawn_at is null`;
+  return db<Row[]>`select * from (${SELECT(db)} where ${where} and ${live} order by ${order}, p.id limit ${limit}) x`;
 }
 
 async function hydrate(db: Db, list: Row[]): Promise<Post[]> {
@@ -101,6 +105,8 @@ async function hydrate(db: Db, list: Row[]): Promise<Post[]> {
       knowledgeAsOf: r.knowledge_as_of.toISOString(),
       writer: { kind: r.writer.kind, model: r.writer.model ?? null },
       story: r.story,
+      withdrawn:
+        r.withdrawn_at && r.withdrawn_reason ? { at: r.withdrawn_at.toISOString(), reason: r.withdrawn_reason } : null,
     };
   });
 }
@@ -209,7 +215,7 @@ export async function stories(
   limit = 20,
 ): Promise<StorySummary[]> {
   const rows = await db<StoryRow[]>`${STORY_SELECT(db)}
-    where (${f.teamSlug ?? null}::text is null or t.slug = ${f.teamSlug ?? null})
+    where s.status <> 'withdrawn' and (${f.teamSlug ?? null}::text is null or t.slug = ${f.teamSlug ?? null})
       and (${f.seasonSlug ?? null}::text is null or se.slug = ${f.seasonSlug ?? null})
       and (${f.playerId ?? null}::uuid is null or s.player_id = ${f.playerId ?? null})
     order by s.updated_at desc, s.id limit ${Math.min(Math.max(limit, 1), 50)}`;

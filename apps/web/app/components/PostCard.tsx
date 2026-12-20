@@ -90,7 +90,18 @@ export function PostCard({
         {" · "}
         {formatDate(p.publishedAt)}
       </p>
-      <p className="whitespace-pre-line text-sm">{compact ? p.body.split("\n\n")[0] : p.body}</p>
+      {p.withdrawn && (
+        <p
+          className="rounded bg-yellow px-3 py-2 text-xs font-semibold text-ink"
+          role="note"
+          data-testid="post-withdrawn"
+        >
+          Withdrawn by the league on {formatDate(p.withdrawn.at)}: {p.withdrawn.reason} The post is kept here unchanged.
+        </p>
+      )}
+      <p className={`whitespace-pre-line text-sm ${p.withdrawn ? "text-muted-text" : ""}`}>
+        {compact ? p.body.split("\n\n")[0] : p.body}
+      </p>
       {p.prediction && <PredictionBadge p={p.prediction} />}
       {p.revisits && (
         <p className="text-xs">

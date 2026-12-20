@@ -40,7 +40,8 @@
     "characters": "bun --cwd apps/characters vite",
     "characters:cli": "bun scripts/characters.ts",
     "cast": "bun scripts/cast.ts",
-    "story:demo": "bun scripts/story-demo.ts"
+    "story:demo": "bun scripts/story-demo.ts",
+    "stories": "bun scripts/stories.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.5",
