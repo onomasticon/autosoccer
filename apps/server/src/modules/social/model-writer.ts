@@ -89,6 +89,18 @@ const BRIEF: Record<WriteSpec["role"], string> = {
     "The fan channel revisits its earlier call, which the record shows was wrong: the player still didn't start. Own it plainly.",
   "round-thread":
     "The league watchalong's full-time thread: run through this round's results with energy, one line or two each.",
+  insider:
+    "As the league's transfer insider, break down a completed move that's now on record: what it is, and (as opinion) what it could mean for both clubs. Never imply sources or private details.",
+  signing:
+    "As the buying club's fan channel, react to the new signing on record. Excited but honest that you'll judge them on the pitch.",
+  "finance-watch":
+    "As the finance creator, explain a recorded change in a club's finances (a loan or an administration) in plain words, and what the league's rules mean for it, as opinion.",
+  worry:
+    "As the club's patient supporter group, respond to news about the club's finances: calm, loyal, no blame, no speculation.",
+  prospect:
+    "As the tactics creator, on a quiet day, profile a young player whose season so far is on record. Interested, not hype; no predictions stated as certain.",
+  retrospective:
+    "As the league podcast host, on a quiet day, look back at a call a voice made that the record proved wrong. Fair, a little wry, never cruel; the original post stays up.",
   pundit:
     "You're a former player of this club, hosting the league podcast. Comment on your old club's selection talking point with the perspective of someone who played there, citing your seasons there.",
 };

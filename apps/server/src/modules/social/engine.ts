@@ -20,9 +20,11 @@
 import type { EditorialFacts, Fact } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { enqueue } from "../../jobs/queue.ts";
+import { processClubNews } from "./club-news.ts";
 import { extractEvents, type RoundMatch, roundMatches, type StoryEvent } from "./events.ts";
 import { knowledgeFor } from "./knowledge.ts";
 import { offlineWriter, STORIES_ROUND_JOB, type StoryWriter, type WriteContext } from "./model-writer.ts";
+import { type Outlet, outletsFor, patient, voiceOf } from "./outlets.ts";
 import { publishPost } from "./publish.ts";
 import { SPEECH_FORMATS, SPEECH_JOB } from "./speech.ts";
 import { offlineDraft, type Role, type WriteSpec } from "./writer.ts";
@@ -44,15 +46,6 @@ export interface RoundSummary {
   stories: Array<{ slug: string; status: string }>;
   posts: Array<{ slug: string; outlet: string; role: Role }>;
   skipped: Array<{ outlet: string; role: Role; why: string }>;
-}
-
-interface Outlet {
-  id: string;
-  name: string;
-  kind: string;
-  team_id: string | null;
-  host: string | null;
-  stance: string;
 }
 
 interface Action {
@@ -87,46 +80,6 @@ const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 50);
-
-async function outletsFor(db: Db, seasonId: string): Promise<Outlet[]> {
-  return db<Outlet[]>`
-    select o.id, o.name, o.kind, o.team_id, o.profile->>'stance' as stance,
-      (select r.person_id from person_roles r where r.outlet_id = o.id and r.ended_at is null
-        order by case r.title when 'host' then 0 when 'chair' then 0 when 'editor' then 0 else 1 end limit 1) as host
-    from outlets o where o.league_id = (select league_id from seasons where id = ${seasonId})
-    order by o.kind, o.name`;
-}
-
-/** An outlet's brief, its host's voice and its latest posts, for the model writer. */
-async function voiceOf(db: Db, o: Outlet) {
-  const [p] = await db<{ profile: WriteContext["profile"] }[]>`select profile from outlets where id = ${o.id}`;
-  const [h] = o.host
-    ? await db<
-        {
-          name: string;
-          persona: { voiceNote?: string; communicationStyle?: string; personality?: { temperament?: number } } | null;
-        }[]
-      >`
-        select name, persona from people where id = ${o.host}`
-    : [];
-  const recent = await db<{ title: string; body: string }[]>`
-    select title, body from posts where outlet_id = ${o.id} and withdrawn_at is null order by published_at desc limit 5`;
-  return {
-    profile: p?.profile ?? null,
-    host: h
-      ? {
-          name: h.name,
-          voiceNote: h.persona?.voiceNote ?? null,
-          style: h.persona?.communicationStyle ?? null,
-          temperament: h.persona?.personality?.temperament ?? null,
-        }
-      : null,
-    recent: [...recent],
-  };
-}
-
-/** The patient group is the one whose stance talks about the long view. */
-const patient = (o: Outlet) => o.kind === "supporter-group" && /patience|long/i.test(o.stance);
 
 export async function processRound(
   db: Db,
@@ -285,6 +238,21 @@ export async function processRound(
       summary.posts.push({ slug: res.slug, outlet: a.outlet.name, role: a.role });
     } else summary.skipped.push({ outlet: a.outlet.name, role: a.role, why: res.errors.join("; ") });
   }
+  // Club news since the previous round (signings, loans, administrations), within the same budget.
+  const [prev] = await db<{ done: Date | null }[]>`
+    select max(m.completed_at) as done from matches m join fixtures f on f.id = m.fixture_id
+    where f.season_id = ${seasonId} and f.round < ${round} and m.status = 'completed'`;
+  for (const p of await processClubNews(db, {
+    seasonId,
+    round,
+    from: prev?.done ?? null,
+    to: new Date(asOf.getTime() - 1),
+    writer: opts.writer ?? offlineWriter,
+    spoken,
+    budget: maxPosts - summary.posts.length,
+    now: opts.now ?? new Date(),
+  }))
+    summary.posts.push(p);
   for (const s of await db<{ slug: string; status: string }[]>`
     select distinct s.slug, s.status from stories s
     where s.season_id = ${seasonId} and (s.opened_round = ${round} or s.last_round = ${round}) order by s.slug`)

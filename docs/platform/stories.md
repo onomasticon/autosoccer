@@ -73,6 +73,21 @@ cite, the template writer's outline, and the voice's latest five posts, so it do
 `bun run story:demo -- --outcome return --writer openai` writes the demo with the model
 (`with-openai-token`). Without `--writer`, the templates write it.
 
+## Club news (signings and finances)
+
+After the selection stories, each round covers what happened off the pitch since the previous
+round (`social/club-news.ts`). It shares the same publishing budget and the same "one post per voice
+a round" rule, with at most 3 club-news posts.
+
+- **Signings:** a contract signed through free agency, or a completed transfer with its fee. The
+  league's transfer insider breaks it down, and the buying club's fan channel welcomes the player.
+- **Finances:** an emergency or support loan from the league lender, or a club entering
+  administration. The finance creator explains it, and the club's patient supporter group responds.
+
+Each post cites the event's own record (`player_contracts`, `club_loans`, `administrations`) and
+says nothing about why a club did it. Administrations come first, then loans, then fee transfers,
+then free agents by rating.
+
 ## Speech (speech/1)
 
 Podcast excerpts and watchalong threads are read aloud by **gpt-audio-1.5** (OpenAI, through Chat
