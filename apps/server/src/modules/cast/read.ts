@@ -29,6 +29,23 @@ interface TeamRef {
   shortName: string;
 }
 
+/** Roles around a club or league (cast/1 staff): they advise or enforce, never decide. */
+const STAFF_ROLES = new Set<PersonRole["role"]>([
+  "owner",
+  "director",
+  "assistant",
+  "scout",
+  "academy",
+  "captain",
+  "agent",
+  "official",
+]);
+
+async function seasonRef(db: Db, seasonId: string) {
+  const [s] = await db<{ slug: string; name: string }[]>`select slug, name from seasons where id = ${seasonId}`;
+  return s ?? null;
+}
+
 const ref = (p: { slug: string; name: string; kind: "person" | "ai" }): PersonRef => ({
   slug: p.slug,
   name: p.name,
@@ -129,19 +146,21 @@ export async function personProfile(db: Db, slug: string): Promise<PersonProfile
 
   const links = await db<
     {
-      role: "player" | "manager" | "journalist" | "creator" | "supporter";
+      role: PersonRole["role"];
       player_id: string | null;
       editorial_agent_id: string | null;
       outlet_id: string | null;
       title: string | null;
       manager_agent_id: string | null;
       team_id: string | null;
+      league_id: string | null;
+      season_id: string | null;
       model: string | null;
       started_at: Date;
       ended_at: Date | null;
     }[]
-  >`select role, player_id, manager_agent_id, editorial_agent_id, outlet_id, title, team_id, model, started_at,
-      ended_at from person_roles
+  >`select role, player_id, manager_agent_id, editorial_agent_id, outlet_id, title, team_id, league_id, season_id,
+      model, started_at, ended_at from person_roles
     where person_id = ${p.id} order by started_at desc`;
 
   for (const l of links) {
@@ -164,6 +183,20 @@ export async function personProfile(db: Db, slug: string): Promise<PersonProfile
           title: l.title,
           link: { outlet: { slug: o.slug, name: o.name } },
         });
+    } else if (STAFF_ROLES.has(l.role) && (l.team_id || l.league_id)) {
+      const [t] = l.team_id
+        ? await db<TeamRef[]>`select id, slug, name, short_name as "shortName" from teams where id = ${l.team_id}`
+        : [];
+      const [lg] = l.league_id ? await db<{ slug: string }[]>`select slug from leagues where id = ${l.league_id}` : [];
+      roles.push({
+        role: l.role,
+        team: t ?? null,
+        from: l.season_id ? await seasonRef(db, l.season_id) : null,
+        to: null,
+        current: !l.ended_at,
+        title: l.title,
+        link: t ? { teamSlug: t.slug } : lg ? { leagueSlug: lg.slug } : {},
+      });
     } else if (l.role === "journalist" && l.editorial_agent_id) {
       const [j] = await db<{ slug: string; model: string }[]>`
         select slug, model from editorial_agents where id = ${l.editorial_agent_id}`;
@@ -201,6 +234,19 @@ export async function personProfile(db: Db, slug: string): Promise<PersonProfile
       if (current && t.founded) ownWords = { persona: t.persona, philosophy: t.philosophy };
     }
   }
+  // Agents (seeded): who represents this player, or how many players an agent represents.
+  const reps = await db<{ slug: string; name: string; kind: "person" | "ai"; dir: "from" | "to" }[]>`
+    select q.slug, q.name, q.kind, case when x.to_person_id = ${p.id} then 'to' else 'from' end as dir
+    from person_relationships x join people q on q.id = case when x.to_person_id = ${p.id} then x.from_person_id else x.to_person_id end
+    where x.kind = 'represents' and (x.to_person_id = ${p.id} or x.from_person_id = ${p.id})
+    order by q.name limit 12`;
+  for (const r of reps)
+    relationships.push({
+      to: ref(r),
+      kind: r.dir === "to" ? "represented-by" : "represents",
+      source: "seeded",
+      note: r.dir === "to" ? "Their agent" : "A client",
+    });
   return {
     contract: CAST_CONTRACT,
     slug: p.slug,

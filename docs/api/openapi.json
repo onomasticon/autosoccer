@@ -877,6 +877,88 @@
         }
       }
     },
+    "/teams/{team}/staff": {
+      "get": {
+        "operationId": "getClubStaff",
+        "summary": "The people around a club: staff, captain and their advice from the record; the AI manager decides (cast/1)",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubStaffResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leagues/{league}/cast": {
+      "get": {
+        "operationId": "getLeagueCast",
+        "summary": "A league's officials and agents, with what each is responsible for (cast/1)",
+        "parameters": [
+          {
+            "name": "league",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeagueCastResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/stories": {
       "get": {
         "operationId": "listDevelopingStories",
@@ -17127,7 +17209,15 @@
                     "manager",
                     "journalist",
                     "creator",
-                    "supporter"
+                    "supporter",
+                    "owner",
+                    "director",
+                    "assistant",
+                    "scout",
+                    "academy",
+                    "captain",
+                    "agent",
+                    "official"
                   ]
                 },
                 "team": {
@@ -17259,6 +17349,9 @@
                     },
                     "journalistSlug": {
                       "type": "string"
+                    },
+                    "leagueSlug": {
+                      "type": "string"
                     }
                   },
                   "additionalProperties": false
@@ -17310,7 +17403,9 @@
                   "type": "string",
                   "enum": [
                     "same-hometown",
-                    "teammate"
+                    "teammate",
+                    "represented-by",
+                    "represents"
                   ]
                 },
                 "source": {
@@ -19281,6 +19376,270 @@
         "required": [
           "contract",
           "post"
+        ],
+        "additionalProperties": false
+      },
+      "ClubStaffResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "const": "cast/1"
+          },
+          "staff": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "person": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "person",
+                        "ai"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "name",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "director",
+                    "assistant",
+                    "scout",
+                    "academy",
+                    "captain"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "brief": {
+                  "type": "object",
+                  "properties": {
+                    "responsibility": {
+                      "type": "string"
+                    },
+                    "access": {
+                      "type": "string"
+                    },
+                    "incentive": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "responsibility",
+                    "access",
+                    "incentive"
+                  ],
+                  "additionalProperties": false
+                },
+                "advice": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        },
+                        "matchId": {
+                          "anyOf": [
+                            {
+                              "description": "UUID primary key",
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "basis",
+                        "matchId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "playerId": {
+                  "anyOf": [
+                    {
+                      "description": "UUID primary key",
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "person",
+                "role",
+                "title",
+                "brief",
+                "advice",
+                "playerId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract",
+          "staff",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "LeagueCastResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "const": "cast/1"
+          },
+          "league": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string",
+                "maxLength": 80,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "officials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "person": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "person",
+                        "ai"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "name",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "official",
+                    "agent"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "brief": {
+                  "type": "object",
+                  "properties": {
+                    "responsibility": {
+                      "type": "string"
+                    },
+                    "access": {
+                      "type": "string"
+                    },
+                    "incentive": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "responsibility",
+                    "access",
+                    "incentive"
+                  ],
+                  "additionalProperties": false
+                },
+                "clients": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "person",
+                "role",
+                "title",
+                "brief",
+                "clients"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "contract",
+          "league",
+          "officials"
         ],
         "additionalProperties": false
       },

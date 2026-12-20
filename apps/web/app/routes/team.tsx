@@ -3,6 +3,7 @@ import {
   type BudgetResponse,
   type CharterResponse,
   type ClubFinancesResponse,
+  type ClubStaffResponse,
   type ManagerProfile,
   type PlayerCareersResponse,
   type Position,
@@ -18,6 +19,7 @@ import { ArticleCard } from "../components/ArticleCard";
 import { BudgetMeter } from "../components/BudgetMeter";
 import { ClubDebt } from "../components/ClubDebt";
 import { ClubFinances } from "../components/ClubFinances";
+import { ClubStaff } from "../components/ClubStaff";
 import { ClubDeals, TakeoverCard } from "../components/Consequences";
 import { DugoutTimeline } from "../components/Dugout";
 import { FollowButton } from "../components/FollowClub";
@@ -56,6 +58,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   const finances = await apiMaybe<ClubFinancesResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}/finances`);
   // Only model-founded clubs have a charter (#95); others get none, and the section doesn't render.
   const charter = await apiMaybe<CharterResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}/charter`);
+  const staff = await apiMaybe<ClubStaffResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}/staff`);
   const threads = await apiMaybe<StoryListResponse>(`/api/v1/stories?team=${encodeURIComponent(params.slug)}&limit=4`);
   return {
     ...detail,
@@ -64,6 +67,7 @@ export async function loader({ params }: Route.LoaderArgs) {
     finances,
     charter,
     threads: threads?.stories ?? [],
+    staff,
     news: news?.items ?? [],
     budget: budgetRow,
     dugout: dugout?.story ?? null,
@@ -208,6 +212,12 @@ export default function Team({ loaderData }: Route.ComponentProps) {
               <EmptyState title="No season yet">The manager's decisions appear here once the season starts.</EmptyState>
             )}
           </section>
+          {loaderData.staff && loaderData.staff.staff.length > 0 && (
+            <section aria-labelledby="around-the-manager" className="scroll-mt-24">
+              <SectionHeader id="around-the-manager" title="Around the manager" meta="Staff advice, not decisions" />
+              <ClubStaff data={loaderData.staff} />
+            </section>
+          )}
           <section aria-labelledby="results">
             <SectionHeader id="results" title="Results" />
             {results.length ? (

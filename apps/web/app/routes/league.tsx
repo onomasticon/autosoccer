@@ -1,24 +1,29 @@
-import type { LeagueDetailResponse } from "@autosoccer/contracts";
+import type { LeagueCastResponse, LeagueDetailResponse } from "@autosoccer/contracts";
 import { Link } from "react-router";
+import { LeagueOfficials } from "../components/ClubStaff";
 import { LeagueFounding } from "../components/LeagueFounding";
 import { RouteError } from "../components/RouteError";
 import { SectionHeader } from "../components/SectionHeader";
 import { EmptyState } from "../components/States";
-import { apiOr404 } from "../lib/api.server";
+import { apiMaybe, apiOr404 } from "../lib/api.server";
 import { seo } from "../lib/seo";
 import type { Route } from "./+types/league";
 import { SeasonCard } from "./history";
 import { leagueStatus } from "./leagues";
 
 export async function loader({ params }: Route.LoaderArgs) {
-  return apiOr404<LeagueDetailResponse>(`/api/v1/leagues/${encodeURIComponent(params.slug)}`);
+  const [detail, cast] = await Promise.all([
+    apiOr404<LeagueDetailResponse>(`/api/v1/leagues/${encodeURIComponent(params.slug)}`),
+    apiMaybe<LeagueCastResponse>(`/api/v1/leagues/${encodeURIComponent(params.slug)}/cast`),
+  ]);
+  return { ...detail, cast };
 }
 
 export const meta: Route.MetaFunction = ({ data }) =>
   seo(data?.league.name ?? "League", data ? `${data.league.name}: every season, champion and top scorer.` : "");
 
 export default function LeaguePage({ loaderData }: Route.ComponentProps) {
-  const { league, seasons, founding } = loaderData;
+  const { league, seasons, founding, cast } = loaderData;
   // Seasons come newest first; the inaugural season is the oldest.
   const first = seasons.at(-1);
   const latest = seasons[0];
@@ -61,6 +66,16 @@ export default function LeaguePage({ loaderData }: Route.ComponentProps) {
             <SeasonCard key={x.season.id} s={x} />
           ))}
         </ol>
+      )}
+      {cast && cast.officials.length > 0 && (
+        <section aria-labelledby="officials">
+          <SectionHeader
+            id="officials"
+            title="Officials and agents"
+            meta="The rules decide"
+          />
+          <LeagueOfficials data={cast} />
+        </section>
       )}
     </div>
   );
