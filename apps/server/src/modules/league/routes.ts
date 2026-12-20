@@ -231,7 +231,7 @@ export function leagueRoutes({ db }: { db: Db }) {
         {
           name: string;
           short_name: string;
-          reason: "founding" | "takeover" | "rebrand";
+          reason: "founding" | "takeover" | "rebrand" | "crest";
           memo: string;
           slug: string | null;
           season_name: string | null;

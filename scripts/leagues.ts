@@ -36,6 +36,9 @@
  *       # live calls, one per manager (up to 3 if a name is turned down). The dry run lists who'd be asked.
  *       # --again clears those models' chosen names first, so they choose again.
  *
+ *   bun run leagues refresh-crests --league founders [--models a,b] [--confirm founders]
+ *       # asks each founded club's manager once whether to adopt a catalogue motif crest from the
+ *       # league's next season, or keep its crest (league/crest-refresh.ts): one paid call per club
  *   bun run leagues rebrand --league founders --team <slug|model> --name "…" --short ABC [--city "…"] [--slug new-slug] [--glyph AB] --memo "…" [--amend-latest] [--confirm founders]
  *       # renames a club from the league's current season on (league/rebrand.ts): id, slug, squad and
  *       # records stay; the old name stays on past seasons. A new slug keeps the old one as a redirect.
@@ -75,6 +78,7 @@ import {
   reject,
   setReview,
 } from "../apps/server/src/modules/founding/review.ts";
+import { refreshCrests, refreshTargets } from "../apps/server/src/modules/league/crest-refresh.ts";
 import { divideSeason } from "../apps/server/src/modules/league/divisions.ts";
 import {
   apply,
@@ -304,6 +308,37 @@ try {
       `  ${r.applied ? "renamed" : "would rename"} ${r.from.name} (${r.from.shortName}, ${r.from.city}, /${r.from.slug}) as ${r.to.name} (${r.to.shortName}, crest ${r.to.glyph}, ${r.to.city}, /${r.to.slug}) from ${r.season}${r.amended ? " (amending this season's rename)" : ""}`,
     );
     if (!r.applied) console.log(`  dry run: re-run with --confirm ${slug} to apply`);
+  } else if (cmd === "refresh-crests") {
+    const slug = opt("league") ?? "";
+    const only = opt("models")?.split(",").filter(Boolean);
+    const { season, targets, played, done } = await refreshTargets(db, slug);
+    if (!season) throw new Error(`${slug} has no season to come or under way`);
+    const pending = targets.filter((c) => !only || only.includes(c.model) || only.includes(c.slug));
+    const live = config.LLM_PROVIDER !== "offline";
+    const missing = live ? missingKeys(pending.flatMap((c) => modelBySlug(c.model) ?? [])) : [];
+    console.log(`${slug}: a new crest would apply from ${season.name} (${season.slug})`);
+    for (const c of pending) console.log(`  ${c.name}: ${c.model}`);
+    if (played.length) console.log(`  already playing in ${season.name}, so not asked: ${played.join(", ")}`);
+    if (done.length) console.log(`  already asked: ${done.join(", ")}`);
+    console.log(
+      `  ${pending.length} club${pending.length === 1 ? "" : "s"} to ask${live ? "" : " (LLM_PROVIDER=offline: the stand-ins keep their crests)"}`,
+    );
+    for (const k of [...new Set(missing.map((m) => m.key))]) console.log(`  ✗ ${k} is not set`);
+    if (opt("confirm") !== slug) console.log(`  dry run: re-run with --confirm ${slug} to ask them`);
+    else {
+      if (missing.length) throw new Error(`refusing: ${missing.length} managers have no API key in this environment`);
+      const r = await refreshCrests(db, slug, managerLlmFor(config), only ? { only } : {});
+      for (const o of r.outcomes) {
+        for (const x of o.rejected) console.log(`  · ${o.team}: turned down (${x.reasons.join("; ")})`);
+        console.log(
+          o.kept === null
+            ? `  ✗ ${o.team}: no answer (${o.error ?? "every answer turned down"}); keeps its crest`
+            : o.kept
+              ? `  = ${o.team} keeps its crest (${o.model}) — ${o.why}`
+              : `  ✓ ${o.team}: ${o.crest!.motif}, ${o.crest!.composition} (${o.model}) — ${o.why}`,
+        );
+      }
+    }
   } else if (cmd === "backdate-renames") {
     const slug = opt("league") ?? "";
     const r = await backdateRenames(db, {

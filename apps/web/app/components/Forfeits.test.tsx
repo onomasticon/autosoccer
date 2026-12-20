@@ -89,4 +89,39 @@ describe("forfeits (insolvency/1)", () => {
     expect(el.textContent).toContain("Formerly Harbour City (renamed from Season 3).");
     expect(el.textContent).toContain("Taken over after withdrawing from Season 2");
   });
+
+  it("a new crest (crest-refresh/1) isn't a rename: it shows the season and the manager's reason", () => {
+    const founding = {
+      name: "Quenfourth Rovers",
+      shortName: "QFR",
+      fromSeason: null,
+      reason: "founding" as const,
+      memo: "",
+    };
+    const renamed = {
+      name: "Solmere 62",
+      shortName: "S62",
+      fromSeason: { slug: "fs-1", name: "Season 1" },
+      reason: "rebrand" as const,
+      memo: "Renamed by the league's owner.",
+    };
+    const crest = {
+      ...renamed,
+      fromSeason: { slug: "fs-3", name: "Season 3" },
+      reason: "crest" as const,
+      memo: "A lighthouse for a harbour club.",
+    };
+    renderIn(<FormerNames identities={[{ ...founding, name: "Solmere 62" }, crest]} />);
+    let el = screen.getByTestId("former-names");
+    expect(el.textContent).not.toContain("Formerly");
+    expect(screen.getByTestId("crest-refresh").textContent).toBe(
+      "New crest from Season 3, chosen by the manager: “A lighthouse for a harbour club.”",
+    );
+    cleanup();
+    renderIn(<FormerNames identities={[founding, renamed, crest]} />);
+    el = screen.getByTestId("former-names");
+    expect(el.textContent).toContain("Formerly Quenfourth Rovers (renamed from Season 1).");
+    expect(el.textContent).toContain("Renamed by the league's owner.");
+    expect(el.textContent).toContain("New crest from Season 3");
+  });
 });

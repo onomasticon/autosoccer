@@ -287,7 +287,7 @@ export const TeamDetailResponse = z.object({
   ),
   /** The league the current season belongs to, and whether this club plays in it (archived clubs don't). */
   inCurrentLeague: z.boolean().optional(),
-  /** Dated identities, oldest first: the founding name, then one per takeover. */
+  /** Dated identities, oldest first: the founding name, then one per takeover, rename or new crest. */
   identities: z
     .array(
       z.object({
@@ -295,7 +295,8 @@ export const TeamDetailResponse = z.object({
         shortName: z.string(),
         /** First season under this name (null: since the club was founded). */
         fromSeason: Season.pick({ slug: true, name: true }).nullable(),
-        reason: z.enum(["founding", "takeover", "rebrand"]),
+        /** crest: the same name with a new crest (crest-refresh/1). */
+        reason: z.enum(["founding", "takeover", "rebrand", "crest"]),
         memo: z.string(),
       }),
     )

@@ -97,7 +97,7 @@ export interface RoundResult {
   awaiting: string[];
 }
 
-const COMPOSITION_GUIDE = [
+export const COMPOSITION_GUIDE = [
   "monogram: the initials fill the crest (the default without a motif)",
   "emblem: the motif centred (the default with a motif)",
   "emblem-initials: the motif above the initials",
