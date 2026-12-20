@@ -18833,6 +18833,40 @@
                   ],
                   "additionalProperties": false
                 },
+                "audio": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "voice": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "type": "string"
+                        },
+                        "durationSec": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "voice",
+                        "model",
+                        "durationSec"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "story": {
                   "anyOf": [
                     {
@@ -18912,6 +18946,7 @@
                 "publishedAt",
                 "knowledgeAsOf",
                 "writer",
+                "audio",
                 "story",
                 "withdrawn"
               ],
@@ -19445,6 +19480,40 @@
                 ],
                 "additionalProperties": false
               },
+              "audio": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "voice": {
+                        "type": "string"
+                      },
+                      "model": {
+                        "type": "string"
+                      },
+                      "durationSec": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "voice",
+                      "model",
+                      "durationSec"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "story": {
                 "anyOf": [
                   {
@@ -19524,6 +19593,7 @@
               "publishedAt",
               "knowledgeAsOf",
               "writer",
+              "audio",
               "story",
               "withdrawn"
             ],
@@ -20777,6 +20847,40 @@
                           ],
                           "additionalProperties": false
                         },
+                        "audio": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                },
+                                "voice": {
+                                  "type": "string"
+                                },
+                                "model": {
+                                  "type": "string"
+                                },
+                                "durationSec": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "voice",
+                                "model",
+                                "durationSec"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "story": {
                           "anyOf": [
                             {
@@ -20856,6 +20960,7 @@
                         "publishedAt",
                         "knowledgeAsOf",
                         "writer",
+                        "audio",
                         "story",
                         "withdrawn"
                       ],
