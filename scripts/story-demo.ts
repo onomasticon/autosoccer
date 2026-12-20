@@ -8,6 +8,7 @@
  * Refuses to run against a database whose name doesn't contain "demo" or "test": never production.
  */
 import { createDb } from "@autosoccer/db";
+import { applySentiment } from "../apps/server/src/modules/social/consequences.ts";
 import { runScenario } from "../apps/server/src/modules/social/scenario.ts";
 
 const opt = (n: string, d: string) =>
@@ -26,6 +27,7 @@ try {
     recall: outcome === "return" ? [bench + 1] : [],
     rounds: bench + 1,
   });
+  console.log(`consequences: supporter sentiment from ${await applySentiment(db)} matches`);
   for (const s of r.rounds) {
     console.log(`\nRound ${s.round}: ${s.events.length} events, ${s.posts.length} posts`);
     for (const e of s.events) console.log(`  event  ${e.kind}: ${e.player} (${e.team})`);

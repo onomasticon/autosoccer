@@ -32,7 +32,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 export const meta: Route.MetaFunction = ({ data }) =>
   data ? seo(data.outlet.name, `${KIND_LABEL[data.outlet.kind]}: ${data.outlet.tagline}`) : seo("Outlet not found");
 
-export default function OutletPage({ loaderData: { outlet: o, members, posts } }: Route.ComponentProps) {
+export default function OutletPage({ loaderData: { outlet: o, members, posts, trackRecord } }: Route.ComponentProps) {
   const p = o.profile;
   return (
     <div className="space-y-8">
@@ -57,7 +57,30 @@ export default function OutletPage({ loaderData: { outlet: o, members, posts } }
             <dt className="text-muted-text">Credibility</dt>
             <dd className="tabular font-display text-2xl font-extrabold">{o.credibility}/100</dd>
           </div>
+          {trackRecord && trackRecord.right + trackRecord.wrong > 0 && (
+            <div data-testid="track-record">
+              <dt className="text-muted-text">Calls</dt>
+              <dd className="tabular font-display text-2xl font-extrabold">
+                {trackRecord.right} right · {trackRecord.wrong} wrong
+              </dd>
+            </div>
+          )}
         </dl>
+        {trackRecord && trackRecord.changes.length > 0 && (
+          <ul
+            className="space-y-0.5 text-xs text-muted-text"
+            data-testid="track-changes"
+            aria-label="What their calls changed"
+          >
+            {trackRecord.changes.map((c) => (
+              <li key={`${c.kind}-${c.at}`}>
+                A {c.outcome} call moved {c.kind === "reach" ? "followers" : "credibility"} from{" "}
+                {c.kind === "reach" ? formatReach(c.before) : c.before} to{" "}
+                {c.kind === "reach" ? formatReach(c.after) : c.after}
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="text-xs text-muted-text">
           A fictional outlet. Its audience and credibility start from the league's seed and only change through recorded
           events, such as calls that turn out right or wrong.

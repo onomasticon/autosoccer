@@ -70,8 +70,45 @@ export const OutletResponse = z.object({
   contract: z.literal(MEDIA_CONTRACT),
   outlet: OutletSummary.extend({ profile: OutletProfile }),
   members: z.array(OutletMember),
+  /** consequences/1: predictions settled by the record, and what they changed (bounded). */
+  trackRecord: z
+    .object({
+      right: z.number().int(),
+      wrong: z.number().int(),
+      changes: z.array(
+        z.object({
+          kind: z.enum(["credibility", "reach"]),
+          before: z.number(),
+          after: z.number(),
+          outcome: z.enum(["right", "wrong"]),
+          at: z.string(),
+        }),
+      ),
+    })
+    .optional(),
 });
 export type OutletResponse = z.infer<typeof OutletResponse>;
+
+/** consequences/1: how a club's supporters feel this season, from its results. */
+export const SupporterMoodResponse = z.object({
+  contract: z.literal(MEDIA_CONTRACT),
+  mood: z.enum(["delighted", "behind the team", "patient", "restless", "angry"]).nullable(),
+  value: z.number().int().nullable(),
+  basis: z.string().nullable(),
+  /** The latest moves, newest first: what each result did. */
+  history: z.array(
+    z.object({
+      round: z.number().int(),
+      result: z.string(),
+      score: z.string(),
+      before: z.number(),
+      after: z.number(),
+      /** Selection stories still unresolved going into the match (each costs a little sentiment). */
+      unresolvedStories: z.number().int(),
+    }),
+  ),
+});
+export type SupporterMoodResponse = z.infer<typeof SupporterMoodResponse>;
 
 export const VoicesResponse = z.object({
   contract: z.literal(MEDIA_CONTRACT),

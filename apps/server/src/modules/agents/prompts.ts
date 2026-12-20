@@ -130,6 +130,8 @@ export interface ManagerFacts {
     /** The season's insolvency rule: what happens when the club can't pay. */
     insolvencyRule?: string | null;
   } | null;
+  /** consequences/1: how the club's supporters feel, from its results this season (context only). */
+  supporters?: { mood: string; basis: string } | null;
 }
 
 export interface PostMatchFacts extends ManagerFacts {
@@ -198,7 +200,7 @@ ${f.squad.map(squadLine).join("\n")}
 
 ## Current setup
 Tactics: ${f.current.tactics ? describeTactics(f.current.tactics) : "league baseline"}
-Starters (slot order): ${f.current.starters.join(", ")}${financeFacts(f)}`;
+Starters (slot order): ${f.current.starters.join(", ")}${f.supporters ? `\n\n## Supporters\nThe club's supporters are ${f.supporters.mood} (from ${f.supporters.basis}). Context only: the decision is yours.` : ""}${financeFacts(f)}`;
 }
 
 /** The club's fictional treasury (credits, cr): cash, wages still due this season, headroom. */

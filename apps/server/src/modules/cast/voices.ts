@@ -2,14 +2,17 @@
  * The league's voices (media/1): outlets and the people behind them, for the directory and outlet
  * pages. Reads only; never calls a model.
  */
+
 import {
   MEDIA_CONTRACT,
   type OutletProfile,
   type OutletResponse,
   type OutletSummary,
+  type SupporterMoodResponse,
   type VoicesResponse,
 } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
+import { supporterMood } from "../social/consequences.ts";
 
 interface OutletRow {
   id: string;
@@ -85,7 +88,48 @@ export async function outlet(db: Db, slug: string): Promise<OutletResponse | nul
       title: m.title,
       note: m.former ? "A former player in the league, from the record." : null,
     })),
+    trackRecord: await trackRecord(db, o.id),
   };
+}
+
+async function trackRecord(db: Db, outletId: string) {
+  const [n] = await db<{ right: number; wrong: number }[]>`
+    select count(*) filter (where prediction->>'outcome' = 'right')::int as right,
+      count(*) filter (where prediction->>'outcome' = 'wrong')::int as wrong
+    from posts where outlet_id = ${outletId} and withdrawn_at is null`;
+  const changes = await db<
+    { kind: "credibility" | "reach"; before: number; after: number; outcome: "right" | "wrong"; at: Date }[]
+  >`
+    select kind, before::float as before, after::float as after, inputs->>'outcome' as outcome, created_at as at
+    from consequences where subject_id = ${outletId} and kind in ('credibility', 'reach')
+    order by created_at desc, kind limit 10`;
+  return { right: n!.right, wrong: n!.wrong, changes: changes.map((c) => ({ ...c, at: c.at.toISOString() })) };
+}
+
+/** consequences/1: a club's supporter mood this season and its latest moves. */
+export async function supporterMoodOf(db: Db, teamSlug: string) {
+  const [t] = await db<{ id: string; season_id: string | null }[]>`
+    select t.id, (select s.id from seasons s join season_teams st on st.season_id = s.id
+      where st.team_id = t.id order by s.created_at desc limit 1) as season_id
+    from teams t where t.slug = ${teamSlug}`;
+  if (!t) return null;
+  const m = t.season_id ? await supporterMood(db, t.id, t.season_id) : null;
+  const history = t.season_id
+    ? await db<
+        { round: number; result: string; score: string; before: number; after: number; unresolvedStories: number }[]
+      >`
+        select (inputs->>'round')::int as round, inputs->>'result' as result, inputs->>'score' as score,
+          before::int as before, after::int as after, coalesce((inputs->>'openStories')::int, 0) as "unresolvedStories"
+        from consequences where kind = 'sentiment' and subject_id = ${t.id} and season_id = ${t.season_id}
+        order by created_at desc, id desc limit 6`
+    : [];
+  return {
+    contract: MEDIA_CONTRACT,
+    mood: m?.mood ?? null,
+    value: m?.value ?? null,
+    basis: m?.basis ?? null,
+    history: [...history],
+  } as SupporterMoodResponse;
 }
 
 /** A club's own outlets (its fan channel and supporter groups). */

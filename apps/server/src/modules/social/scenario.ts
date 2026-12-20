@@ -90,7 +90,16 @@ export interface ScenarioResult {
 /** Plays `rounds` rounds of a fresh four-club season, running the story engine after each. */
 export async function runScenario(
   db: Db,
-  opts: { seed: number; team: string; bench: number[]; recall?: number[]; rounds: number; maxPosts?: number },
+  opts: {
+    seed: number;
+    team: string;
+    bench: number[];
+    recall?: number[];
+    rounds: number;
+    maxPosts?: number;
+    /** Runs before the story engine processes a round (e.g. to set up a former player). */
+    beforeStories?: (round: number, seasonId: string) => Promise<void>;
+  },
 ): Promise<ScenarioResult> {
   await seedTeams(db);
   const { seasonId } = await createSeason(db, {
@@ -131,6 +140,7 @@ export async function runScenario(
     while (r?.round && processed < r.round && processed < opts.rounds) {
       processed++;
       await settlePredictions(db);
+      await opts.beforeStories?.(processed, seasonId);
       summaries.push(await processRound(db, seasonId, processed, { maxPosts: opts.maxPosts }));
     }
   }

@@ -8,6 +8,7 @@ import {
   PostResponse,
   StoryListResponse,
   StoryResponse,
+  SupporterMoodResponse,
   VoicesResponse,
 } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
@@ -16,7 +17,7 @@ import { contractJson, notFound } from "../http.ts";
 import { listResponse, post, posts, stories, story } from "../social/read.ts";
 import { personProfile } from "./read.ts";
 import { clubStaff, leagueCast } from "./staff.ts";
-import { outlet, voices } from "./voices.ts";
+import { outlet, supporterMoodOf, voices } from "./voices.ts";
 
 const SLUG = /^[a-z0-9-]{1,80}$/;
 
@@ -75,6 +76,14 @@ export function castRoutes({ db }: { db: Db }) {
     const l = await leagueCast(db, slug);
     if (!l) return notFound(c, "League");
     return contractJson(c, LeagueCastResponse, l);
+  });
+  // consequences/1: how a club's supporters feel, from its results.
+  r.get("/teams/:slug/supporters", async (c) => {
+    const slug = c.req.param("slug");
+    if (!SLUG.test(slug)) return notFound(c, "Team");
+    const m = await supporterMoodOf(db, slug);
+    if (!m) return notFound(c, "Team");
+    return contractJson(c, SupporterMoodResponse, m);
   });
   // Developing stories (story/1): ?team= or ?season= narrows them.
   r.get("/stories", async (c) => {
