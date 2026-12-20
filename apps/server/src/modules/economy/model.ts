@@ -185,12 +185,14 @@ export interface MatchModel {
 }
 
 /**
- * Calibrated against the real simulator (docs/platform/economy-surrogate.md): about 3 goals a match
- * and no home advantage (the simulator has none). The strength slope can't be identified from
- * evenly matched squads, so it stays an explicit assumption: 0.06 per rating point, about +6% goals
- * per point of difference in the starting sevens' mean.
+ * Calibrated against the real simulator on controller 3.1, whose keepers defend shots from any
+ * distance (docs/platform/economy-surrogate.md): about 1.2 goals a match (0.6 per side; production
+ * since 3.1 has run a little higher, 1.4) and no home advantage (an away lean in the six-season run
+ * is under two standard errors). The strength slope can't be identified from evenly matched squads,
+ * so it stays an explicit assumption: 0.06 per rating point, about +6% goals per point of
+ * difference in the starting sevens' mean.
  */
-export const DEFAULT_MATCH: MatchModel = { goalsPerSide: 1.5, strengthSlope: 0.06, homeAdvantage: 0 };
+export const DEFAULT_MATCH: MatchModel = { goalsPerSide: 0.6, strengthSlope: 0.06, homeAdvantage: 0 };
 
 export interface Scenario {
   name: string;
