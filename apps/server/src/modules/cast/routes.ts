@@ -1,7 +1,8 @@
-import { OutletResponse, PersonProfile, VoicesResponse } from "@autosoccer/contracts";
+import { OutletResponse, PersonProfile, PostListResponse, PostResponse, VoicesResponse } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { Hono } from "hono";
 import { contractJson, notFound } from "../http.ts";
+import { listResponse, post, posts } from "../social/read.ts";
 import { personProfile } from "./read.ts";
 import { outlet, voices } from "./voices.ts";
 
@@ -24,6 +25,29 @@ export function castRoutes({ db }: { db: Db }) {
     const o = await outlet(db, slug);
     if (!o) return notFound(c, "Outlet");
     return contractJson(c, OutletResponse, o);
+  });
+  // Posts (social/1): ?outlet=, ?person= or ?fixture= narrows the feed.
+  r.get("/posts", async (c) => {
+    const q = (k: string) => c.req.query(k);
+    const slug = (k: string) => (q(k) && SLUG.test(q(k)!) ? q(k)! : null);
+    const fixture = q("fixture");
+    if (fixture && !/^[0-9a-f-]{36}$/.test(fixture)) return notFound(c, "Fixture");
+    const filter = slug("outlet")
+      ? { outletSlug: slug("outlet")! }
+      : slug("person")
+        ? { personSlug: slug("person")! }
+        : fixture
+          ? { fixtureId: fixture }
+          : { feed: true as const };
+    const limit = Number(q("limit") ?? 30) || 30;
+    return contractJson(c, PostListResponse, listResponse(await posts(db, filter, limit)));
+  });
+  r.get("/posts/:slug", async (c) => {
+    const slug = c.req.param("slug");
+    if (!SLUG.test(slug)) return notFound(c, "Post");
+    const p = await post(db, slug);
+    if (!p) return notFound(c, "Post");
+    return contractJson(c, PostResponse, { contract: "social/1", post: p });
   });
   return r;
 }

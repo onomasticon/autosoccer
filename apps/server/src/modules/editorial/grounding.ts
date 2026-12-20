@@ -42,7 +42,7 @@ const HEDGE = /\b(?:predict(?:ion|s|ed)?|could|might|may|if|expect(?:s|ed)?|like
  * or "2–1–1" typed with dashes) or a hyphenated pair followed by "formation/shape/system/setup".
  * A two-part pair written with an en dash ("2–1") is always a score and always checked.
  */
-function isFormation(text: string, index: number, token: string): boolean {
+export function isFormation(text: string, index: number, token: string): boolean {
   const before = text.slice(Math.max(0, index - 2), index);
   const after = text.slice(index + token.length, index + token.length + 16);
   if (/\d[–—-]$/.test(before) || /^[–—-]\d/.test(after)) return true;

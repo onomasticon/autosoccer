@@ -1,11 +1,12 @@
-import type { OutletResponse } from "@autosoccer/contracts";
+import type { OutletResponse, PostListResponse } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { formatReach, KIND_LABEL, KindTag } from "../components/Outlets";
+import { PostCard } from "../components/PostCard";
 import { RouteError } from "../components/RouteError";
 import { SectionHeader } from "../components/SectionHeader";
 import { EmptyState } from "../components/States";
 import { TeamBadge } from "../components/TeamBadge";
-import { apiOr404 } from "../lib/api.server";
+import { apiMaybe, apiOr404 } from "../lib/api.server";
 import { seo } from "../lib/seo";
 import type { Route } from "./+types/outlet";
 
@@ -20,13 +21,17 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 export async function loader({ params }: Route.LoaderArgs) {
-  return apiOr404<OutletResponse>(`/api/v1/voices/${encodeURIComponent(params.slug)}`);
+  const [o, list] = await Promise.all([
+    apiOr404<OutletResponse>(`/api/v1/voices/${encodeURIComponent(params.slug)}`),
+    apiMaybe<PostListResponse>(`/api/v1/posts?outlet=${encodeURIComponent(params.slug)}&limit=50`),
+  ]);
+  return { ...o, posts: list?.posts ?? [] };
 }
 
 export const meta: Route.MetaFunction = ({ data }) =>
   data ? seo(data.outlet.name, `${KIND_LABEL[data.outlet.kind]}: ${data.outlet.tagline}`) : seo("Outlet not found");
 
-export default function OutletPage({ loaderData: { outlet: o, members } }: Route.ComponentProps) {
+export default function OutletPage({ loaderData: { outlet: o, members, posts } }: Route.ComponentProps) {
   const p = o.profile;
   return (
     <div className="space-y-8">
@@ -79,10 +84,18 @@ export default function OutletPage({ loaderData: { outlet: o, members } }: Route
           </section>
           <section aria-labelledby="archive">
             <SectionHeader id="archive" title="Archive" />
-            <EmptyState title="Nothing published yet">
-              {o.name} hasn't published anything yet. Everything they post will stay here, including takes they later
-              walk back.
-            </EmptyState>
+            {posts.length ? (
+              <div className="space-y-4" data-testid="outlet-archive">
+                {posts.map((p) => (
+                  <PostCard key={p.slug} post={p} />
+                ))}
+              </div>
+            ) : (
+              <EmptyState title="Nothing published yet">
+                {o.name} hasn't published anything yet. Everything they post will stay here, including takes they later
+                walk back.
+              </EmptyState>
+            )}
           </section>
         </div>
         <aside className="space-y-8 lg:col-span-5" aria-label={`${o.name}: people`}>

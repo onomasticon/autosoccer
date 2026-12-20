@@ -24,6 +24,7 @@ import { ClubFinancesResponse } from "./finance.ts";
 import { CharterResponse, LeagueFounding } from "./founding.ts";
 import { Match, OfficialEvent, TeamMatchStats } from "./match.ts";
 import { OutletResponse, OutletSummary, VoicesResponse } from "./media.ts";
+import { PostListResponse, PostResponse } from "./social.ts";
 import { PlayerListResponse, PlayerProfileResponse, SpotlightResponse } from "./spotlight.ts";
 import { FixtureStory } from "./story.ts";
 import { TransferWindowKind, TransferWindowResponse } from "./transfers.ts";
@@ -571,6 +572,23 @@ export const ROUTES: RouteDef[] = [
     params: { outlet: Slug },
     response: OutletResponse,
     responseName: "OutletResponse",
+  },
+  {
+    method: "get",
+    path: "/posts",
+    operationId: "listPosts",
+    summary: "Posts by the league's voices, newest first; ?outlet=, ?person= or ?fixture= narrows them (social/1)",
+    response: PostListResponse,
+    responseName: "PostListResponse",
+  },
+  {
+    method: "get",
+    path: "/posts/{post}",
+    operationId: "getPost",
+    summary: "A post, its citations, its prediction and any revisits (social/1)",
+    params: { post: Slug },
+    response: PostResponse,
+    responseName: "PostResponse",
   },
   {
     method: "get",
