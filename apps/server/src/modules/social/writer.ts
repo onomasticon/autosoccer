@@ -16,7 +16,15 @@ export type Role =
   | "revisit-right" // the fan channel, when the player is back (and maybe scores)
   | "revisit-wrong" // the fan channel walks back a prediction the record proved wrong
   | "round-thread" // the watchalong's routine round thread
-  | "pundit"; // a former player of the club, on the league's podcast
+  | "pundit" // a former player of the club, on the league's podcast
+  // Club news (story/1 club-news.ts): what happened off the pitch since the last round.
+  | "insider" // the transfer insider on a completed move
+  | "signing" // the buying club's fan channel welcomes a signing
+  | "finance-watch" // the finance creator on a loan or an administration
+  | "worry" // the club's patient supporter group on its finances
+  // Off-day creator stories (story/1 offday.ts), on days without a round.
+  | "prospect" // the tactics creator profiles a young player
+  | "retrospective"; // the podcast looks back at a call the record proved wrong
 
 export interface WriteSpec {
   role: Role;
@@ -43,6 +51,9 @@ export interface WriteSpec {
     scores?: Fact[];
     /** A pundit's time at the club, from registrations. */
     career?: Fact;
+    /** Club news and off-day stories: the event on record, and any supporting facts. */
+    event?: Fact;
+    extra?: Fact[];
   };
 }
 
@@ -169,6 +180,89 @@ export function offlineDraft(s: WriteSpec): PostDraft {
           ...cite(s.facts.score, "The result"),
           ...cite(s.facts.lineup, `${s.player} wasn't in the starting side`),
         ],
+      };
+    }
+    case "insider": {
+      const ev = s.facts.event!;
+      return {
+        title: v([
+          `Done deal: ${s.player} to ${s.team}`,
+          `Confirmed: ${s.player} joins ${s.team}`,
+          `${s.player} has moved`,
+        ]),
+        body: [
+          `${ev.statement}.`,
+          v([
+            "That's the part on record. The rest is what both clubs do with it, and we'll find out on the pitch.",
+            "You heard the chatter. This is the bit that's signed.",
+            "No sources needed for this one: it's on the record.",
+          ]),
+        ].join("\n\n"),
+        citations: cite(ev, "The move, on record"),
+      };
+    }
+    case "signing": {
+      const ev = s.facts.event!;
+      return {
+        title: v([`Welcome to ${s.team}, ${s.player}`, `${surname(s.player)} is one of ours now`]),
+        body: [
+          `${ev.statement}.`,
+          v([
+            `I'll judge ${surname(s.player)} on the pitch like everyone else, but I like it.`,
+            `New faces bring new hope. Let's see what ${surname(s.player)} can do in our colours.`,
+          ]),
+        ].join("\n\n"),
+        citations: cite(ev, "The signing"),
+      };
+    }
+    case "finance-watch": {
+      const ev = s.facts.event!;
+      return {
+        title: v([`Follow the money: ${s.team}`, `${s.team}'s books just changed`]),
+        body: [
+          `${ev.statement}.`,
+          v([
+            "That doesn't decide a season on its own, but it does narrow the options. The league's rules will set what comes next.",
+            "I'll keep an eye on what it means for the wage bill and the next window. The rules, not rumours, decide the rest.",
+          ]),
+        ].join("\n\n"),
+        citations: cite(ev, "On record"),
+      };
+    }
+    case "worry": {
+      const ev = s.facts.event!;
+      return {
+        title: v(["We stand by the club", "Our club needs us now"]),
+        body: [
+          `${ev.statement}.`,
+          `${s.outletName} won't add to the noise. We'll be there next match, as we always are, and we ask everyone who cares about this club to do the same.`,
+        ].join("\n\n"),
+        citations: cite(ev, "On record"),
+      };
+    }
+    case "prospect": {
+      const ev = s.facts.event!;
+      return {
+        title: v([`One to watch: ${s.player}`, `Prospect watch: ${s.player}`]),
+        body: [
+          `${ev.statement}.`,
+          v([
+            "Young players don't follow straight lines, so I won't promise anything. But the minutes say the manager trusts them.",
+            `Keep an eye on ${surname(s.player)}. It's early, and that's exactly why it's interesting.`,
+          ]),
+        ].join("\n\n"),
+        citations: cite(ev, "Their season so far"),
+      };
+    }
+    case "retrospective": {
+      const ev = s.facts.event!;
+      return {
+        title: v(["The call that didn't land", "Looking back: a prediction the record answered"]),
+        body: [
+          `${ev.statement}.`,
+          "Everyone gets calls wrong. The useful bit is saying so out loud, and the original post is still up for anyone who wants to check.",
+        ].join("\n\n"),
+        citations: cite(ev, "The call and how it turned out"),
       };
     }
     case "round-thread": {
