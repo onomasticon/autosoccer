@@ -50,8 +50,9 @@ export default function PostPage({ loaderData: { post: p } }: Route.ComponentPro
       </section>
       <p className="text-xs text-muted-text">
         {p.outlet.name} is a fictional voice. This post was written by{" "}
-        {p.writer.kind === "model" ? `an AI model (${p.writer.model})` : "the league's offline template writer"} from
-        the official record up to {formatDate(p.knowledgeAsOf)}, and is never edited after publishing.
+        {p.writer.kind === "model" ? `an AI model (${p.writer.model})` : "the league's offline template writer"}
+        {p.audio ? `, read aloud by an AI voice (${p.audio.model}, checked against its transcript),` : ""} from the
+        official record up to {formatDate(p.knowledgeAsOf)}, and is never edited after publishing.
       </p>
     </div>
   );

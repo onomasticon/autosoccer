@@ -88,7 +88,7 @@ export function createApp({ db, store, log = silentLogger, opsToken }: AppDeps) 
   api.route("/", dugoutRoutes({ db }));
   api.route("/", storyRoutes({ db }));
   api.route("/", spotlightRoutes({ db }));
-  api.route("/", castRoutes({ db }));
+  api.route("/", castRoutes({ db, store }));
   api.route("/", financeRoutes({ db }));
   api.route("/", marketRoutes({ db }));
   api.route("/", transferRoutes({ db }));

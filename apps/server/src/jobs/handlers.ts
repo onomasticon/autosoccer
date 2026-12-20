@@ -14,6 +14,7 @@ import { type EditorialGate, editorialGate, ledgerGate } from "../modules/ledger
 import { MATCH_JOB, matchJobHandler } from "../modules/matches/service.ts";
 import { storiesJobHandler } from "../modules/social/engine.ts";
 import { offlineWriter, STORIES_ROUND_JOB, type StoryWriter } from "../modules/social/model-writer.ts";
+import { SPEECH_JOB, type SpeechDeps, speechJobHandler } from "../modules/social/speech.ts";
 import { transferJobHandlers } from "../modules/transfers/window.ts";
 import type { JobHandler } from "./worker.ts";
 
@@ -35,12 +36,15 @@ export interface PlatformDeps {
   halfDurationSec?: number;
   /** Writes the voices' posts (story/1); the templates by default. */
   storyWriter?: StoryWriter;
+  /** Reads podcast and watchalong posts aloud (speech/1); off without it. */
+  speech?: SpeechDeps | null;
 }
 
 export function buildHandlers(d: PlatformDeps): Record<string, JobHandler> {
   return {
     // The voices' posts for a finished round (story/1), enqueued by the scheduler.
     [STORIES_ROUND_JOB]: storiesJobHandler({ db: d.db, writer: d.storyWriter ?? offlineWriter }),
+    [SPEECH_JOB]: speechJobHandler(d.speech ?? null),
     [MATCH_JOB]: matchJobHandler({
       db: d.db,
       store: d.store,

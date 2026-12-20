@@ -99,6 +99,15 @@ export function PostCard({
           Withdrawn by the league on {formatDate(p.withdrawn.at)}: {p.withdrawn.reason} The post is kept here unchanged.
         </p>
       )}
+      {p.audio && !p.withdrawn && (
+        <figure className="space-y-1" data-testid="post-audio">
+          {/* biome-ignore lint/a11y/useMediaCaption: the post's text below is the transcript */}
+          <audio controls preload="none" src={p.audio.url} className="w-full" aria-label={`Listen: ${p.title}`} />
+          <figcaption className="text-xs text-muted-text">
+            Listen ({formatDuration(p.audio.durationSec)}) · an AI voice reading this post, word for word
+          </figcaption>
+        </figure>
+      )}
       <p className={`whitespace-pre-line text-sm ${p.withdrawn ? "text-muted-text" : ""}`}>
         {compact ? p.body.split("\n\n")[0] : p.body}
       </p>
@@ -135,3 +144,5 @@ export function PostCard({
     </article>
   );
 }
+
+const formatDuration = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;

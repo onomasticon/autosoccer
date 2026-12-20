@@ -50,6 +50,7 @@ Key settings (see `.env.example`):
 | `LLM_PROVIDER` | `anthropic` if `ANTHROPIC_API_KEY` set, else `offline` | Managers and journalists. `offline` is the labelled deterministic stand-in. |
 | `MANAGER_MODEL`, `EDITORIAL_MODEL` | `claude-opus-5-5` | Priced in `modules/agents/pricing.ts`. |
 | `STORY_WRITER` | `openai` if `OPENAI_API_KEY` set, else `offline` | Who writes the voices' posts. `openai` is GPT-6.3, metered against the season's stories account (one club's budget). The templates are the fallback. |
+| `STORY_SPEECH` | `on` if `OPENAI_API_KEY` set, else `off` | Read podcast and watchalong posts aloud (gpt-audio-1.5), metered against the stories account. |
 | `SCHEDULER_ENABLED` | `true` | Set `false` on workers that should only run jobs. |
 | `SCHEDULE_RESPECT_KICKOFF` | `true` | `false` plays rounds back to back (demos). |
 | `SEASON_ROUND_MINUTES` | `240` | Pace of rolled-over seasons: minutes between rounds, and from the end of one season to round 1 of the next. 240 gives one season per day (a 4-hour break, then six rounds 4 hours apart). Seasons already scheduled keep their calendar; use `ops reschedule` to move one. |

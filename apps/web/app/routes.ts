@@ -14,6 +14,7 @@ export default [
   route("voices", "routes/voices.tsx"),
   route("voices/:slug", "routes/outlet.tsx"),
   route("posts/:slug", "routes/post.tsx"),
+  route("posts/:slug/audio.mp3", "routes/post-audio.ts"),
   route("stories/:slug", "routes/story.tsx"),
   route("feed", "routes/feed.tsx"),
   route("matches/:id", "routes/match.tsx"),
