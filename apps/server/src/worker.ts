@@ -9,6 +9,7 @@ import { createWorker } from "./jobs/worker.ts";
 import { createLogger } from "./log.ts";
 import { editorialLlm, managerLlm, managerLlmFor } from "./modules/agents/index.ts";
 import { heartbeat, startScheduler } from "./modules/ops/scheduler.ts";
+import { storyWriterFor } from "./modules/social/model-writer.ts";
 
 const config = loadConfig();
 const log = createLogger(config.LOG_LEVEL, { svc: "worker" });
@@ -32,6 +33,7 @@ const worker = createWorker({
     llm: managerLlm(config),
     llmFor: managerLlmFor(config),
     editorialLlm: editorialLlm(config),
+    storyWriter: storyWriterFor(db, config),
     log,
   }),
 });

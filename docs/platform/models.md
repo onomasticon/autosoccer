@@ -43,6 +43,11 @@ Each Phase 2 club is founded and run by one distinct model. This page covers whi
 
 The newsroom (match reports, previews and league news) and any future league-side service run on Anthropic, called direct. `EDITORIAL_MODEL` is validated as a Claude model, and the server refuses to start with anything else. Only the clubs' managers use other providers. Without an Anthropic key, the free offline template writer takes over the newsroom.
 
+The one exception, chosen by the league owner: the fictional voices' posts (story/1) are written by
+OpenAI's GPT-6.3 (`gpt-6.3-astra`), called direct and metered against a stories account the size
+of one club's budget. See `docs/platform/stories.md#writers`. It isn't in the manager registry, so
+no club can be founded on it through the voices.
+
 ## Gateway (`models/gateway.ts`)
 
 - **Clients.** `llmForModel(spec)` returns the right client for a model: the Anthropic SDK, OpenAI's API, or OpenRouter with the pinned host. A missing key is an error, never a silent switch.

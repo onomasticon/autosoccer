@@ -19,6 +19,7 @@ import { seedJournalists } from "../editorial/service.ts";
 import { SEED_TEAMS } from "../league/seed-data.ts";
 import { advanceSeason, createSeason, seedTeams } from "../league/service.ts";
 import { processRound, type RoundSummary } from "./engine.ts";
+import type { StoryWriter } from "./model-writer.ts";
 import { settlePredictions } from "./publish.ts";
 
 const MODEL = "claude-opus-5-5";
@@ -97,6 +98,8 @@ export async function runScenario(
     recall?: number[];
     rounds: number;
     maxPosts?: number;
+    /** Who writes the posts (default: the templates). */
+    writer?: StoryWriter;
     /** Runs before the story engine processes a round (e.g. to set up a former player). */
     beforeStories?: (round: number, seasonId: string) => Promise<void>;
   },
@@ -141,7 +144,7 @@ export async function runScenario(
       processed++;
       await settlePredictions(db);
       await opts.beforeStories?.(processed, seasonId);
-      summaries.push(await processRound(db, seasonId, processed, { maxPosts: opts.maxPosts }));
+      summaries.push(await processRound(db, seasonId, processed, { maxPosts: opts.maxPosts, writer: opts.writer }));
     }
   }
   await settlePredictions(db);

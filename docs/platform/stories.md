@@ -47,10 +47,31 @@ on record, and the tests fail if a post explains a selection (injury, discipline
 
 ## Writers
 
-The offline template writer (`social/writer.ts`) is the only writer in this version: deterministic
-words chosen by a hash of the dedupe key, every factual sentence restating a cited fact. It costs
-nothing and makes no model calls. A model writer can slot in behind `offlineDraft` later, within the
-editorial ledger and its caps, with the offline draft as its fallback.
+Posts are written by **GPT-6.3** (`gpt-6.3-astra`, OpenAI, called direct) in each voice's own words.
+The model gets the outlet's brief (format, motive, stance), its host's voice, the facts it may
+cite, the template writer's outline, and the voice's latest five posts, so it doesn't repeat itself.
+
+- **The same checks as the templates** (`social/validate.ts`), plus two for model drafts
+  (`modelProblems`):
+  - every number, in digits or words (two to twenty), must appear in the facts;
+  - no gendered pronouns, because nothing on record says how anyone identifies.
+  A rejected draft gets one repair turn with the problems listed.
+- **Budget:** each season has a `stories` ledger account, granted the same as one club
+  (`budget_per_team_micro_usd`). Every call reserves its worst case first and is charged what it
+  cost. Club accounts are never touched.
+- **Fallback:** if the account can't cover a call, the provider fails, or the draft still fails the
+  checks, the template writer (`social/writer.ts`) writes the post. The post's `writer` field
+  records which one wrote it, and pages disclose it.
+- **Retries:** each post is one `agent_runs` row (`agent_kind 'story'`). A retried job reuses a
+  succeeded draft, and doesn't call again after a failure.
+- **Where it runs:** only in the worker. The scheduler enqueues `stories.round` for each finished
+  round, and no page render makes a call.
+- **Configuration:** `STORY_WRITER=openai|offline`, defaulting to `openai` when `OPENAI_API_KEY` is set.
+- **Cost:** about 3.4 cents a post (9 posts for $0.31 in the demo run). That's roughly $4 a season
+  at 7 posts a round, well inside one club's $10.
+
+`bun run story:demo -- --outcome return --writer openai` writes the demo with the model
+(`with-openai-token`). Without `--writer`, the templates write it.
 
 ## Reproducing the two-match story
 
