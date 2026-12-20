@@ -1,5 +1,7 @@
 import {
+  ClubStaffResponse,
   DEVELOPING_STORY_CONTRACT,
+  LeagueCastResponse,
   OutletResponse,
   PersonProfile,
   PostListResponse,
@@ -13,6 +15,7 @@ import { Hono } from "hono";
 import { contractJson, notFound } from "../http.ts";
 import { listResponse, post, posts, stories, story } from "../social/read.ts";
 import { personProfile } from "./read.ts";
+import { clubStaff, leagueCast } from "./staff.ts";
 import { outlet, voices } from "./voices.ts";
 
 const SLUG = /^[a-z0-9-]{1,80}$/;
@@ -57,6 +60,21 @@ export function castRoutes({ db }: { db: Db }) {
     const p = await post(db, slug);
     if (!p) return notFound(c, "Post");
     return contractJson(c, PostResponse, { contract: "social/1", post: p });
+  });
+  // The people around a club (cast/1 staff): advice from the record; the AI manager decides.
+  r.get("/teams/:slug/staff", async (c) => {
+    const slug = c.req.param("slug");
+    if (!SLUG.test(slug)) return notFound(c, "Team");
+    const s = await clubStaff(db, slug);
+    if (!s) return notFound(c, "Team");
+    return contractJson(c, ClubStaffResponse, s);
+  });
+  r.get("/leagues/:slug/cast", async (c) => {
+    const slug = c.req.param("slug");
+    if (!SLUG.test(slug)) return notFound(c, "League");
+    const l = await leagueCast(db, slug);
+    if (!l) return notFound(c, "League");
+    return contractJson(c, LeagueCastResponse, l);
   });
   // Developing stories (story/1): ?team= or ?season= narrows them.
   r.get("/stories", async (c) => {

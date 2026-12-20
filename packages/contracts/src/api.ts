@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import { PlayerCareersResponse } from "./careers.ts";
-import { PersonProfile } from "./cast.ts";
+import { ClubStaffResponse, LeagueCastResponse, PersonProfile } from "./cast.ts";
 import { ErrorEnvelope, Id, MicroUsd, Slug } from "./common.ts";
 import { DealView, TakeoverView } from "./deals.ts";
 import {
@@ -589,6 +589,25 @@ export const ROUTES: RouteDef[] = [
     params: { post: Slug },
     response: PostResponse,
     responseName: "PostResponse",
+  },
+  {
+    method: "get",
+    path: "/teams/{team}/staff",
+    operationId: "getClubStaff",
+    summary:
+      "The people around a club: staff, captain and their advice from the record; the AI manager decides (cast/1)",
+    params: { team: Slug },
+    response: ClubStaffResponse,
+    responseName: "ClubStaffResponse",
+  },
+  {
+    method: "get",
+    path: "/leagues/{league}/cast",
+    operationId: "getLeagueCast",
+    summary: "A league's officials and agents, with what each is responsible for (cast/1)",
+    params: { league: Slug },
+    response: LeagueCastResponse,
+    responseName: "LeagueCastResponse",
   },
   {
     method: "get",

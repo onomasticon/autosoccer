@@ -85,6 +85,10 @@ function roleLine(r: PersonRole): string {
     return `${title}, ${r.link.outlet.name}${r.role === "supporter" && r.team ? ` (${r.team.name} supporters)` : ""}`;
   }
   if (r.role === "journalist") return "Journalist, the league's newsroom";
+  if (r.title && r.role !== "player" && r.role !== "manager") {
+    const where = r.team ? `, ${r.team.name}` : "";
+    return `${r.role === "agent" ? `Agent, ${r.title}` : r.title}${where}${r.role === "captain" && r.from ? ` (${r.from.name})` : ""}`;
+  }
   const what = r.role === "player" ? "Player" : "Manager";
   const span = r.from
     ? r.current

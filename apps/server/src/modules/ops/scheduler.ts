@@ -12,6 +12,7 @@ import type { Db } from "@autosoccer/db";
 import type { Logger } from "../../log.ts";
 import { managerRoundHook } from "../agents/service.ts";
 import { syncMedia } from "../cast/media.ts";
+import { syncStaff } from "../cast/staff.ts";
 import { syncCast } from "../cast/sync.ts";
 import { tickMarketWindows } from "../contracts/scheduler.ts";
 import { enqueueNews } from "../editorial/news.ts";
@@ -106,6 +107,7 @@ export async function schedulerTick(db: Db, opts: TickOptions): Promise<TickResu
       // cast/1: a person for every new player and manager (idempotent, additive).
       await syncCast(db)
         .then(() => syncMedia(db))
+        .then(() => syncStaff(db))
         .then(() => settlePredictions(db))
         .catch((e: Error) => opts.log?.error("cast sync failed; retrying next tick", { error: e.message }));
       // story/1: developing stories from the latest completed round (never touches matches).

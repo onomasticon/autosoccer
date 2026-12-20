@@ -100,6 +100,33 @@ the last 24 hours, makes no model calls, and logs and retries next tick if anyth
   stories about the player.
 - Every post card links to its story; the story page links to the match records and the people.
 
+## The people around clubs and leagues (cast/1 staff)
+
+`syncStaff` runs each tick after media sync (and in `bun run cast sync`). It is idempotent.
+
+- **Club staff:** owner, sporting director, assistant coach, chief scout and academy director. They
+  are fictional people seeded once per club.
+- **Captain:** a real roster player, the club's current player with the most league starts, picked
+  once per club and season. A captain who leaves the club or retires hands the armband on at the
+  next sync.
+- **League officials:** a commissioner, a three-referee panel, a disciplinary officer, a finance
+  officer and a players' representative, plus three agencies.
+  - Every current player is represented by one agent, picked from the player's id.
+  - The referee panel reviews records. The simulator applies the laws of the game, so no referee
+    decides a match.
+- **Briefs:** every role has a responsibility, an access (what it can see) and an incentive (what
+  it wants). These are listed in `BRIEFS` in `cast/staff.ts`.
+- **Advice:** `GET /api/v1/teams/{team}/staff` returns each staff member's advice for the next
+  decision, read from the record. The club page shows it under "Around the manager".
+  - The owner reads the table, with ties shown as "joint".
+  - The director reads the season's scorers and the last team sheet.
+  - The assistant reads the last match.
+  - The scout reads other clubs' scorers.
+  - The academy director reads graduates' starts.
+  - The advice can pull against the manager's choices. It is never passed to the model: the AI
+    manager decides.
+- **League page:** `GET /api/v1/leagues/{league}/cast` returns the officials and agents, which the
+  league page lists.
 ## Withdrawing a story (recovery)
 
 If the engine publishes coverage from a misread of the record, the story is withdrawn rather than

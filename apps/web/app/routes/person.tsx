@@ -30,7 +30,15 @@ export default function PersonPage({ loaderData: p }: Route.ComponentProps) {
     <div className="space-y-8">
       <header className="card-surface p-6 sm:p-8" data-testid="person-header">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet">
-          {p.kind === "ai" ? "AI manager" : now ? (now.role === "player" ? "Player" : now.role) : "Former player"}
+          {p.kind === "ai"
+            ? "AI manager"
+            : now
+              ? now.role === "player"
+                ? "Player"
+                : now.role === "agent"
+                  ? "Agent"
+                  : (now.title ?? now.role)
+              : "Former player"}
         </p>
         <h1 className="font-display text-5xl font-extrabold uppercase italic leading-none">{p.name}</h1>
         <div className="mt-3">

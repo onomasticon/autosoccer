@@ -58,7 +58,21 @@ export const Persona = z.object({
 });
 export type Persona = z.infer<typeof Persona>;
 
-export const ROLES = ["player", "manager", "journalist", "creator", "supporter"] as const;
+export const ROLES = [
+  "player",
+  "manager",
+  "journalist",
+  "creator",
+  "supporter",
+  "owner",
+  "director",
+  "assistant",
+  "scout",
+  "academy",
+  "captain",
+  "agent",
+  "official",
+] as const;
 export const Role = z.enum(ROLES);
 export type Role = z.infer<typeof Role>;
 
@@ -84,11 +98,12 @@ export const PersonRole = z.object({
     teamSlug: z.string().optional(),
     outlet: z.object({ slug: z.string(), name: z.string() }).optional(),
     journalistSlug: z.string().optional(),
+    leagueSlug: z.string().optional(),
   }),
 });
 export type PersonRole = z.infer<typeof PersonRole>;
 
-export const RELATIONSHIP_KINDS = ["same-hometown", "teammate"] as const;
+export const RELATIONSHIP_KINDS = ["same-hometown", "teammate", "represented-by", "represents"] as const;
 export const Relationship = z.object({
   to: PersonRef,
   kind: z.enum(RELATIONSHIP_KINDS),
@@ -113,3 +128,67 @@ export const PersonProfile = z.object({
   relationships: z.array(Relationship),
 });
 export type PersonProfile = z.infer<typeof PersonProfile>;
+
+/**
+ * The people around a club and a league (#204). They advise, expect and enforce; they never decide.
+ * The AI manager picks the side and the tactics, and the league's rules are authoritative.
+ */
+export const CLUB_STAFF = ["owner", "director", "assistant", "scout", "academy"] as const;
+export type ClubStaffRole = (typeof CLUB_STAFF)[number];
+export const LEAGUE_OFFICIALS = ["commissioner", "referee", "disciplinary", "finance", "players-rep"] as const;
+export type LeagueOfficial = (typeof LEAGUE_OFFICIALS)[number];
+
+export const RoleBrief = z.object({
+  /** What they're responsible for. */
+  responsibility: z.string(),
+  /** What they can see: never more than the record and their club's own information. */
+  access: z.string(),
+  /** What they want, which is why their advice can pull against the manager's. */
+  incentive: z.string(),
+});
+export type RoleBrief = z.infer<typeof RoleBrief>;
+
+/** A staff member's advice for the club's next decision, read from the record (staff/1). */
+export const Advice = z.object({
+  text: z.string(),
+  /** Where it comes from (standings, a match, a scorer list), so readers can check it. */
+  basis: z.string(),
+  matchId: Id.nullable(),
+});
+export type Advice = z.infer<typeof Advice>;
+
+export const StaffMember = z.object({
+  person: PersonRef,
+  role: z.enum(["owner", "director", "assistant", "scout", "academy", "captain"]),
+  title: z.string(),
+  brief: RoleBrief,
+  advice: Advice.nullable(),
+  /** The captain's playing record link. */
+  playerId: Id.nullable(),
+});
+export type StaffMember = z.infer<typeof StaffMember>;
+
+export const ClubStaffResponse = z.object({
+  contract: z.literal(CAST_CONTRACT),
+  staff: z.array(StaffMember),
+  /** Always shown with the advice: who actually decides. */
+  note: z.string(),
+});
+export type ClubStaffResponse = z.infer<typeof ClubStaffResponse>;
+
+export const Official = z.object({
+  person: PersonRef,
+  role: z.enum(["official", "agent"]),
+  title: z.string(),
+  brief: RoleBrief,
+  /** Agents: how many current players they represent. */
+  clients: z.number().int().nullable(),
+});
+export type Official = z.infer<typeof Official>;
+
+export const LeagueCastResponse = z.object({
+  contract: z.literal(CAST_CONTRACT),
+  league: z.object({ slug: Slug, name: z.string() }),
+  officials: z.array(Official),
+});
+export type LeagueCastResponse = z.infer<typeof LeagueCastResponse>;
