@@ -182,7 +182,8 @@ async function unfinishedWork(db: Db, leagueId: string): Promise<Check[]> {
     select
       (select count(*)::int from seasons where id in (select id from s) and status in ('draft', 'scheduled', 'active')) as seasons,
       (select count(*)::int from transfer_windows where season_id in (select id from s) and phase <> 'closed') as windows,
-      (select count(*)::int from jobs j where j.status in ('queued', 'running') and (
+      -- Story posts (stories.round) don't hold up an archive: the worker skips leagues that aren't active.
+      (select count(*)::int from jobs j where j.status in ('queued', 'running') and j.kind <> 'stories.round' and (
         j.payload->>'seasonId' in (select id::text from s)
         or j.payload->>'fixtureId' in (select f.id::text from fixtures f where f.season_id in (select id from s)))) as jobs`;
   return [

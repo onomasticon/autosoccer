@@ -19,8 +19,10 @@
  */
 import type { EditorialFacts, Fact } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
+import { enqueue } from "../../jobs/queue.ts";
 import { extractEvents, type RoundMatch, roundMatches, type StoryEvent } from "./events.ts";
 import { knowledgeFor } from "./knowledge.ts";
+import { offlineWriter, STORIES_ROUND_JOB, type StoryWriter, type WriteContext } from "./model-writer.ts";
 import { publishPost } from "./publish.ts";
 import { offlineDraft, type Role, type WriteSpec } from "./writer.ts";
 
@@ -30,6 +32,8 @@ export interface EngineOptions {
   /** Most posts in one round (the publishing budget). */
   maxPosts?: number;
   now?: Date;
+  /** Who writes the posts: a model (model-writer.ts) in production, the templates by default. */
+  writer?: StoryWriter;
 }
 
 export interface RoundSummary {
@@ -90,6 +94,34 @@ async function outletsFor(db: Db, seasonId: string): Promise<Outlet[]> {
         order by case r.title when 'host' then 0 when 'chair' then 0 when 'editor' then 0 else 1 end limit 1) as host
     from outlets o where o.league_id = (select league_id from seasons where id = ${seasonId})
     order by o.kind, o.name`;
+}
+
+/** An outlet's brief, its host's voice and its latest posts, for the model writer. */
+async function voiceOf(db: Db, o: Outlet) {
+  const [p] = await db<{ profile: WriteContext["profile"] }[]>`select profile from outlets where id = ${o.id}`;
+  const [h] = o.host
+    ? await db<
+        {
+          name: string;
+          persona: { voiceNote?: string; communicationStyle?: string; personality?: { temperament?: number } } | null;
+        }[]
+      >`
+        select name, persona from people where id = ${o.host}`
+    : [];
+  const recent = await db<{ title: string; body: string }[]>`
+    select title, body from posts where outlet_id = ${o.id} and withdrawn_at is null order by published_at desc limit 5`;
+  return {
+    profile: p?.profile ?? null,
+    host: h
+      ? {
+          name: h.name,
+          voiceNote: h.persona?.voiceNote ?? null,
+          style: h.persona?.communicationStyle ?? null,
+          temperament: h.persona?.personality?.temperament ?? null,
+        }
+      : null,
+    recent: [...recent],
+  };
 }
 
 /** The patient group is the one whose stance talks about the long view. */
@@ -246,7 +278,7 @@ export async function processRound(
       summary.skipped.push({ outlet: a.outlet.name, role: a.role, why: "this voice already spoke this round" });
       continue;
     }
-    const res = await act(db, seasonId, round, a, matches, asOf, opts.now ?? new Date());
+    const res = await act(db, seasonId, round, a, matches, asOf, opts.now ?? new Date(), opts.writer ?? offlineWriter);
     if (res.ok) {
       spoken.add(a.outlet.id);
       summary.posts.push({ slug: res.slug, outlet: a.outlet.name, role: a.role });
@@ -308,6 +340,7 @@ async function act(
   matches: RoundMatch[],
   asOf: Date,
   now: Date,
+  writer: StoryWriter,
 ): Promise<{ ok: true; slug: string } | { ok: false; errors: string[] }> {
   const e = a.event;
   const next = e && a.role === "critic" ? await nextFixture(db, seasonId, a.teamId, round) : null;
@@ -362,7 +395,6 @@ async function act(
           : undefined,
     },
   };
-  const draft = offlineDraft(spec);
   const format =
     a.role === "defender"
       ? "statement"
@@ -383,6 +415,16 @@ async function act(
         : a.prediction && next
           ? "prediction"
           : "opinion";
+  const written = await writer.write(spec, {
+    seasonId,
+    outlet: { id: a.outlet.id, name: a.outlet.name, kind: a.outlet.kind },
+    ...(await voiceOf(db, a.outlet)),
+    format,
+    label,
+    knowledge,
+    upcoming: k.upcoming,
+  });
+  const draft = written.draft;
   const res = await publishPost(db, {
     outletId: a.outlet.id,
     authorPersonId: a.outlet.host,
@@ -404,7 +446,8 @@ async function act(
         : null,
     revisitsPostId: a.revisits ?? null,
     storyId: a.storyId,
-    writer: { kind: "offline", model: null },
+    writer: written.writer,
+    costMicroUsd: written.costMicroUsd,
     dedupeKey: `story/1:${spec.key}`,
   });
   return res.ok ? { ok: true, slug: res.slug } : res;
@@ -417,7 +460,11 @@ async function act(
  */
 export async function tickStories(
   db: Db,
-  opts: EngineOptions & { maxAgeHours?: number } = {},
+  opts: EngineOptions & {
+    maxAgeHours?: number;
+    /** Enqueue each round for the worker (stories.round) instead of processing it here: the scheduler's way. */
+    enqueue?: boolean;
+  } = {},
 ): Promise<RoundSummary[]> {
   const now = opts.now ?? new Date();
   const out: RoundSummary[] = [];
@@ -439,6 +486,14 @@ export async function tickStories(
         await db`insert into story_rounds (season_id, round, summary)
           values (${s.id}, ${r.round}, ${db.json({ rule: STORY_RULE, round: r.round, skippedAsStale: true } as never)})
           on conflict do nothing`;
+        continue;
+      }
+      if (opts.enqueue) {
+        await enqueue(db, {
+          kind: STORIES_ROUND_JOB,
+          key: `${STORIES_ROUND_JOB}:${s.id}:${r.round}`,
+          payload: { seasonId: s.id, round: r.round },
+        });
         continue;
       }
       out.push(await processRound(db, s.id, r.round, opts));
@@ -465,4 +520,19 @@ export async function withdrawStory(db: Db, slug: string, reason: string): Promi
       where story_id = ${s.id} and withdrawn_at is null returning id`;
     return { story: true, posts: posts.length };
   });
+}
+
+/** The worker's job: one round's stories, written by the configured writer. Idempotent per round. */
+export function storiesJobHandler(deps: { db: Db; writer: StoryWriter }) {
+  return async (job: { payload: unknown }) => {
+    const { seasonId, round } = job.payload as { seasonId: string; round: number };
+    const [done] = await deps.db<{ summary: RoundSummary }[]>`
+      select summary from story_rounds where season_id = ${seasonId} and round = ${round}`;
+    if (done) return { result: { alreadyDone: true, round } };
+    const [live] = await deps.db<{ ok: boolean }[]>`
+      select l.status = 'active' as ok from seasons s join leagues l on l.id = s.league_id where s.id = ${seasonId}`;
+    if (!live?.ok) return { result: { skipped: "league not active", round } };
+    const summary = await processRound(deps.db, seasonId, round, { writer: deps.writer });
+    return { result: { round, posts: summary.posts.length, skipped: summary.skipped.length } };
+  };
 }

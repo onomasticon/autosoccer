@@ -15,14 +15,27 @@ import { type ComputeGate, worstCaseDecisionMicroUsd } from "../agents/service.t
 
 type Tx = postgres.TransactionSql;
 
-/** A ledger account: one team's season budget, or the season's editorial (journalist) budget. */
-type Account = { seasonId: string; teamId: string } | { seasonId: string; teamId: null };
-const poolOf = (a: Account) => (a.teamId === null ? "editorial" : "team");
+/**
+ * A ledger account: one team's season budget, the season's editorial (journalist) budget, or the
+ * season's stories budget (the voices' model writer, granted the same as one club).
+ */
+type Account =
+  | { seasonId: string; teamId: string }
+  | { seasonId: string; teamId: null; pool?: "editorial" | "stories" };
+const poolOf = (a: Account) => (a.teamId === null ? (a.pool ?? "editorial") : "team");
 
 const lockAccount = (tx: Tx, a: Account) =>
-  tx`select pg_advisory_xact_lock(hashtext(${`ledger:${a.seasonId}:${a.teamId ?? "editorial"}`}))`;
+  tx`select pg_advisory_xact_lock(hashtext(${`ledger:${a.seasonId}:${a.teamId ?? poolOf(a)}`}))`;
 
 async function ensureGrant(tx: Tx, a: Account) {
+  if (poolOf(a) === "stories") {
+    await tx`
+      insert into compute_transactions (season_id, team_id, pool, kind, amount_micro_usd)
+      select ${a.seasonId}, null, 'stories', 'grant', s.budget_per_team_micro_usd from seasons s
+      where s.id = ${a.seasonId} and s.budget_per_team_micro_usd > 0
+      on conflict do nothing`;
+    return;
+  }
   if (a.teamId === null) {
     await tx`
       insert into compute_transactions (season_id, team_id, pool, kind, amount_micro_usd)
@@ -42,7 +55,7 @@ async function balance(tx: Tx, a: Account): Promise<number> {
   const [r] = await tx<{ b: number }[]>`
     select coalesce(sum(amount_micro_usd), 0)::bigint as b from compute_transactions
     where season_id = ${a.seasonId}
-      and ${a.teamId === null ? tx`pool = 'editorial'` : tx`team_id = ${a.teamId}`}`;
+      and ${a.teamId === null ? tx`pool = ${poolOf(a)}` : tx`team_id = ${a.teamId}`}`;
   return Number(r!.b);
 }
 
@@ -139,6 +152,35 @@ export function editorialGate(db: Db): EditorialGate {
     reserve: ({ seasonId, runId, estimateMicroUsd }) => l.reserve({ seasonId, teamId: null }, runId, estimateMicroUsd),
     settle: ({ seasonId, ...usage }) => l.settle({ seasonId, teamId: null }, usage),
     release: ({ seasonId, runId }) => l.release({ seasonId, teamId: null }, runId),
+  };
+}
+
+/** Meters the voices' model writer (story/1) against the season's stories account. */
+export function storiesGate(db: Db): EditorialGate {
+  const l = accountLedger(db);
+  const acct = (seasonId: string) => ({ seasonId, teamId: null, pool: "stories" as const });
+  return {
+    reserve: ({ seasonId, runId, estimateMicroUsd }) => l.reserve(acct(seasonId), runId, estimateMicroUsd),
+    settle: ({ seasonId, ...usage }) => l.settle(acct(seasonId), usage),
+    release: ({ seasonId, runId }) => l.release(acct(seasonId), runId),
+  };
+}
+
+/** The season's stories budget position: granted, spent, held, left. */
+export async function storiesBudgetSummary(db: Db, seasonId: string) {
+  const [r] = await db<{ granted: number; spent: number; held: number; balance: number; budget: number }[]>`
+    select coalesce(sum(amount_micro_usd) filter (where kind = 'grant'), 0)::bigint as granted,
+      coalesce(-sum(amount_micro_usd) filter (where kind = 'charge'), 0)::bigint as spent,
+      coalesce(-sum(amount_micro_usd) filter (where kind in ('reserve', 'release')), 0)::bigint as held,
+      coalesce(sum(amount_micro_usd), 0)::bigint as balance,
+      (select budget_per_team_micro_usd from seasons where id = ${seasonId})::bigint as budget
+    from compute_transactions where season_id = ${seasonId} and pool = 'stories'`;
+  const granted = Number(r!.granted) || Number(r!.budget ?? 0);
+  return {
+    grantedMicroUsd: granted,
+    spentMicroUsd: Number(r!.spent),
+    reservedMicroUsd: Number(r!.held),
+    remainingMicroUsd: Number(r!.granted) ? Number(r!.balance) : granted,
   };
 }
 

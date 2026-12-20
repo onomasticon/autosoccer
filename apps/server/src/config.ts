@@ -34,6 +34,11 @@ const Env = z.object({
     .string()
     .regex(/^claude-[a-z0-9-]+$/, "league functions run on Anthropic: EDITORIAL_MODEL must be a Claude model id")
     .default("claude-opus-5-5"),
+  /**
+   * Who writes the voices' posts (story/1): "openai" (GPT-6.3, metered against the season's stories
+   * account, one club's budget) or "offline" (the templates). Default: openai if OPENAI_API_KEY is set.
+   */
+  STORY_WRITER: z.enum(["openai", "offline"]).optional(),
   /** Run the round scheduler inside the worker process (leader-elected across workers). */
   SCHEDULER_ENABLED: z.enum(["true", "false"]).default("true"),
   SCHEDULER_INTERVAL_MS: z.coerce.number().int().positive().default(5000),

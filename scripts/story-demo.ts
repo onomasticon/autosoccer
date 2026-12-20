@@ -9,6 +9,7 @@
  */
 import { createDb } from "@autosoccer/db";
 import { applySentiment } from "../apps/server/src/modules/social/consequences.ts";
+import { storyWriterFor } from "../apps/server/src/modules/social/model-writer.ts";
 import { runScenario } from "../apps/server/src/modules/social/scenario.ts";
 
 const opt = (n: string, d: string) =>
@@ -26,6 +27,8 @@ try {
     bench: outcome === "routine" ? [] : outcome === "stays-out" ? [bench, bench + 1] : [bench],
     recall: outcome === "return" ? [bench + 1] : [],
     rounds: bench + 1,
+    // --writer openai: GPT-6.3 writes the posts (needs OPENAI_API_KEY; metered against the stories account).
+    writer: storyWriterFor(db, { STORY_WRITER: opt("writer", "offline") as "openai" | "offline" }),
   });
   console.log(`consequences: supporter sentiment from ${await applySentiment(db)} matches`);
   for (const s of r.rounds) {
