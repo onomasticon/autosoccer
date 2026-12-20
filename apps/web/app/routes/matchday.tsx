@@ -65,7 +65,8 @@ const ACTS: Array<{ id: Act; title: string }> = [
 ];
 
 const TONE = {
-  muted: "bg-white/15 text-white",
+  // Solid, not translucent: white on a tint of the banner failed AA contrast.
+  muted: "bg-navy text-white ring-1 ring-white/40",
   live: "bg-yellow text-navy",
   done: "bg-white text-navy",
   warn: "bg-coral text-ink",

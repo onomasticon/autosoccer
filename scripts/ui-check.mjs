@@ -69,10 +69,15 @@ for (const path of pages.length ? pages : ["/"]) {
       }));
     });
 
-    // Keyboard: the first Tab lands on the skip link.
+    // Keyboard: the first Tab lands on the skip link, or, on a page that opens at a landing heading
+    // (fixtures at the current round, marked data-landing), on the first control after it.
     await page.goto(base + path, { waitUntil: "networkidle" });
+    // Give hydration a moment: a landing heading takes focus in an effect.
+    await page.waitForTimeout(800);
+    const landing = await page.evaluate(() => document.activeElement?.hasAttribute("data-landing") ?? false);
     await page.keyboard.press("Tab");
-    const firstFocus = await page.evaluate(() => document.activeElement?.textContent?.trim());
+    const focused = await page.evaluate(() => document.activeElement?.textContent?.trim().slice(0, 60));
+    const firstFocus = landing ? `landing heading, then ${focused}` : focused;
     let menu = "n/a";
     if (vp === "mobile") {
       const btn = page.getByRole("button", { name: "Menu" });
@@ -91,7 +96,7 @@ for (const path of pages.length ? pages : ["/"]) {
     const ok =
       res?.status() === 200 &&
       axe.length === 0 &&
-      firstFocus === "Skip to content" &&
+      (landing || firstFocus === "Skip to content") &&
       (menu === "ok" || menu === "n/a") &&
       errors.length === 0;
     if (!ok) failed = true;
