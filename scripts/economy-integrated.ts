@@ -138,6 +138,19 @@ const real = describe(obs);
 const fitted = simulate(best);
 const current = simulate(DEFAULT_MATCH);
 const f2 = (x: number) => x.toFixed(2);
+
+/**
+ * Home (blue) against away (red) directly: each side's win rate, and how many standard errors apart
+ * they are (decisive matches only, a binomial test of "the home side wins half of them").
+ */
+function sideLine(games: Array<{ home: number; away: number }>): string {
+  const home = games.filter((o) => o.home > o.away).length;
+  const away = games.filter((o) => o.away > o.home).length;
+  const decisive = home + away;
+  const z = decisive ? (home - decisive / 2) / Math.sqrt(decisive / 4) : 0;
+  const pc = (x: number) => `${Math.round((x / games.length) * 100)}%`;
+  return `Sides: the home (blue) side won ${home} (${pc(home)}), the away (red) side ${away} (${pc(away)}) of ${games.length}; of the ${decisive} decisive matches the home side won ${decisive ? Math.round((home / decisive) * 100) : 0}%, ${Math.abs(z).toFixed(1)} standard errors ${z < 0 ? "below" : "above"} an even split.`;
+}
 const p = (x: number) => `${Math.round(x * 100)}%`;
 const spread = obs.map((o) => Math.abs(o.diff)).sort((a, b) => a - b);
 const lines = [
@@ -157,7 +170,9 @@ const lines = [
   "",
   `Identifiability: with a median strength gap of ${f2(spread[Math.floor(spread.length / 2)] ?? 0)} points the slope is poorly determined; a fitted slope near 0 means "no detectable effect at these gaps", not "strength doesn't matter". The harness keeps an explicit slope assumption (see DEFAULT_MATCH).`,
   "",
-  "Caveats: one small sample; the offline managers' tactics, not the LLMs'. The surrogate only sees squad strength, so tactical",
+  sideLine(obs),
+  "",
+  "Caveats: one sample; the offline managers' tactics, not the LLMs'. The surrogate only sees squad strength, so tactical",
   "edges (the simulator rewards some setups strongly, see docs/research/sim-plausibility) show up as unexplained variance.",
   "",
 ];
