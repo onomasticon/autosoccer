@@ -52,15 +52,24 @@ describe("media/1: independent media and supporter culture", () => {
     const [old] = await t.db<{ id: string }[]>`select id from players order by created_at limit 1`;
     await t.db`update players set retired_season_id = ${s.seasonId} where id = ${old!.id}`;
     await syncCast(t.db);
-    retiredPerson = (await t.db<{ person_id: string }[]>`select person_id from person_roles where player_id = ${old!.id}`)[0]!
-      .person_id;
+    retiredPerson = (
+      await t.db<{ person_id: string }[]>`select person_id from person_roles where player_id = ${old!.id}`
+    )[0]!.person_id;
   }, 90_000);
   afterAll(async () => {
     await t.drop();
   });
 
   it("plans the same outlets from the same club, with two supporter groups that disagree", () => {
-    const club = { id: "c1", slug: "x", name: "Vesper Bay", short_name: "VBY", city: "Vesper", nickname: "The Gulls", league_id: "l" };
+    const club = {
+      id: "c1",
+      slug: "x",
+      name: "Vesper Bay",
+      short_name: "VBY",
+      city: "Vesper",
+      nickname: "The Gulls",
+      league_id: "l",
+    };
     const a = clubOutlets(club);
     expect(clubOutlets(club)).toEqual(a);
     expect(a.map((o) => o.kind)).toEqual(["fan-channel", "supporter-group", "supporter-group"]);
@@ -88,7 +97,8 @@ describe("media/1: independent media and supporter culture", () => {
       ["finance", "gossip", "podcast", "satire", "tactics", "transfer-insider", "watchalong"].sort(),
     );
     expect(v.clubs).toHaveLength(clubs.length);
-    for (const c of v.clubs) expect(c.outlets.map((o) => o.kind).sort()).toEqual(["fan-channel", "supporter-group", "supporter-group"]);
+    for (const c of v.clubs)
+      expect(c.outlets.map((o) => o.kind).sort()).toEqual(["fan-channel", "supporter-group", "supporter-group"]);
 
     const gossip = v.league.find((o) => o.kind === "gossip")!;
     const g = OutletResponse.parse(await (await app.request(`/api/v1/voices/${gossip.slug}`)).json());
@@ -103,7 +113,9 @@ describe("media/1: independent media and supporter culture", () => {
     expect(pod.members[0]!.note).toMatch(/former player/);
     const [host] = await t.db<{ id: string }[]>`select id from people where slug = ${pod.members[0]!.person.slug}`;
     expect(host!.id).toBe(retiredPerson);
-    const hostProfile = PersonProfile.parse(await (await app.request(`/api/v1/people/${pod.members[0]!.person.slug}`)).json());
+    const hostProfile = PersonProfile.parse(
+      await (await app.request(`/api/v1/people/${pod.members[0]!.person.slug}`)).json(),
+    );
     expect(hostProfile.roles.map((r) => r.role)).toEqual(expect.arrayContaining(["player", "creator"]));
     expect(hostProfile.roles.find((r) => r.role === "creator")!.link.outlet!.slug).toBe(podcast.slug);
 
@@ -111,7 +123,9 @@ describe("media/1: independent media and supporter culture", () => {
     const group = v.clubs[0]!.outlets.find((o) => o.kind === "supporter-group")!;
     const grp = OutletResponse.parse(await (await app.request(`/api/v1/voices/${group.slug}`)).json());
     expect(grp.members.map((m) => m.title)).toEqual(["chair", "member"]);
-    const chair = PersonProfile.parse(await (await app.request(`/api/v1/people/${grp.members[0]!.person.slug}`)).json());
+    const chair = PersonProfile.parse(
+      await (await app.request(`/api/v1/people/${grp.members[0]!.person.slug}`)).json(),
+    );
     expect(chair.persona).not.toBeNull();
     expect(chair.roles).toMatchObject([{ role: "supporter", title: "chair", team: { id: v.clubs[0]!.team.id } }]);
 
