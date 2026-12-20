@@ -26,4 +26,4 @@ Each page was checked at 1440 px and 390 px. Every check covered the HTTP status
 
 ## Not covered by production data
 - **Distressed club:** no production club has taken a loan or entered administration (checked with read-only queries). The club page's Debt and recovery section was shown from seeded demo data in #122 (`scripts/phase2-demo.ts`).
-- **Loading states:** pages render on the server, so there are no client loading states to capture. Matchday replay loading is covered by the match viewer's own tests.
+- **Loading states:** pages render on the server, so a page has no loading state of its own. The match replay loads in the browser, and this pass didn't capture its loading state.
