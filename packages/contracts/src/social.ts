@@ -98,8 +98,14 @@ export const Post = z.object({
   writer: z.object({ kind: z.enum(["offline", "model"]), model: z.string().nullable() }),
   /** The developing story this post belongs to (story/1), if any. */
   story: z
-    .object({ slug: Slug, title: z.string(), status: z.enum(["open", "developing", "resolved", "fizzled"]) })
+    .object({
+      slug: Slug,
+      title: z.string(),
+      status: z.enum(["open", "developing", "resolved", "fizzled", "withdrawn"]),
+    })
     .nullable(),
+  /** Withdrawn by the league (generated from a misread of the record): still readable, with the reason. */
+  withdrawn: z.object({ at: Timestamp, reason: z.string() }).nullable(),
 });
 export type Post = z.infer<typeof Post>;
 
@@ -120,7 +126,7 @@ export type Belief = z.infer<typeof Belief>;
 
 /** story/1: a story that develops over matchdays, read from the record. */
 export const DEVELOPING_STORY_CONTRACT = "story/1" as const;
-export const STORY_STATUSES = ["open", "developing", "resolved", "fizzled"] as const;
+export const STORY_STATUSES = ["open", "developing", "resolved", "fizzled", "withdrawn"] as const;
 export const StoryEventKind = z.enum(["left-out", "returned", "stayed-out"]);
 
 export const StorySummary = z.object({

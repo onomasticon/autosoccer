@@ -58,7 +58,8 @@ function resultPhrase(s: WriteSpec): string {
 export function offlineDraft(s: WriteSpec): PostDraft {
   const r = stream(`story/1:writer:${s.key}`);
   const v = <T>(xs: readonly T[]) => xs[Math.floor(r() * xs.length)]!;
-  const repl = s.replacements.length === 1 ? `${s.replacements[0]} started instead` : "the side was changed";
+  // Only what the record shows: a single new starter is named; otherwise nothing is said about who came in.
+  const repl = s.replacements.length === 1 ? `, and ${s.replacements[0]} started instead` : "";
   const goals = `${s.goalsBefore} league goal${s.goalsBefore === 1 ? "" : "s"}`;
   switch (s.role) {
     case "critic":
@@ -69,7 +70,7 @@ export function offlineDraft(s: WriteSpec): PostDraft {
           `Leave out our top scorer? Really?`,
         ]),
         body: [
-          `${resultPhrase(s)}, and ${s.player} didn't start. That's our leading scorer, with ${goals} this season, and ${repl}.`,
+          `${resultPhrase(s)}, and ${s.player} didn't start. That's our leading scorer, with ${goals} this season${repl}.`,
           `No reason for it is on the record, so I won't make one up. I just don't get it.`,
           v([
             `I reckon ${surname(s.player)} is back in the side next match. They have to be.`,

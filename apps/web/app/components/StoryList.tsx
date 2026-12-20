@@ -7,6 +7,7 @@ const STATUS: Record<StorySummary["status"], string> = {
   developing: "Developing",
   resolved: "Resolved",
   fizzled: "Fizzled out",
+  withdrawn: "Withdrawn",
 };
 
 export function StoryList({ stories }: { stories: StorySummary[] }) {

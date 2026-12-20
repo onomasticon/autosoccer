@@ -401,3 +401,23 @@ export async function tickStories(
   }
   return out;
 }
+
+/**
+ * Withdraws a story and its posts: for coverage generated from a misread of the record (an engine
+ * bug), never for a voice changing its mind (that's a revisit). Nothing is edited or deleted: the
+ * posts stay readable at their addresses, marked with the reason, and leave the feed and archives.
+ * Their predictions are left as they are. Idempotent.
+ */
+export async function withdrawStory(db: Db, slug: string, reason: string): Promise<{ story: boolean; posts: number }> {
+  if (reason.trim().length < 10) throw new Error("give a reason readers can understand");
+  return db.begin(async (tx) => {
+    const t = tx as unknown as Db;
+    const [s] = await t<{ id: string }[]>`
+      update stories set status = 'withdrawn', updated_at = now(), resolution = ${`Withdrawn by the league: ${reason}`}
+      where slug = ${slug} and status <> 'withdrawn' returning id`;
+    if (!s) return { story: false, posts: 0 };
+    const posts = await t`update posts set withdrawn_at = now(), withdrawn_reason = ${reason}
+      where story_id = ${s.id} and withdrawn_at is null returning id`;
+    return { story: true, posts: posts.length };
+  });
+}
