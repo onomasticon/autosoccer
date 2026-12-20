@@ -23,6 +23,7 @@ import { enqueue } from "../../jobs/queue.ts";
 import { processClubNews } from "./club-news.ts";
 import { extractEvents, type RoundMatch, roundMatches, type StoryEvent } from "./events.ts";
 import { knowledgeFor } from "./knowledge.ts";
+import { processLore } from "./lore.ts";
 import { offlineWriter, STORIES_ROUND_JOB, type StoryWriter, type WriteContext } from "./model-writer.ts";
 import { type Outlet, outletsFor, patient, voiceOf } from "./outlets.ts";
 import { publishPost } from "./publish.ts";
@@ -253,6 +254,17 @@ export async function processRound(
     now: opts.now ?? new Date(),
   }))
     summary.posts.push(p);
+  // Fan lore: cult heroes and running jokes (remembered even when no post fits this round).
+  for (const p of await processLore(db, {
+    seasonId,
+    round,
+    writer: opts.writer ?? offlineWriter,
+    spoken,
+    budget: maxPosts - summary.posts.length,
+    asOf,
+    now: opts.now ?? new Date(),
+  }))
+    summary.posts.push(p);
   for (const s of await db<{ slug: string; status: string }[]>`
     select distinct s.slug, s.status from stories s
     where s.season_id = ${seasonId} and (s.opened_round = ${round} or s.last_round = ${round}) order by s.slug`)
@@ -387,7 +399,7 @@ async function act(
   const written = await writer.write(spec, {
     seasonId,
     outlet: { id: a.outlet.id, name: a.outlet.name, kind: a.outlet.kind },
-    ...(await voiceOf(db, a.outlet)),
+    ...(await voiceOf(db, a.outlet, [a.match.home.teamId, a.match.away.teamId])),
     format,
     label,
     knowledge,

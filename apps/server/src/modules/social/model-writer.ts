@@ -55,6 +55,8 @@ export interface WriteContext {
   upcoming?: string[];
   /** The outlet's latest posts, so it doesn't repeat itself. */
   recent: Array<{ title: string; body: string }>;
+  /** Fan lore about the clubs involved (lore/1): nicknames and running jokes a voice may use. */
+  lore?: string[];
 }
 
 export interface WriteResult {
@@ -89,6 +91,12 @@ const BRIEF: Record<WriteSpec["role"], string> = {
     "The fan channel revisits its earlier call, which the record shows was wrong: the player still didn't start. Own it plainly.",
   "round-thread":
     "The league watchalong's full-time thread: run through this round's results with energy, one line or two each.",
+  "cult-hero":
+    "As the club's fan channel, adopt a cult hero: a player who isn't the top scorer but keeps scoring winning goals. Give them the nickname from the outline, exactly as written, and make it stick. Joyful, a little over the top.",
+  "running-joke":
+    "As the league's satire voice, riff on a club's recorded run using the running joke's name from the outline, exactly as written. Affectionate mockery of the run, never of a person; clearly satire.",
+  "running-joke-ends":
+    "As the league's satire voice, mark the end of a running joke (named in the outline) now that the record has ended the run. Mock-mournful, warm, clearly satire.",
   insider:
     "As the league's transfer insider, break down a completed move that's now on record: what it is, and (as opinion) what it could mean for both clubs. Never imply sources or private details.",
   signing:
@@ -142,7 +150,14 @@ ${outline.title}
 ${outline.body}
 
 ## This voice's recent posts (don't repeat them)
-${recent}`;
+${recent}${
+  ctx.lore?.length
+    ? `
+
+## Fan lore (shared jokes and nicknames, not facts: use one only if it fits naturally)
+${ctx.lore.map((l) => `- ${l}`).join("\n")}`
+    : ""
+}`;
 }
 
 /** Writes posts with a model, metered against the season's stories account; the template writer is the fallback. */
