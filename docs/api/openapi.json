@@ -698,6 +698,47 @@
         }
       }
     },
+    "/people/{person}": {
+      "get": {
+        "operationId": "getPerson",
+        "summary": "A person: fictional background (players), model and own words (AI managers), roles and relationships (cast/1)",
+        "parameters": [
+          {
+            "name": "person",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonProfile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/articles": {
       "get": {
         "operationId": "listArticles",
@@ -9335,6 +9376,27 @@
               }
             ]
           },
+          "managerPerson": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  }
+                },
+                "required": [
+                  "slug"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "standing": {
             "anyOf": [
               {
@@ -14778,6 +14840,27 @@
             ],
             "additionalProperties": false
           },
+          "person": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  }
+                },
+                "required": [
+                  "slug"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "distinctions": {
             "type": "array",
             "items": {
@@ -16458,6 +16541,404 @@
           "distinctions",
           "recent",
           "next"
+        ],
+        "additionalProperties": false
+      },
+      "PersonProfile": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "const": "cast/1"
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "ai"
+            ]
+          },
+          "persona": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "const": "persona/1"
+                  },
+                  "hometown": {
+                    "type": "string"
+                  },
+                  "upbringing": {
+                    "type": "string"
+                  },
+                  "pathIntoGame": {
+                    "description": "how they came to the game before the league; never a league record",
+                    "type": "string"
+                  },
+                  "motivations": {
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "ambitions": {
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "personality": {
+                    "type": "object",
+                    "properties": {
+                      "temperament": {
+                        "description": "0 calm … 100 fiery",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "ambition": {
+                        "description": "0 content … 100 driven",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "loyalty": {
+                        "description": "0 mercenary … 100 one-club",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "sociability": {
+                        "description": "0 private … 100 gregarious",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "composure": {
+                        "description": "0 rattled … 100 unflappable",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "temperament",
+                      "ambition",
+                      "loyalty",
+                      "sociability",
+                      "composure"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "communicationStyle": {
+                    "type": "string",
+                    "enum": [
+                      "plain-spoken",
+                      "guarded",
+                      "joker",
+                      "philosopher",
+                      "firebrand",
+                      "diplomat",
+                      "deadpan",
+                      "storyteller"
+                    ]
+                  },
+                  "voiceNote": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "version",
+                  "hometown",
+                  "upbringing",
+                  "pathIntoGame",
+                  "motivations",
+                  "ambitions",
+                  "personality",
+                  "communicationStyle",
+                  "voiceNote"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "description": "registry id, e.g. anthropic/claude-opus-5-5",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "display name, e.g. Claude Opus 5.5",
+                    "type": "string"
+                  },
+                  "shortName": {
+                    "description": "compact label shown beside the provider mark, e.g. Opus 5.5",
+                    "type": "string"
+                  },
+                  "provider": {
+                    "description": "provider id; the web shows /model-icons/<provider>.svg",
+                    "type": "string"
+                  },
+                  "providerName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "slug",
+                  "name",
+                  "provider",
+                  "providerName"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ownWords": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "persona": {
+                    "type": "string"
+                  },
+                  "philosophy": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "persona",
+                  "philosophy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "player",
+                    "manager",
+                    "journalist"
+                  ]
+                },
+                "team": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "description": "UUID primary key",
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "slug": {
+                          "type": "string",
+                          "maxLength": 80,
+                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "shortName": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 4
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "name",
+                        "shortName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "from": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "current": {
+                  "type": "boolean"
+                },
+                "link": {
+                  "type": "object",
+                  "properties": {
+                    "playerId": {
+                      "description": "UUID primary key",
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "teamSlug": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "role",
+                "team",
+                "from",
+                "to",
+                "current",
+                "link"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "to": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "person",
+                        "ai"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "name",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "same-hometown",
+                    "teammate"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "seeded",
+                    "observed"
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "to",
+                "kind",
+                "source",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "contract",
+          "slug",
+          "name",
+          "kind",
+          "persona",
+          "model",
+          "ownWords",
+          "roles",
+          "relationships"
         ],
         "additionalProperties": false
       },

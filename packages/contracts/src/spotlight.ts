@@ -103,6 +103,8 @@ export const PlayerProfileResponse = z.object({
     /** Rank among the league's all-time scorers (ties share a rank); null with no goals. */
     rank: z.number().int().positive().nullable(),
   }),
+  /** The player as a person (cast/1): background and relationships at /people/{slug}. */
+  person: z.object({ slug: Slug }).nullable().optional(),
   /** Record-derived distinctions, most notable first ("The league's all-time top scorer: …"). */
   distinctions: z.array(z.string()),
   /** The player's latest goal(s) in a match, across seasons. */

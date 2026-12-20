@@ -1,8 +1,9 @@
-import type { FixtureStory, PlayerProfileResponse, SeasonResponse } from "@autosoccer/contracts";
+import type { FixtureStory, PersonProfile, PlayerProfileResponse, SeasonResponse } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { PlayerTransfers } from "../components/Consequences";
 import { FollowButton } from "../components/FollowClub";
 import { ModelMark } from "../components/ModelMark";
+import { PersonBackground, PersonRelationships } from "../components/PersonBackground";
 import { PlayerCareer } from "../components/PlayerCareer";
 import { PlayerOrigin } from "../components/PlayerOrigin";
 import { OverallBadge, PlayerRatings } from "../components/PlayerRatings";
@@ -19,10 +20,13 @@ import type { Route } from "./+types/player";
 
 export async function loader({ params }: Route.LoaderArgs) {
   const profile = await apiOr404<PlayerProfileResponse>(`/api/v1/players/${encodeURIComponent(params.id)}`);
-  const [season, story] = await Promise.all([
+  const [season, story, person] = await Promise.all([
     apiMaybe<SeasonResponse>("/api/v1/seasons/current"),
     profile.next
       ? apiMaybe<FixtureStory>(`/api/v1/fixtures/${encodeURIComponent(profile.next.fixtureId)}/story`)
+      : Promise.resolve(null),
+    profile.person
+      ? apiMaybe<PersonProfile>(`/api/v1/people/${encodeURIComponent(profile.person.slug)}`)
       : Promise.resolve(null),
   ]);
   // What's at stake next, from the fixture story's record lines (never the result).
@@ -30,7 +34,7 @@ export async function loader({ params }: Route.LoaderArgs) {
     .filter((l) => l.source === "record" && l.kind !== "fixture" && l.kind !== "tactics")
     .slice(0, 2)
     .map((l) => l.text);
-  return { ...profile, teams: season?.teams ?? [], stakes };
+  return { ...profile, teams: season?.teams ?? [], stakes, personProfile: person };
 }
 
 export const meta: Route.MetaFunction = ({ data }) =>
@@ -142,6 +146,25 @@ export default function PlayerPage({ loaderData }: Route.ComponentProps) {
             <section aria-labelledby="origin">
               <SectionHeader id="origin" title="How they joined" meta="From the signing record" />
               <PlayerOrigin origin={loaderData.origin} name={career.name} />
+            </section>
+          )}
+          {loaderData.personProfile?.persona && (
+            <section aria-labelledby="background">
+              <SectionHeader
+                id="background"
+                title="Background"
+                meta={
+                  <Link to={`/people/${loaderData.personProfile.slug}`} className="underline underline-offset-4">
+                    Fictional · full profile
+                  </Link>
+                }
+              />
+              <PersonBackground person={loaderData.personProfile} />
+              {loaderData.personProfile.relationships.length > 0 && (
+                <div className="mt-4">
+                  <PersonRelationships relationships={loaderData.personProfile.relationships} />
+                </div>
+              )}
             </section>
           )}
           {(loaderData.transfers?.length ?? 0) > 0 && (

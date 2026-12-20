@@ -11,6 +11,7 @@
 import type { Db } from "@autosoccer/db";
 import type { Logger } from "../../log.ts";
 import { managerRoundHook } from "../agents/service.ts";
+import { syncCast } from "../cast/sync.ts";
 import { tickMarketWindows } from "../contracts/scheduler.ts";
 import { enqueueNews } from "../editorial/news.ts";
 import { enqueuePreviews } from "../editorial/service.ts";
@@ -98,6 +99,10 @@ export async function schedulerTick(db: Db, opts: TickOptions): Promise<TickResu
       // A new league's next season (rollover/1), once its newest season completes.
       await rolloverPhase2(db, { now: opts.now, log: opts.log }).catch((e: Error) =>
         opts.log?.error("phase 2 rollover failed; retrying next tick", { error: e.message }),
+      );
+      // cast/1: a person for every new player and manager (idempotent, additive).
+      await syncCast(db).catch((e: Error) =>
+        opts.log?.error("cast sync failed; retrying next tick", { error: e.message }),
       );
       // League news (champions, league changes, takeovers, bankruptcies, the window, club money).
       if (opts.previews) await enqueueNews(db);
