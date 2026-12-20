@@ -61,9 +61,11 @@ export function castRoutes({ db }: { db: Db }) {
   // Developing stories (story/1): ?team= or ?season= narrows them.
   r.get("/stories", async (c) => {
     const q = (k: string) => (c.req.query(k) && SLUG.test(c.req.query(k)!) ? c.req.query(k)! : undefined);
+    const player = c.req.query("player");
+    if (player && !/^[0-9a-f-]{36}$/.test(player)) return notFound(c, "Player");
     const list = await stories(
       db,
-      { teamSlug: q("team"), seasonSlug: q("season") },
+      { teamSlug: q("team"), seasonSlug: q("season"), playerId: player },
       Number(c.req.query("limit") ?? 20) || 20,
     );
     return contractJson(c, StoryListResponse, { contract: DEVELOPING_STORY_CONTRACT, stories: list });

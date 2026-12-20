@@ -4,6 +4,7 @@ import {
   type MatchDetailResponse,
   type OfficialEvent,
   type Player,
+  type PostListResponse,
   playerHref,
   type TeamMatchStats,
 } from "@autosoccer/contracts";
@@ -13,6 +14,7 @@ import { ArticleCard } from "../components/ArticleCard";
 import { StoryCard } from "../components/FixtureStory";
 import { ModelMark } from "../components/ModelMark";
 import { MatchViewer } from "../components/match-viewer/MatchViewer";
+import { PostCard } from "../components/PostCard";
 import { RouteError } from "../components/RouteError";
 import { SectionHeader } from "../components/SectionHeader";
 import { EmptyState } from "../components/States";
@@ -31,8 +33,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const reports = await apiMaybe<ArticleListResponse>(
     `/api/v1/articles?match=${encodeURIComponent(params.id)}&limit=3`,
   );
-  const story = await apiMaybe<FixtureStory>(`/api/v1/fixtures/${encodeURIComponent(detail.fixture.id)}/story`);
-  return { ...detail, reports: reports?.items ?? [], story, clip: clip && /^[0-9a-f-]{36}$/i.test(clip) ? clip : null };
+  const [story, debate] = await Promise.all([
+    apiMaybe<FixtureStory>(`/api/v1/fixtures/${encodeURIComponent(detail.fixture.id)}/story`),
+    apiMaybe<PostListResponse>(`/api/v1/posts?fixture=${encodeURIComponent(detail.fixture.id)}&limit=6`),
+  ]);
+  return {
+    ...detail,
+    reports: reports?.items ?? [],
+    story,
+    debate: debate?.posts ?? [],
+    clip: clip && /^[0-9a-f-]{36}$/i.test(clip) ? clip : null,
+  };
 }
 
 export const meta: Route.MetaFunction = ({ data }) => {
@@ -227,7 +238,7 @@ function Lineup({ players, title }: { players: Player[]; title: string }) {
 }
 
 export default function MatchCentre({ loaderData }: Route.ComponentProps) {
-  const { match, fixture, events, stats, lineups, replay, revisions, reports, story, clip } = loaderData;
+  const { match, fixture, events, stats, lineups, replay, revisions, reports, story, debate, clip } = loaderData;
   // ?clip=<player id>: their goals, with build-up, played straight away (the homepage lead's action).
   const focus = clip ? focusFor({ events, lineups }, clip, { autoplay: true }) : null;
   const names = new Map([...lineups.home, ...lineups.away].map((p) => [p.id, p.name]));
@@ -360,6 +371,18 @@ export default function MatchCentre({ loaderData }: Route.ComponentProps) {
               </EmptyState>
             )}
           </section>
+          {debate.length > 0 && (
+            <section aria-labelledby="debate" data-testid="match-debate">
+              <SectionHeader id="debate" title="The debate" meta="Fan channels and creators, not official" />
+              <ol className="space-y-4">
+                {debate.map((p) => (
+                  <li key={p.slug}>
+                    <PostCard post={p} compact />
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </div>
         <aside className="space-y-8 lg:col-span-4" aria-label="Match details">
           {story?.postmatch && <StoryCard story={story} mode="after" headingId="what-changed" />}

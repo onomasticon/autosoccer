@@ -12,6 +12,7 @@ import type {
   SeasonSummary,
   SpotlightResponse,
   StandingsResponse,
+  StoryListResponse,
 } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { VoicesStrip } from "../components/AgentProfileCard";
@@ -28,6 +29,7 @@ import { SeasonPaused } from "../components/SeasonPaused";
 import { Panel, SectionHeader } from "../components/SectionHeader";
 import { SeasonStandings, StandingsTable } from "../components/StandingsTable";
 import { EmptyState, ErrorState } from "../components/States";
+import { StoryList } from "../components/StoryList";
 import { apiMaybe, apiOptional } from "../lib/api.server";
 import { formatDate } from "../lib/format";
 import { seo } from "../lib/seo";
@@ -54,6 +56,7 @@ export async function loader() {
       nextStories: {},
       spotlight: null,
       reasons: {},
+      threads: [],
     };
   const slug = current.season.slug;
   const [standings, fixtures, articles, journalists, dugout, spotlight, seasons, allTime] = await Promise.all([
@@ -67,6 +70,14 @@ export async function loader() {
     apiMaybe<SeasonListResponse>("/api/v1/seasons"),
     apiMaybe<ScorersResponse>("/api/v1/scorers"),
   ]);
+  // Developing stories from the stands (story/1): the latest few, open ones first.
+  const threads = ((await apiMaybe<StoryListResponse>("/api/v1/stories?limit=6"))?.stories ?? [])
+    .sort(
+      (a, b) =>
+        Number(a.status === "resolved" || a.status === "fizzled") -
+        Number(b.status === "resolved" || b.status === "fizzled"),
+    )
+    .slice(0, 2);
   const all: FixtureView[] = fixtures?.rounds.flatMap((r) => r.fixtures) ?? [];
   const completed = all.filter((f) => f.status === "completed" && f.matchId);
   // At least a full round (ten clubs: five fixtures), and never fewer than four.
@@ -114,6 +125,7 @@ export async function loader() {
     previous,
     nextStories,
     spotlight,
+    threads,
     reasons: clubReasons({
       teams: current.teams,
       seasons: seasons?.items ?? [],
@@ -219,6 +231,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     nextStories,
     spotlight,
     reasons,
+    threads,
   } = loaderData;
   if (!season)
     return (
@@ -310,6 +323,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </p>
         )}
       </section>
+      {threads.length > 0 && (
+        <section aria-labelledby="from-the-stands" data-testid="from-the-stands">
+          <SectionHeader
+            id="from-the-stands"
+            title="From the stands"
+            action={{ to: "/feed", label: "The feed" }}
+            meta="Fan channels and creators, not official"
+          />
+          <div className="mt-4">
+            <StoryList stories={threads} />
+          </div>
+        </section>
+      )}
       <YourClub
         teams={teams}
         fixtures={fixtures}

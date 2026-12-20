@@ -1,5 +1,6 @@
 import type { PersonProfile } from "@autosoccer/contracts";
 import { Link } from "react-router";
+import { FollowToggle } from "../components/FollowToggle";
 import { ModelMark } from "../components/ModelMark";
 import { PersonBackground, PersonRelationships, PersonRoles } from "../components/PersonBackground";
 import { RouteError } from "../components/RouteError";
@@ -32,6 +33,9 @@ export default function PersonPage({ loaderData: p }: Route.ComponentProps) {
           {p.kind === "ai" ? "AI manager" : now ? (now.role === "player" ? "Player" : now.role) : "Former player"}
         </p>
         <h1 className="font-display text-5xl font-extrabold uppercase italic leading-none">{p.name}</h1>
+        <div className="mt-3">
+          <FollowToggle kind="person" slug={p.slug} name={p.name} />
+        </div>
         {now?.team && (
           <p className="mt-2 font-semibold">
             <Link to={`/teams/${now.team.slug}`} className="underline underline-offset-4 hover:text-violet-deep">

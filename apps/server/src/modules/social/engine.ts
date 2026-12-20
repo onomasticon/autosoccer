@@ -312,7 +312,11 @@ async function act(
       shots: f(`match:${m.matchId}:stat:shots`),
       possession: f(`match:${m.matchId}:stat:possession`),
       goal: goalFact,
-      scores: a.role === "round-thread" ? knowledge.facts.filter((x) => x.kind === "score") : undefined,
+      // This round's results only (not earlier meetings between the same clubs).
+      scores:
+        a.role === "round-thread"
+          ? matches.map((x) => f(`match:${x.matchId}:score`)).filter((x): x is Fact => !!x)
+          : undefined,
     },
   };
   const draft = offlineDraft(spec);

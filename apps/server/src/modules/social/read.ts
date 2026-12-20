@@ -202,15 +202,16 @@ export async function story(db: Db, slug: string): Promise<{ story: StorySummary
   return { story: await summary(db, r), timeline };
 }
 
-/** Stories, newest activity first; ?team= or ?season= narrows them. */
+/** Stories, newest activity first; ?team=, ?season= or ?player= narrows them. */
 export async function stories(
   db: Db,
-  f: { teamSlug?: string; seasonSlug?: string } = {},
+  f: { teamSlug?: string; seasonSlug?: string; playerId?: string } = {},
   limit = 20,
 ): Promise<StorySummary[]> {
   const rows = await db<StoryRow[]>`${STORY_SELECT(db)}
     where (${f.teamSlug ?? null}::text is null or t.slug = ${f.teamSlug ?? null})
       and (${f.seasonSlug ?? null}::text is null or se.slug = ${f.seasonSlug ?? null})
+      and (${f.playerId ?? null}::uuid is null or s.player_id = ${f.playerId ?? null})
     order by s.updated_at desc, s.id limit ${Math.min(Math.max(limit, 1), 50)}`;
   return Promise.all(rows.map((r) => summary(db, r)));
 }

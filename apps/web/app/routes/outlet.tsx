@@ -1,5 +1,6 @@
 import type { OutletResponse, PostListResponse } from "@autosoccer/contracts";
 import { Link } from "react-router";
+import { FollowToggle } from "../components/FollowToggle";
 import { formatReach, KIND_LABEL, KindTag } from "../components/Outlets";
 import { PostCard } from "../components/PostCard";
 import { RouteError } from "../components/RouteError";
@@ -45,6 +46,7 @@ export default function OutletPage({ loaderData: { outlet: o, members, posts } }
           )}
         </div>
         <h1 className="font-display text-5xl font-extrabold uppercase italic leading-none">{o.name}</h1>
+        <FollowToggle kind="outlet" slug={o.slug} name={o.name} />
         <p className="text-lg">{p.tagline}</p>
         <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <div>

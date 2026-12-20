@@ -8,6 +8,7 @@ import {
   type Position,
   playerHref,
   type SeasonResponse,
+  type StoryListResponse,
   type TeamDetailResponse,
   type TeamDugoutResponse,
 } from "@autosoccer/contracts";
@@ -31,6 +32,7 @@ import { RouteError } from "../components/RouteError";
 import { SectionHeader } from "../components/SectionHeader";
 import { FormGuide } from "../components/StandingsTable";
 import { EmptyState, ErrorState } from "../components/States";
+import { StoryList } from "../components/StoryList";
 import { TeamBadge } from "../components/TeamBadge";
 import { apiMaybe, apiOr404 } from "../lib/api.server";
 import { divisionName } from "../lib/divisions";
@@ -54,12 +56,14 @@ export async function loader({ params }: Route.LoaderArgs) {
   const finances = await apiMaybe<ClubFinancesResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}/finances`);
   // Only model-founded clubs have a charter (#95); others get none, and the section doesn't render.
   const charter = await apiMaybe<CharterResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}/charter`);
+  const threads = await apiMaybe<StoryListResponse>(`/api/v1/stories?team=${encodeURIComponent(params.slug)}&limit=4`);
   return {
     ...detail,
     profile,
     careers: careers?.players ?? [],
     finances,
     charter,
+    threads: threads?.stories ?? [],
     news: news?.items ?? [],
     budget: budgetRow,
     dugout: dugout?.story ?? null,
@@ -388,6 +392,12 @@ export default function Team({ loaderData }: Route.ComponentProps) {
               playing time and goals. Open a player to see all ten, and their career.
             </p>
           </section>
+          {loaderData.threads.length > 0 && (
+            <section aria-labelledby="club-stories" data-testid="club-stories">
+              <SectionHeader id="club-stories" title="Talking points" meta="Developing stories" />
+              <StoryList stories={loaderData.threads} />
+            </section>
+          )}
           {(loaderData.voices?.length ?? 0) > 0 && (
             <section aria-labelledby="club-voices">
               <SectionHeader

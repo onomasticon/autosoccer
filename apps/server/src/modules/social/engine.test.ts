@@ -41,10 +41,15 @@ describe("story/1: the leading scorer comes back", () => {
     await t.drop();
   });
 
-  it("finds nothing to write about in routine rounds: just the round thread", () => {
+  it("finds nothing to write about in routine rounds: just the round thread", async () => {
     for (const s of r.rounds.slice(0, 3)) {
       expect(s.events).toEqual([]);
       expect(s.posts.map((p) => p.role)).toEqual(["round-thread"]);
+    }
+    // The thread lists that round's results, not earlier meetings between the clubs.
+    for (const p of (await postsOf(t)).filter((x) => x.format === "watchalong")) {
+      expect(p.body).not.toMatch(/Earlier meeting/);
+      expect(p.body.split("\n\n")[0]!.match(/\d–\d/g)).toHaveLength(2);
     }
   });
 
