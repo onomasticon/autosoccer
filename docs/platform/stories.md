@@ -185,6 +185,13 @@ bounded and is logged in `consequences` with its inputs, once per cause, so a re
   - It's shown on the club page, and `GET /api/v1/teams/{team}/supporters` returns it.
 - **Manager context:** the pre-match prompt gets one line saying how the supporters feel and why,
   marked as context only. It's not a new call, and nothing changes a lineup, a result or a rule.
+- **Renewal terms:** a renewal's wage is the market wage moved by the player's loyalty (persona/1,
+  ±3%) and the supporters' mood (±2%), never more than ±5%. A loyal player at a happy club takes a
+  little less, and a mercenary at an unhappy one asks a little more. A player with no persona
+  renews at the exact market wage. The manager's renewal facts show the cost and the reason, plus
+  the supporters' mood as context. Each renewal is logged once (`renewal:<contract id>`) with its
+  inputs. The economy surrogate still models renewals at the market wage; the effect averages
+  about zero across a squad.
 - **Former players:** when a story concerns a club that the league podcast's host (a retired
   player) played for, the host comments on their old club. The post cites their seasons there,
   from registrations.

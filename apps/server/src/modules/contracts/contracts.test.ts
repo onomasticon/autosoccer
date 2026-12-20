@@ -6,9 +6,11 @@ import { seedManagers } from "../agents/service.ts";
 import { apply, leagueBySlug } from "../league/leagues.ts";
 import { SEED_TEAMS } from "../league/seed-data.ts";
 import { createSeason, seedTeams } from "../league/service.ts";
-import { type ContractFacts, offlineFreeAgentOffers, offlineRenewals } from "./decisions.ts";
+import { renewalRate } from "../social/consequences.ts";
+import { type ContractFacts, contractPrompt, offlineFreeAgentOffers, offlineRenewals } from "./decisions.ts";
 import {
   contractFacts,
+  type MarketWindow,
   openMarketWindow,
   registeredTeam,
   runContractDecision,
@@ -26,6 +28,7 @@ describe("transfer/2 contracts, renewals and free agency", () => {
   let t: TestDatabase;
   let seasonId: string;
   let teams: Array<{ id: string; slug: string }>;
+  let renewalPlayers: string[] = [];
   const W = { opens: new Date("2027-04-01T09:00:00Z"), deadline: new Date("2027-04-04T09:00:00Z") };
 
   beforeAll(async () => {
@@ -95,6 +98,28 @@ describe("transfer/2 contracts, renewals and free agency", () => {
     expect(n!.n).toBe(24);
   });
 
+  it("prices a renewal from the player's loyalty and the supporters' mood, within ±5% (consequences/1)", async () => {
+    const silent = teams[3]!;
+    const expiring = await t.db<{ id: string }[]>`
+      select p.id from players p join player_contracts c on c.player_id = p.id and c.status = 'active'
+      where p.team_id = ${silent.id} and c.ends_season < 2 order by p.shirt_number limit 2`;
+    for (const [i, p] of expiring.entries()) {
+      const [pe] = await t.db<{ id: string }[]>`
+        insert into people (slug, name, kind, persona, seed) values (${`renewal-${i}`}, ${`Renewal ${i}`}, 'person',
+          ${t.db.json({ personality: { loyalty: i === 0 ? 100 : 0 } } as never)}, ${`renewal-${i}`}) returning id`;
+      await t.db`insert into person_roles (person_id, role, player_id) values (${pe!.id}, 'player', ${p.id})`;
+    }
+    await t.db`insert into club_sentiment (team_id, season_id, value) values (${silent.id}, ${seasonId}, 50)`;
+    const [w] = await t.db<MarketWindow[]>`select * from market_windows where season_id = ${seasonId}`;
+    const f = await contractFacts(t.db, w!, "renewals", silent.id);
+    const [loyal, mercenary] = expiring.map((p) => f.expiring!.find((x) => x.playerId === p.id)!);
+    expect(loyal!.renewalNote).toMatch(/^loyal to the club, and the supporters are behind the team \(-4\.0%/);
+    expect(mercenary!.renewalNote).toMatch(/^follows the money, and the supporters are behind the team \(\+2\.0%/);
+    expect(f.supporters).toMatchObject({ mood: "delighted" });
+    expect(contractPrompt(f)).toContain("Context only: the decision is yours.");
+    renewalPlayers = expiring.map((p) => p.id);
+  });
+
   it("settles renewals once: releases become free agents, everyone else (and the silent club) is renewed", async () => {
     const [w] = await t.db<{ id: string }[]>`select id from market_windows where season_id = ${seasonId}`;
     const r = await settleRenewals(t.db, w!.id);
@@ -118,6 +143,28 @@ describe("transfer/2 contracts, renewals and free agency", () => {
     expect(renewals[0]!.n).toBe(r!.renewed);
   });
 
+  it("signs those renewals at the adjusted wage and logs each once, with its inputs", async () => {
+    const rows = await t.db<
+      { subject_id: string; before: number; after: number; inputs: { loyalty: number; rate: number } }[]
+    >`
+      select subject_id, before::float, after::float, inputs from consequences where kind = 'renewal' and subject_id in ${t.db(renewalPlayers)}
+      order by (inputs->>'loyalty')::int desc`;
+    expect(rows.map((r) => [r.inputs.loyalty, r.inputs.rate])).toEqual([
+      [100, -0.04],
+      [0, 0.02],
+    ]);
+    for (const r of rows) {
+      expect(Math.abs(r.after / r.before - 1)).toBeLessThanOrEqual(0.05 + 1e-3);
+      const [c] = await t.db<{ wage: number }[]>`
+        select wage_per_season::float as wage from player_contracts where player_id = ${r.subject_id} and status = 'active' and via = 'renewal'`;
+      expect(c!.wage).toBe(r.after);
+    }
+    // Everyone without a persona on record renews at the market wage.
+    const [plain] = await t.db<{ n: number }[]>`
+      select count(*)::int as n from consequences where kind = 'renewal' and before <> after`;
+    expect(plain!.n).toBe(2);
+    expect([renewalRate(100, 100), renewalRate(0, -100), renewalRate(50, 0)]).toEqual([-0.05, 0.05, 0]);
+  });
   it("settles free agency together: wages only, one club each, no fee, registered from round 1", async () => {
     const [w] = await t.db<{ id: string }[]>`select id from market_windows where season_id = ${seasonId}`;
     const free = await t.db<{ id: string }[]>`select id from players where team_id is null`;

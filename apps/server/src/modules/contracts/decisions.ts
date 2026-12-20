@@ -64,9 +64,11 @@ export interface ContractPlayerFact {
   overall: number;
   /** Current contract wage (renewals) or the player's minimum (free agents), per season. */
   wagePerSeason: number;
-  /** Market wage per season at his rating now: what a renewal costs. */
+  /** Market wage per season at his rating now; for renewals, what renewing costs (consequences/1). */
   marketWagePerSeason: number;
   starter: boolean;
+  /** Renewals: why the renewal cost differs from the market wage, if it does. */
+  renewalNote?: string;
 }
 
 export interface ContractFacts {
@@ -82,6 +84,8 @@ export interface ContractFacts {
   };
   deadline: string;
   expiring?: ContractPlayerFact[];
+  /** consequences/1: how the club's supporters feel (renewals; context only). */
+  supporters?: { mood: string; basis: string } | null;
   freeAgents?: Array<
     ContractPlayerFact & {
       minWagePerSeason: number;
@@ -148,10 +152,10 @@ ${f.squad.map((p) => `${p.playerId} · ${p.name} · ${p.position} · ${p.age} ·
   if (f.step === "renewals")
     return `${head}
 
-## Contracts ending (id · name · position · age · overall · current wage · market wage to renew)
-${(f.expiring ?? []).map((p) => `${p.playerId} · ${p.name} · ${p.position} · ${p.age} · ${p.overall} · ${cr(p.wagePerSeason)} · ${cr(p.marketWagePerSeason)}`).join("\n") || "(none)"}
-
-For each player, renew (a new contract at the market wage) or release (he becomes a free agent any club can sign). A player you don't decide on is renewed. Keep at least one goalkeeper and enough players for a squad. Return one decision per player, with a short reason. Write amounts in reasons as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k.`;
+## Contracts ending (id · name · position · age · overall · current wage · wage to renew)
+${(f.expiring ?? []).map((p) => `${p.playerId} · ${p.name} · ${p.position} · ${p.age} · ${p.overall} · ${cr(p.wagePerSeason)} · ${cr(p.marketWagePerSeason)}${p.renewalNote && p.renewalNote !== "the market wage" ? ` (${p.renewalNote})` : ""}`).join("\n") || "(none)"}
+${f.supporters ? `\nThe club's supporters are ${f.supporters.mood} (from ${f.supporters.basis}). Context only: the decision is yours.\n` : ""}
+For each player, renew (a new contract at the wage to renew) or release (he becomes a free agent any club can sign). A player you don't decide on is renewed. Keep at least one goalkeeper and enough players for a squad. Return one decision per player, with a short reason. Write amounts in reasons as Ȼ with k or m, e.g. Ȼ2.5m, Ȼ36k.`;
   return `${head}
 
 ## Free agents: the best 10 at each position and the 5 cheapest of the rest; every club sees the same list (id · name · position · age · overall · minimum wage · years wanted · wants to start)

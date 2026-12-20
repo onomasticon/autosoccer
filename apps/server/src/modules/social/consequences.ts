@@ -20,6 +20,11 @@ export const CONSEQUENCES_RULE = "consequences/1";
 export const CREDIBILITY = { right: 3, wrong: -2, min: 5, max: 95, seasonCap: 15 } as const;
 export const REACH = { right: 0.04, wrong: -0.01, seasonCap: 0.25 } as const;
 export const SENTIMENT = { win: 6, draw: 0, loss: -6, openStory: -3, carry: 0.5 } as const;
+/**
+ * Renewal terms: a loyal player at a club whose supporters are happy takes a little less than the
+ * market wage, a mercenary at an unhappy one asks a little more. Never more than ±5%.
+ */
+export const RENEWAL = { loyalty: 0.03, mood: 0.02, cap: 0.05 } as const;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -104,7 +109,7 @@ export async function applySentiment(db: Db): Promise<number> {
 }
 
 /** The club's sentiment this season; a new season starts from half of the last one's. */
-async function currentSentiment(db: Db, teamId: string, seasonId: string): Promise<number> {
+export async function currentSentiment(db: Db, teamId: string, seasonId: string): Promise<number> {
   const [cur] = await db<{ value: number }[]>`
     select value from club_sentiment where team_id = ${teamId} and season_id = ${seasonId}`;
   if (cur) return cur.value;
@@ -146,5 +151,51 @@ export async function supporterMood(
     basis: last
       ? `results this season, most recently a ${last.inputs.score} ${last.inputs.result} in round ${last.inputs.round}`
       : "results this season",
+  };
+}
+
+/** The renewal rate against the market wage (-5%..+5%) from a player's loyalty (0–100) and the club's mood. */
+export function renewalRate(loyalty: number, sentiment: number): number {
+  const rate = -RENEWAL.loyalty * ((loyalty - 50) / 50) - RENEWAL.mood * (sentiment / 100);
+  return Math.round(clamp(rate, -RENEWAL.cap, RENEWAL.cap) * 1000) / 1000 || 0; // no -0
+}
+
+export interface RenewalTerms {
+  wage: number;
+  market: number;
+  rate: number;
+  loyalty: number | null;
+  sentiment: number;
+  /** Plain words for the manager and the record, e.g. "loyal to the club (-2.4%)". */
+  note: string;
+}
+
+/** What renewing a player costs: the market wage moved by their loyalty and the supporters' mood. */
+export async function renewalTerms(
+  db: Db,
+  p: { playerId: string; teamId: string; seasonId: string; market: number },
+): Promise<RenewalTerms> {
+  const [row] = await db<{ loyalty: number | null }[]>`
+    select (pe.persona->'personality'->>'loyalty')::int as loyalty
+    from person_roles r join people pe on pe.id = r.person_id
+    where r.player_id = ${p.playerId} and r.role = 'player' limit 1`;
+  const loyalty = row?.loyalty ?? null;
+  const sentiment = await currentSentiment(db, p.teamId, p.seasonId);
+  // No persona on record: the market wage, unchanged.
+  const rate = loyalty === null ? 0 : renewalRate(loyalty, sentiment);
+  // Unadjusted renewals keep the exact market wage; adjusted ones round to the nearest Ȼ10k.
+  const wage = rate === 0 ? p.market : Math.round((p.market * (1 + rate)) / 10_000) * 10_000;
+  const parts = [
+    loyalty === null ? null : loyalty >= 65 ? "loyal to the club" : loyalty <= 35 ? "follows the money" : null,
+    sentiment >= 10 ? "the supporters are behind the team" : sentiment <= -10 ? "the supporters are unhappy" : null,
+  ].filter(Boolean);
+  const pct = `${rate > 0 ? "+" : ""}${(rate * 100).toFixed(1)}%`;
+  return {
+    wage,
+    market: p.market,
+    rate,
+    loyalty,
+    sentiment,
+    note: rate === 0 || parts.length === 0 ? "the market wage" : `${parts.join(", and ")} (${pct} on the market wage)`,
   };
 }
