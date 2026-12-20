@@ -116,7 +116,17 @@ export default function Team({ loaderData }: Route.ComponentProps) {
                 Managed by{" "}
                 {team.manager && (
                   <>
-                    <span className="font-semibold text-ink">{team.manager}</span> ·{" "}
+                    {loaderData.managerPerson ? (
+                      <Link
+                        to={`/people/${loaderData.managerPerson.slug}`}
+                        className="font-semibold text-ink underline underline-offset-4"
+                      >
+                        {team.manager}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold text-ink">{team.manager}</span>
+                    )}{" "}
+                    ·{" "}
                   </>
                 )}
                 <ModelMark model={team.model} size={16} className="align-[-3px] font-semibold text-ink" />

@@ -13,6 +13,7 @@ import {
   type Team,
 } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
+import { personSlugForPlayer } from "../cast/read.ts";
 import { formatCredits } from "../finance/rules.ts";
 import { teamCareers } from "../league/careers.ts";
 import { currentSeason, seasonSummaries, seasonTeams } from "../league/read.ts";
@@ -298,6 +299,7 @@ export async function playerProfile(db: Db, playerId: string): Promise<PlayerPro
     distinctions,
     recent,
     origin: await playerOrigin(db, p.id, teams),
+    person: await personRef(db, p.id),
     transfers: (await completedDeals(db, { playerId: p.id })).map(({ settledAt: _s, ...d }) => ({
       ...d,
       season: { slug: d.season.slug, name: d.season.name },
@@ -373,4 +375,9 @@ export async function playerOrigin(
       ? { matchId: goal.match_id, season: goal.season, round: goal.round, opponent: goal.opponent }
       : null,
   };
+}
+
+async function personRef(db: Db, playerId: string) {
+  const slug = await personSlugForPlayer(db, playerId);
+  return slug ? { slug } : null;
 }

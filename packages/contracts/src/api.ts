@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { PlayerCareersResponse } from "./careers.ts";
+import { PersonProfile } from "./cast.ts";
 import { ErrorEnvelope, Id, MicroUsd, Slug } from "./common.ts";
 import { DealView, TakeoverView } from "./deals.ts";
 import {
@@ -254,6 +255,8 @@ export const TeamDetailResponse = z.object({
   /** Why the club was taken over, if it ever was: the withdrawal, the numbers and the new owners' capital. */
   takeovers: z.array(TakeoverView).optional(),
   manager: PublicManager.nullable(),
+  /** The current manager as a person (cast/1), for their profile page. */
+  managerPerson: z.object({ slug: Slug }).nullable().optional(),
   standing: StandingRow.nullable(),
   fixtures: z.array(FixtureView),
   currentRevision: TacticalRevision.pick({
@@ -538,6 +541,16 @@ export const ROUTES: RouteDef[] = [
     params: { player: Id },
     response: PlayerProfileResponse,
     responseName: "PlayerProfileResponse",
+  },
+  {
+    method: "get",
+    path: "/people/{person}",
+    operationId: "getPerson",
+    summary:
+      "A person: fictional background (players), model and own words (AI managers), roles and relationships (cast/1)",
+    params: { person: Slug },
+    response: PersonProfile,
+    responseName: "PersonProfile",
   },
   {
     method: "get",

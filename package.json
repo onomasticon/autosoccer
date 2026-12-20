@@ -38,7 +38,8 @@
     "economy:integrated": "bun scripts/economy-integrated.ts",
     "models": "bun scripts/models.ts",
     "characters": "bun --cwd apps/characters vite",
-    "characters:cli": "bun scripts/characters.ts"
+    "characters:cli": "bun scripts/characters.ts",
+    "cast": "bun scripts/cast.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.5",

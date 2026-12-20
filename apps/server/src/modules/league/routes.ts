@@ -14,6 +14,7 @@ import {
 } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { Hono } from "hono";
+import { personSlugForManager } from "../cast/read.ts";
 import { leagueFounding } from "../founding/public.ts";
 import { charterOf } from "../founding/service.ts";
 import { contractJson, notFound } from "../http.ts";
@@ -298,6 +299,7 @@ export function leagueRoutes({ db }: { db: Db }) {
       team: toTeam(t),
       players,
       manager: mgr ?? null,
+      managerPerson: await personSlugForManager(db, t.id).then((slug) => (slug ? { slug } : null)),
       standing,
       fixtures,
       currentRevision,
