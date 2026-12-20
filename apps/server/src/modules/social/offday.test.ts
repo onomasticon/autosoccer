@@ -1,7 +1,7 @@
 import { createTestDatabase, type TestDatabase } from "@autosoccer/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { offlineWriter } from "./model-writer.ts";
-import { nextProspect, nextWrongCall, OFFDAY_JOB, processOffDay, tickOffDays } from "./offday.ts";
+import { nextProspect, nextWrongCall, OFFDAY_JOB, offDaySeasons, processOffDay, tickOffDays } from "./offday.ts";
 import { runScenario, type ScenarioResult } from "./scenario.ts";
 
 describe("story/1 off-day creator stories", () => {
@@ -47,6 +47,15 @@ describe("story/1 off-day creator stories", () => {
     expect(jobs.map((j) => j.key)).toEqual([`${OFFDAY_JOB}:${r.seasonId}:2027-06-01`]);
   });
 
+  it("keeps going between seasons, from the latest season with results", async () => {
+    await t.db`update seasons set status = 'completed', completed_at = now() where id = ${r.seasonId}`;
+    try {
+      expect(await offDaySeasons(t.db, "2027-07-01")).toEqual([{ id: r.seasonId }]);
+    } finally {
+      await t.db`update seasons set status = 'active', completed_at = null where id = ${r.seasonId}`;
+    }
+  });
+
   it("publishes a prospect watch and a look back, once, citing the record", async () => {
     const now = new Date(Date.UTC(2027, 5, 1, 15));
     const first = await processOffDay(t.db, { seasonId: r.seasonId, date: "2027-06-01", writer: offlineWriter, now });
@@ -62,7 +71,7 @@ describe("story/1 off-day creator stories", () => {
       ["podcast", "podcast-excerpt"],
     ]);
     expect(posts[0]!.body).toMatch(
-      new RegExp(`^${young.name}, aged 20, has started \\d of Harbour City's 5 league matches`),
+      new RegExp(`^${young.name}, aged 20, started \\d of Harbour City's 5 league matches in Season 1`),
     );
     expect(posts[0]!.citations[0]!.factId).toBe(`prospect:${r.seasonId}:${young.id}`);
     expect(posts[1]!.body).toMatch(/made a call: Max Ruiz starts the next match\. The record proved it wrong\./);

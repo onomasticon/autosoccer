@@ -8,7 +8,9 @@
  *   prediction. The fact is the claim and how the record settled it; the original post stays up.
  *
  * The scheduler queues one `stories.offday` job per league per day, after midday UTC, on days without
- * a fixture. A retried job publishes nothing twice (dedupe keys carry the date).
+ * a league fixture: the midseason break, and preseason and the days between seasons, when the voices
+ * draw on the latest season with results. A retried job publishes nothing twice (dedupe keys carry
+ * the date).
  */
 import type { EditorialFacts, Fact } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
@@ -28,23 +30,30 @@ export const OFFDAY_HOUR = 12;
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
-/** Queues today's off-day job for each live season without a fixture today. */
+/** For each active league without a fixture today, its latest season with results. */
+export async function offDaySeasons(db: Db, date: string): Promise<Array<{ id: string }>> {
+  return db<{ id: string }[]>`
+    select distinct on (l.id) s.id from leagues l join seasons s on s.league_id = l.id
+    where l.status = 'active' and s.status in ('active', 'completed')
+      and exists (select 1 from fixtures f join matches m on m.fixture_id = f.id
+        where f.season_id = s.id and m.status = 'completed')
+      and not exists (select 1 from fixtures f join seasons x on x.id = f.season_id
+        where x.league_id = l.id and (f.scheduled_at at time zone 'UTC')::date = ${date}::date)
+    order by l.id, s.created_at desc`;
+}
+
+/** Queues today's off-day job for each league without a fixture today. */
 export async function tickOffDays(db: Db, now = new Date()): Promise<number> {
   if (now.getUTCHours() < OFFDAY_HOUR) return 0;
   const date = day(now);
-  const seasons = await db<{ id: string }[]>`
-    select s.id from seasons s join leagues l on l.id = s.league_id
-    where s.status = 'active' and l.status = 'active'
-      and exists (select 1 from fixtures f join matches m on m.fixture_id = f.id
-        where f.season_id = s.id and m.status = 'completed')
-      and not exists (select 1 from fixtures f where f.season_id = s.id
-        and (f.scheduled_at at time zone 'UTC')::date = ${date}::date)`;
+  const seasons = await offDaySeasons(db, date);
   for (const s of seasons)
     await enqueue(db, { kind: OFFDAY_JOB, key: `${OFFDAY_JOB}:${s.id}:${date}`, payload: { seasonId: s.id, date } });
   return seasons.length;
 }
 
 interface Prospect {
+  season: string;
   id: string;
   name: string;
   team_id: string;
@@ -57,14 +66,14 @@ interface Prospect {
 
 /** The young starter most worth a profile who hasn't had one this season. */
 export async function nextProspect(db: Db, seasonId: string): Promise<Prospect | null> {
-  const [s] = await db<{ slug: string }[]>`select slug from seasons where id = ${seasonId}`;
+  const [s] = await db<{ slug: string; name: string }[]>`select slug, name from seasons where id = ${seasonId}`;
   const n = s ? seasonNumber(s.slug) : null;
   if (n === null) return null;
   const rows = await db<Prospect[]>`
     with played as (
       select m.request, m.events, f.home_team_id, f.away_team_id from matches m join fixtures f on f.id = m.fixture_id
       where f.season_id = ${seasonId} and m.status = 'completed')
-    select p.id, p.name, p.team_id, t.name as team, (${n}::int - p.born_season)::int as age,
+    select ${s!.name} as season, p.id, p.name, p.team_id, t.name as team, (${n}::int - p.born_season)::int as age,
       (select count(*) from played x where
         (x.home_team_id = p.team_id and x.request->'home'->'starters' @> jsonb_build_array(jsonb_build_object('playerId', p.id::text)))
         or (x.away_team_id = p.team_id and x.request->'away'->'starters' @> jsonb_build_array(jsonb_build_object('playerId', p.id::text))))::int as starts,
@@ -125,7 +134,7 @@ export async function processOffDay(
           fact: {
             id: `prospect:${opts.seasonId}:${p.id}`,
             kind: "stat",
-            statement: `${p.name}, aged ${p.age}, has started ${p.starts} of ${p.team}'s ${p.played} league matches this season, with ${p.goals} league goal${p.goals === 1 ? "" : "s"}`,
+            statement: `${p.name}, aged ${p.age}, started ${p.starts} of ${p.team}'s ${p.played} league matches in ${p.season}, with ${p.goals} league goal${p.goals === 1 ? "" : "s"}`,
             value: { age: p.age, starts: p.starts, played: p.played, goals: p.goals },
             source: { table: "players", id: p.id },
           },
@@ -219,9 +228,9 @@ export function offDayJobHandler(deps: { db: Db; writer: StoryWriter }) {
   return async (job: { payload: unknown }) => {
     const { seasonId, date } = job.payload as { seasonId: string; date: string };
     const [live] = await deps.db<{ ok: boolean }[]>`
-      select s.status = 'active' and l.status = 'active' as ok from seasons s join leagues l on l.id = s.league_id
-      where s.id = ${seasonId}`;
-    if (!live?.ok) return { result: { skipped: "season not active", date } };
+      select s.status in ('active', 'completed') and l.status = 'active' as ok
+      from seasons s join leagues l on l.id = s.league_id where s.id = ${seasonId}`;
+    if (!live?.ok) return { result: { skipped: "league not active", date } };
     const posts = await processOffDay(deps.db, { seasonId, date, writer: deps.writer });
     return { result: { date, posts: posts.map((p) => p.slug) } };
   };

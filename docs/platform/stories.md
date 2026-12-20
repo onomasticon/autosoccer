@@ -91,12 +91,14 @@ then free agents by rating.
 ## Off-day creator stories
 
 On a day with no league fixture, after 12:00 UTC, the scheduler queues one `stories.offday` job per
-live season (`social/offday.ts`). Two voices publish from the record:
+active league (`social/offday.ts`). That covers the midseason break, and also preseason and the days
+between seasons, when the voices draw on the latest season with results. Two voices publish from the
+record:
 
 - **Prospect watch:** the league's tactics creator profiles a young player (21 or under) who has
-  started at least 3 matches, and at least half of their club's matches, this season. The fact is
+  started at least 3 matches, and at least half of their club's matches, in that season. The fact is
   their age, starts and goals. Each player gets one profile a season.
-- **Looking back:** the league podcast revisits a prediction a voice got wrong this season, quoting
+- **Looking back:** the league podcast revisits a prediction a voice got wrong that season, quoting
   the claim as written. The original post stays up. Each prediction is revisited once, and the
   excerpt is read aloud like other podcast posts.
 
