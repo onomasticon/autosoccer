@@ -18,3 +18,5 @@ deploy/exe/.env
 deploy/exe/.deployed-tag
 deploy/exe/.previous-tag
 deploy/exe/backup.log
+__pycache__/
+*.pyc

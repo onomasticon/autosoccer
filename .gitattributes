@@ -1,3 +1,5 @@
 packages/characters/assets/**/*.glb filter=lfs diff=lfs merge=lfs -text
 packages/characters/assets/**/*.png filter=lfs diff=lfs merge=lfs -text
 assets/characters/**/*.blend filter=lfs diff=lfs merge=lfs -text
+assets/players/**/*.blend filter=lfs diff=lfs merge=lfs -text
+assets/players/**/*.fbx filter=lfs diff=lfs merge=lfs -text

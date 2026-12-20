@@ -1,4 +1,5 @@
 export * from "./api.ts";
+export * from "./appearance.ts";
 export * from "./brand.ts";
 export * from "./careers.ts";
 export * from "./cast.ts";
