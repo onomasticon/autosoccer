@@ -21,7 +21,7 @@ const bench = Number(opt("round", "4"));
 const db = createDb(url, { max: 4 });
 try {
   const r = await runScenario(db, {
-    seed: Number(opt("seed", "20270101")),
+    seed: Number(opt("seed", "20270209")),
     team: opt("team", "Red Rock Rovers"),
     bench: outcome === "routine" ? [] : outcome === "stays-out" ? [bench, bench + 1] : [bench],
     recall: outcome === "return" ? [bench + 1] : [],

@@ -60,8 +60,11 @@ DATABASE_URL=postgres://…/autosoccer_story_demo bun packages/db/src/migrate-cl
 DATABASE_URL=postgres://…/autosoccer_story_demo bun run story:demo -- --outcome return
 ```
 
-From seed 20270101, Red Rock Rovers' AI manager leaves out Max Ruiz (their clear leading scorer)
-in round 4 and recalls him in round 5. The script uses a scripted offline manager for that one
+From seed 20270209, Red Rock Rovers' AI manager leaves out Runa Dahl (their clear leading scorer,
+3 goals) in round 4, a 0–1 defeat to Saltmarsh Athletic, and recalls Dahl in round 5. Dahl doesn't score
+on returning. In a scan of 236 seed and club pairs (seeds 20270201–59 × 4 clubs), 8 were defeats, and
+in none did the returning scorer score: at about 0.6 goals a match that's the rare step. So the
+"returns and scores" revisit is covered by the writer's tests, not by this demo. The script uses a scripted offline manager for that one
 club (`social/scenario.ts`); the engine only reads the record, and the rest of the league plays
 normally. Alternate outcomes: `--outcome stays-out` (left out in both rounds: the prediction is
 marked wrong and the fan channel owns it) and `--outcome routine` (nobody left out: no stories, one
