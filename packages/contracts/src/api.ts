@@ -594,7 +594,8 @@ export const ROUTES: RouteDef[] = [
     method: "get",
     path: "/stories",
     operationId: "listDevelopingStories",
-    summary: "Stories that develop over matchdays, newest activity first; ?team= or ?season= narrows them (story/1)",
+    summary:
+      "Stories that develop over matchdays, newest activity first; ?team=, ?season= or ?player= narrows them (story/1)",
     response: StoryListResponse,
     responseName: "StoryListResponse",
   },

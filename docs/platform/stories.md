@@ -85,3 +85,15 @@ databases; the events, stories, voices' roles and the shape of every post don't.
 
 Additive migration (`0044_stories`). The engine starts on deploy, processes only rounds finished in
 the last 24 hours, makes no model calls, and logs and retries next tick if anything fails.
+
+## Where spectators see it
+
+- **The feed** (`/feed`, in the menu): developing stories and the latest posts. **Following** filters to
+  posts from followed channels, people and stories, and from the followed club's own voices.
+- **Following:** people, channels and stories have a Follow button (stored on the device only, like the
+  followed club: nothing is sent to the server, and cached pages stay the same for everyone).
+- **Homepage:** "From the stands" shows the latest developing stories, open ones first.
+- **Match centre:** "The debate" lists the posts about that match, first paragraph only.
+- **Club page:** "Talking points" lists the club's stories. **Player page:** "Talked about" lists
+  stories about the player.
+- Every post card links to its story; the story page links to the match records and the people.

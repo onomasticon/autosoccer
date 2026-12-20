@@ -1,5 +1,6 @@
 import type { StoryResponse } from "@autosoccer/contracts";
 import { Link } from "react-router";
+import { FollowToggle } from "../components/FollowToggle";
 import { PostCard } from "../components/PostCard";
 import { RouteError } from "../components/RouteError";
 import { SectionHeader } from "../components/SectionHeader";
@@ -47,6 +48,7 @@ export default function StoryPage({ loaderData: { story: s, timeline } }: Route.
           )}
         </p>
         {s.resolution && <p className="text-sm text-muted-text">{s.resolution}</p>}
+        <FollowToggle kind="story" slug={s.slug} name={s.title} />
       </header>
       <section aria-labelledby="timeline">
         <SectionHeader id="timeline" title="Timeline" meta={`${s.postCount} posts`} />
@@ -62,7 +64,7 @@ export default function StoryPage({ loaderData: { story: s, timeline } }: Route.
               </li>
             ) : (
               <li key={i.post.slug}>
-                <PostCard post={i.post} />
+                <PostCard post={i.post} inStory />
               </li>
             ),
           )}

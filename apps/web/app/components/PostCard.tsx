@@ -48,7 +48,17 @@ export function PredictionBadge({ p }: { p: NonNullable<Post["prediction"]> }) {
   );
 }
 
-export function PostCard({ post: p, compact = false }: { post: Post; compact?: boolean }) {
+export function PostCard({
+  post: p,
+  compact = false,
+  inStory = false,
+}: {
+  post: Post;
+  /** Only the first paragraph, for match and club pages. */
+  compact?: boolean;
+  /** Shown inside its own story's timeline: no link back to the story. */
+  inStory?: boolean;
+}) {
   return (
     <article
       className={`card-surface space-y-2 p-4 ${FORMAT_FRAME[p.format]}`}
@@ -80,13 +90,21 @@ export function PostCard({ post: p, compact = false }: { post: Post; compact?: b
         {" · "}
         {formatDate(p.publishedAt)}
       </p>
-      {!compact && <p className="whitespace-pre-line text-sm">{p.body}</p>}
+      <p className="whitespace-pre-line text-sm">{compact ? p.body.split("\n\n")[0] : p.body}</p>
       {p.prediction && <PredictionBadge p={p.prediction} />}
       {p.revisits && (
         <p className="text-xs">
           Revisits{" "}
           <Link to={`/posts/${p.revisits.slug}`} className="underline underline-offset-4">
             {p.revisits.title}
+          </Link>
+        </p>
+      )}
+      {p.story && !inStory && (
+        <p className="text-xs" data-testid="post-story-link">
+          Part of a developing story:{" "}
+          <Link to={`/stories/${p.story.slug}`} className="font-semibold underline underline-offset-4">
+            {p.story.title}
           </Link>
         </p>
       )}

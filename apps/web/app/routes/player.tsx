@@ -1,4 +1,10 @@
-import type { FixtureStory, PersonProfile, PlayerProfileResponse, SeasonResponse } from "@autosoccer/contracts";
+import type {
+  FixtureStory,
+  PersonProfile,
+  PlayerProfileResponse,
+  SeasonResponse,
+  StoryListResponse,
+} from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { PlayerTransfers } from "../components/Consequences";
 import { FollowButton } from "../components/FollowClub";
@@ -11,6 +17,7 @@ import { KIND_LABEL } from "../components/PlayerSpotlight";
 import { RouteError } from "../components/RouteError";
 import { SectionHeader } from "../components/SectionHeader";
 import { EmptyState } from "../components/States";
+import { StoryList } from "../components/StoryList";
 import { TeamBadge } from "../components/TeamBadge";
 import { apiMaybe, apiOr404 } from "../lib/api.server";
 import { kickoffUtc, matchdayHref } from "../lib/matchday";
@@ -20,7 +27,7 @@ import type { Route } from "./+types/player";
 
 export async function loader({ params }: Route.LoaderArgs) {
   const profile = await apiOr404<PlayerProfileResponse>(`/api/v1/players/${encodeURIComponent(params.id)}`);
-  const [season, story, person] = await Promise.all([
+  const [season, story, person, threads] = await Promise.all([
     apiMaybe<SeasonResponse>("/api/v1/seasons/current"),
     profile.next
       ? apiMaybe<FixtureStory>(`/api/v1/fixtures/${encodeURIComponent(profile.next.fixtureId)}/story`)
@@ -28,13 +35,14 @@ export async function loader({ params }: Route.LoaderArgs) {
     profile.person
       ? apiMaybe<PersonProfile>(`/api/v1/people/${encodeURIComponent(profile.person.slug)}`)
       : Promise.resolve(null),
+    apiMaybe<StoryListResponse>(`/api/v1/stories?player=${encodeURIComponent(profile.career.playerId)}&limit=4`),
   ]);
   // What's at stake next, from the fixture story's record lines (never the result).
   const stakes = (story?.prematch.lines ?? [])
     .filter((l) => l.source === "record" && l.kind !== "fixture" && l.kind !== "tactics")
     .slice(0, 2)
     .map((l) => l.text);
-  return { ...profile, teams: season?.teams ?? [], stakes, personProfile: person };
+  return { ...profile, teams: season?.teams ?? [], stakes, personProfile: person, threads: threads?.stories ?? [] };
 }
 
 export const meta: Route.MetaFunction = ({ data }) =>
@@ -142,6 +150,12 @@ export default function PlayerPage({ loaderData }: Route.ComponentProps) {
               </EmptyState>
             )}
           </section>
+          {loaderData.threads.length > 0 && (
+            <section aria-labelledby="player-stories" data-testid="player-stories">
+              <SectionHeader id="player-stories" title="Talked about" meta="Developing stories" />
+              <StoryList stories={loaderData.threads} />
+            </section>
+          )}
           {loaderData.origin && (
             <section aria-labelledby="origin">
               <SectionHeader id="origin" title="How they joined" meta="From the signing record" />
