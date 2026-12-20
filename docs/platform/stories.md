@@ -1,0 +1,87 @@
+# Developing stories (story/1, #204)
+
+After each round, the story engine reads the official record, finds what is worth talking about,
+and has the right voices publish about it. It writes posts (`social/1`), never official reporting,
+and nothing it does can affect a match or the season.
+
+## How a round is processed
+
+`tickStories` runs on every scheduler tick, after cast and media sync and prediction settling. It
+finds each live league's newest season's fully played rounds that haven't been processed yet, and
+for each one, `processRound`:
+
+1. **Extracts events** from the record (`social/events.ts`). Each event is stored once per dedupe key.
+   - `left-out`: a club's clear leading league scorer (at least one goal, strictly ahead of
+     everyone else at the club) didn't start, while fit, registered and not replaced for injury.
+     An injured or departed player isn't "left out": the reason is on record, so there's no debate.
+   - `returned` / `stayed-out`: the next match of a player with an open selection story.
+2. **Opens, develops or resolves stories.** A `left-out` in a match the club didn't win opens a
+   selection story (a win quiets it). A return resolves it; staying out marks it developing.
+3. **Ranks actions** by stakes (a defeat over a draw, more goals over fewer) and unresolved history
+   (follow-ups rank first), then publishes within the round's budget (8 posts by default). Each
+   voice speaks at most once a round.
+4. **Marks the round processed** (`story_rounds`, with a summary of events, stories, posts and
+   anything skipped and why). A repeated or retried tick publishes nothing twice.
+
+Rounds that finished more than 24 hours before the engine first sees them are marked processed
+without posts, so switching it on never floods the league with stale coverage.
+
+## Who says what
+
+| Story step | Voice | Format and label |
+| --- | --- | --- |
+| Left out | The club's fan channel questions it and predicts a return | reaction · prediction |
+| Left out | The club's patient supporter group backs the replacement | fan statement · statement |
+| Left out | The tactics creator reads the match from the recorded setup | analysis · analysis |
+| Returned | The fan channel revisits its take, linking the original | revisit · opinion |
+| Stayed out | The fan channel owns its wrong prediction | revisit · opinion |
+| Every round | The watchalong's round thread | watchalong · opinion |
+
+Every post passes the `social/1` checks (citations, no quotes, official scorelines only, hedged
+predictions, the knowledge cut-off). Posts are never edited; predictions settle from the record.
+
+**No invented reasons.** The record says who started, not why. Posts say plainly that no reason is
+on record, and the tests fail if a post explains a selection (injury, discipline, a fall-out).
+
+## Writers
+
+The offline template writer (`social/writer.ts`) is the only writer in this version: deterministic
+words chosen by a hash of the dedupe key, every factual sentence restating a cited fact. It costs
+nothing and makes no model calls. A model writer can slot in behind `offlineDraft` later, within the
+editorial ledger and its caps, with the offline draft as its fallback.
+
+## Reproducing the two-match story
+
+```sh
+createdb autosoccer_story_demo   # or via docker compose exec db …
+DATABASE_URL=postgres://…/autosoccer_story_demo bun packages/db/src/migrate-cli.ts
+DATABASE_URL=postgres://…/autosoccer_story_demo bun run story:demo -- --outcome return
+```
+
+From seed 20270101, Red Rock Rovers' AI manager leaves out Max Ruiz (their clear leading scorer)
+in round 4 and recalls him in round 5. The script uses a scripted offline manager for that one
+club (`social/scenario.ts`); the engine only reads the record, and the rest of the league plays
+normally. Alternate outcomes: `--outcome stays-out` (left out in both rounds: the prediction is
+marked wrong and the fan channel owns it) and `--outcome routine` (nobody left out: no stories, one
+round thread a round). The script refuses any database whose name doesn't contain `demo` or `test`.
+
+Outlet and person names come from seeds that include database ids, so they differ between fresh
+databases; the events, stories, voices' roles and the shape of every post don't.
+
+## Adding a trigger or a voice
+
+- **Trigger:** add an event kind to `story_events` and `extractEvents`. Read only the record, and
+  skip the event whenever the record already explains it.
+- **Voice role:** add a `Role` to the writer with its templates, and an action in `processRound`
+  choosing the outlet by kind and stance. Cite a fact for every factual sentence.
+
+## API and pages
+
+- `GET /api/v1/stories` (`?team=`, `?season=`) and `GET /api/v1/stories/{story}`: the story with its
+  timeline of recorded events and posts.
+- `/stories/:slug` shows the timeline; a post that belongs to a story links to it.
+
+## Rollout
+
+Additive migration (`0044_stories`). The engine starts on deploy, processes only rounds finished in
+the last 24 hours, makes no model calls, and logs and retries next tick if anything fails.

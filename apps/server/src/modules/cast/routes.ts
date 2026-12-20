@@ -1,8 +1,17 @@
-import { OutletResponse, PersonProfile, PostListResponse, PostResponse, VoicesResponse } from "@autosoccer/contracts";
+import {
+  DEVELOPING_STORY_CONTRACT,
+  OutletResponse,
+  PersonProfile,
+  PostListResponse,
+  PostResponse,
+  StoryListResponse,
+  StoryResponse,
+  VoicesResponse,
+} from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { Hono } from "hono";
 import { contractJson, notFound } from "../http.ts";
-import { listResponse, post, posts } from "../social/read.ts";
+import { listResponse, post, posts, stories, story } from "../social/read.ts";
 import { personProfile } from "./read.ts";
 import { outlet, voices } from "./voices.ts";
 
@@ -48,6 +57,23 @@ export function castRoutes({ db }: { db: Db }) {
     const p = await post(db, slug);
     if (!p) return notFound(c, "Post");
     return contractJson(c, PostResponse, { contract: "social/1", post: p });
+  });
+  // Developing stories (story/1): ?team= or ?season= narrows them.
+  r.get("/stories", async (c) => {
+    const q = (k: string) => (c.req.query(k) && SLUG.test(c.req.query(k)!) ? c.req.query(k)! : undefined);
+    const list = await stories(
+      db,
+      { teamSlug: q("team"), seasonSlug: q("season") },
+      Number(c.req.query("limit") ?? 20) || 20,
+    );
+    return contractJson(c, StoryListResponse, { contract: DEVELOPING_STORY_CONTRACT, stories: list });
+  });
+  r.get("/stories/:slug", async (c) => {
+    const slug = c.req.param("slug");
+    if (!SLUG.test(slug)) return notFound(c, "Story");
+    const s = await story(db, slug);
+    if (!s) return notFound(c, "Story");
+    return contractJson(c, StoryResponse, { contract: DEVELOPING_STORY_CONTRACT, ...s });
   });
   return r;
 }

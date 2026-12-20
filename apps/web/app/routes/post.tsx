@@ -21,6 +21,14 @@ const sourceHref = (s: { table: string; id: string }) =>
 export default function PostPage({ loaderData: { post: p } }: Route.ComponentProps) {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
+      {p.story && (
+        <p className="text-sm" data-testid="post-story">
+          Part of a developing story:{" "}
+          <Link to={`/stories/${p.story.slug}`} className="font-semibold underline underline-offset-4">
+            {p.story.title}
+          </Link>
+        </p>
+      )}
       <PostCard post={p} />
       <section aria-labelledby="record">
         <SectionHeader id="record" title="What the record says" meta="Official" />

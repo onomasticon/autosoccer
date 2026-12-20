@@ -24,7 +24,7 @@ import { ClubFinancesResponse } from "./finance.ts";
 import { CharterResponse, LeagueFounding } from "./founding.ts";
 import { Match, OfficialEvent, TeamMatchStats } from "./match.ts";
 import { OutletResponse, OutletSummary, VoicesResponse } from "./media.ts";
-import { PostListResponse, PostResponse } from "./social.ts";
+import { PostListResponse, PostResponse, StoryListResponse, StoryResponse } from "./social.ts";
 import { PlayerListResponse, PlayerProfileResponse, SpotlightResponse } from "./spotlight.ts";
 import { FixtureStory } from "./story.ts";
 import { TransferWindowKind, TransferWindowResponse } from "./transfers.ts";
@@ -589,6 +589,23 @@ export const ROUTES: RouteDef[] = [
     params: { post: Slug },
     response: PostResponse,
     responseName: "PostResponse",
+  },
+  {
+    method: "get",
+    path: "/stories",
+    operationId: "listDevelopingStories",
+    summary: "Stories that develop over matchdays, newest activity first; ?team= or ?season= narrows them (story/1)",
+    response: StoryListResponse,
+    responseName: "StoryListResponse",
+  },
+  {
+    method: "get",
+    path: "/stories/{story}",
+    operationId: "getDevelopingStory",
+    summary: "A developing story: the recorded events and the posts about it, in order (story/1)",
+    params: { story: Slug },
+    response: StoryResponse,
+    responseName: "StoryResponse",
   },
   {
     method: "get",
