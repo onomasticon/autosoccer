@@ -6,6 +6,7 @@
  */
 import { createDb } from "@autosoccer/db";
 import { loadConfig } from "../apps/server/src/config.ts";
+import { syncMedia } from "../apps/server/src/modules/cast/media.ts";
 import { personProfile } from "../apps/server/src/modules/cast/read.ts";
 import { syncCast } from "../apps/server/src/modules/cast/sync.ts";
 
@@ -20,6 +21,8 @@ try {
     console.log(
       `cast sync: ${r.players} players and ${r.managers} managers added, ${r.ended} manager roles ended, ${r.renamed} renamed`,
     );
+    const m = await syncMedia(db);
+    console.log(`media sync: ${m.outlets} outlets, ${m.people} hosts and members, ${m.journalists} journalists added`);
   } else if (cmd === "show") {
     console.log(JSON.stringify(await personProfile(db, opt("person") ?? ""), null, 2));
   } else throw new Error(`unknown command ${cmd}`);

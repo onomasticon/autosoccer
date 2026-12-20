@@ -23,6 +23,7 @@ import { DugoutResponse, ManagerProfile, TeamDugoutResponse } from "./dugout.ts"
 import { ClubFinancesResponse } from "./finance.ts";
 import { CharterResponse, LeagueFounding } from "./founding.ts";
 import { Match, OfficialEvent, TeamMatchStats } from "./match.ts";
+import { OutletResponse, OutletSummary, VoicesResponse } from "./media.ts";
 import { PlayerListResponse, PlayerProfileResponse, SpotlightResponse } from "./spotlight.ts";
 import { FixtureStory } from "./story.ts";
 import { TransferWindowKind, TransferWindowResponse } from "./transfers.ts";
@@ -257,6 +258,8 @@ export const TeamDetailResponse = z.object({
   manager: PublicManager.nullable(),
   /** The current manager as a person (cast/1), for their profile page. */
   managerPerson: z.object({ slug: Slug }).nullable().optional(),
+  /** The club's fan channel and supporter groups (media/1). */
+  voices: z.array(OutletSummary).optional(),
   standing: StandingRow.nullable(),
   fixtures: z.array(FixtureView),
   currentRevision: TacticalRevision.pick({
@@ -551,6 +554,23 @@ export const ROUTES: RouteDef[] = [
     params: { person: Slug },
     response: PersonProfile,
     responseName: "PersonProfile",
+  },
+  {
+    method: "get",
+    path: "/voices",
+    operationId: "listVoices",
+    summary: "The league's independent media and supporter groups (media/1)",
+    response: VoicesResponse,
+    responseName: "VoicesResponse",
+  },
+  {
+    method: "get",
+    path: "/voices/{outlet}",
+    operationId: "getOutlet",
+    summary: "An outlet: format, stance, sources, audience and its people (media/1)",
+    params: { outlet: Slug },
+    response: OutletResponse,
+    responseName: "OutletResponse",
   },
   {
     method: "get",

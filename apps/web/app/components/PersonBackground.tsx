@@ -80,7 +80,12 @@ export function PersonBackground({ person }: { person: PersonProfile }) {
 const capital = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
 
 function roleLine(r: PersonRole): string {
-  const what = r.role === "player" ? "Player" : r.role === "manager" ? "Manager" : "Journalist";
+  if (r.link.outlet) {
+    const title = r.title ? capital(r.title) : r.role === "supporter" ? "Member" : "Host";
+    return `${title}, ${r.link.outlet.name}${r.role === "supporter" && r.team ? ` (${r.team.name} supporters)` : ""}`;
+  }
+  if (r.role === "journalist") return "Journalist, the league's newsroom";
+  const what = r.role === "player" ? "Player" : "Manager";
   const span = r.from
     ? r.current
       ? `since ${r.from.name}`
@@ -99,12 +104,23 @@ export function PersonRoles({ roles }: { roles: PersonRole[] }) {
   return (
     <ul className="card-surface divide-y divide-line text-sm" data-testid="person-roles">
       {roles.map((r, i) => (
-        <li key={`${r.role}-${r.team?.id ?? "none"}-${i}`} className="flex flex-wrap items-center gap-2 px-5 py-3">
+        <li
+          key={`${r.role}-${r.link.outlet?.slug ?? r.team?.id ?? "none"}-${i}`}
+          className="flex flex-wrap items-center gap-2 px-5 py-3"
+        >
           <span className={r.current ? "font-semibold" : ""}>{roleLine(r)}</span>
           {r.current && <span className="rounded bg-yellow px-1.5 py-0.5 text-xs font-bold text-ink">Now</span>}
           {r.link.playerId ? (
             <Link to={`/players/${r.link.playerId}`} className="ml-auto text-xs underline underline-offset-4">
               Career record
+            </Link>
+          ) : r.link.outlet ? (
+            <Link to={`/voices/${r.link.outlet.slug}`} className="ml-auto text-xs underline underline-offset-4">
+              Outlet
+            </Link>
+          ) : r.link.journalistSlug ? (
+            <Link to={`/journalists/${r.link.journalistSlug}`} className="ml-auto text-xs underline underline-offset-4">
+              Articles
             </Link>
           ) : r.link.teamSlug ? (
             <Link to={`/teams/${r.link.teamSlug}`} className="ml-auto text-xs underline underline-offset-4">

@@ -14,6 +14,7 @@ export const NAV = [
 /** Secondary destinations, shown in the menu panel only. */
 const MORE = [
   { to: "/journalists", label: "Personalities" },
+  { to: "/voices", label: "Voices" },
   { to: "/search", label: "Search" },
 ] as const;
 
