@@ -143,6 +143,9 @@ export async function extractEvents(db: Db, seasonId: string, round: number): Pr
 
       const top = await leadingScorer(db, seasonId, s.teamId, round);
       if (!top || top.goals < MIN_GOALS || started.has(top.player_id)) continue;
+      // Left out means a change: they started the club's previous match. A player who hasn't been
+      // starting for a while wasn't left out this week, and nothing on record says why.
+      if (!prev.includes(top.player_id)) continue;
       if (open.some((st) => st.player_id === top.player_id)) continue; // already a story
       const [fit] = await db<{ name: string }[]>`
         select p.name from players p

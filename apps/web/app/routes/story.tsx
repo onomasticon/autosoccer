@@ -20,6 +20,7 @@ const STATUS: Record<StoryResponse["story"]["status"], string> = {
   developing: "Developing",
   resolved: "Resolved",
   fizzled: "Fizzled out",
+  withdrawn: "Withdrawn",
 };
 
 export default function StoryPage({ loaderData: { story: s, timeline } }: Route.ComponentProps) {
