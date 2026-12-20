@@ -241,4 +241,40 @@ describe("story/1 writer", () => {
     expect(none).toMatch(/2 league goals this season\./);
     expect(none).not.toMatch(/side was changed|instead/);
   });
+
+  it("revisits a right call when the player returns and scores, citing the goal (the issue's demo arc)", () => {
+    const fact = (id: string, kind: "score" | "lineup" | "goal") => ({
+      id,
+      kind,
+      statement: id,
+      value: null,
+      source: { table: "matches", id: "m" },
+    });
+    const spec = {
+      role: "revisit-right" as const,
+      key: "r",
+      player: "Max Ruiz",
+      team: "Red Rock Rovers",
+      opponent: "Northgate Comets",
+      result: "W" as const,
+      goalsFor: 2,
+      goalsAgainst: 0,
+      goalsBefore: 2,
+      goalsInMatch: 1,
+      replacements: [],
+      outletName: "RRR Terrace TV",
+      facts: {
+        score: fact("match:m:score", "score"),
+        lineup: fact("match:m:lineup:home", "lineup"),
+        goal: fact("match:m:goal:1", "goal"),
+      },
+    };
+    const d = offlineDraft(spec);
+    expect(d.title).toBe("Max Ruiz is back, and scoring");
+    expect(d.body).toMatch(/Max Ruiz started this time and scored, and/);
+    expect(d.citations.map((c) => c.factId)).toEqual(["match:m:score", "match:m:lineup:home", "match:m:goal:1"]);
+    const quiet = offlineDraft({ ...spec, goalsInMatch: 0 });
+    expect(quiet.title).toBe("Max Ruiz is back in the side");
+    expect(quiet.citations.map((c) => c.factId)).not.toContain("match:m:goal:1");
+  });
 });
