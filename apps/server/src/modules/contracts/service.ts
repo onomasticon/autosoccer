@@ -28,6 +28,7 @@ import { borrowingOptions, borrowSecured, mandateOf } from "../insolvency/lender
 import { overallRating, playerAttributes } from "../league/attributes.ts";
 import { seasonNumber } from "../league/rollover.ts";
 import { type ClubState, type Offer, type PoolPlayer, settleRound } from "../players/recruitment.ts";
+import { CONSEQUENCES_RULE, renewalTerms, supporterMood } from "../social/consequences.ts";
 import { TRANSFER_2 } from "../transfers/rules.ts";
 import { repairLineup } from "../transfers/settle.ts";
 import {
@@ -259,7 +260,18 @@ export async function contractFacts(db: Db, w: MarketWindow, step: Step, teamId:
   };
   if (step === "renewals") {
     const ending = new Set(contracts.filter((c) => c.ends_season < s.number).map((c) => c.player_id));
-    return { ...base, expiring: squad.filter((p) => ending.has(p.id)).map(fact) };
+    const expiring: ContractPlayerFact[] = [];
+    for (const p of squad.filter((x) => ending.has(x.id))) {
+      // consequences/1: what renewing them actually costs, and why it differs from the market wage.
+      const r = await renewalTerms(db, {
+        playerId: p.id,
+        teamId,
+        seasonId: s.id,
+        market: marketWage(p.overall, s.rounds),
+      });
+      expiring.push({ ...fact(p), marketWagePerSeason: r.wage, renewalNote: r.note });
+    }
+    return { ...base, expiring, supporters: await supporterMood(db, teamId, s.id) };
   }
   const free = shortlist(
     (await playersOf(db, s.id, { unattached: true })).map((p) => ({ ...p, minWage: termsOf(p, s).minWage })),
@@ -549,11 +561,22 @@ async function settleRenewalsTx(db: Db, windowId: string): Promise<{ renewed: nu
         released++;
       } else {
         await t`update player_contracts set status = 'expired', ended_at = now() where id = ${c.id}`;
+        const r = await renewalTerms(t, {
+          playerId: c.player_id,
+          teamId: c.team_id,
+          seasonId: s.id,
+          market: marketWage(p.overall, s.rounds),
+        });
+        // Logged once per contract with its inputs (consequences/1).
+        await t`insert into consequences (kind, subject_kind, subject_id, season_id, cause, before, after, inputs)
+          values ('renewal', 'player', ${c.player_id}, ${s.id}, ${`renewal:${c.id}`}, ${r.market}, ${r.wage},
+            ${t.json({ rule: CONSEQUENCES_RULE, loyalty: r.loyalty, sentiment: r.sentiment, rate: r.rate, note: r.note, teamId: c.team_id } as never)})
+          on conflict do nothing`;
         await signContract(t, {
           playerId: c.player_id,
           teamId: c.team_id,
           seasonId: s.id,
-          wage: marketWage(p.overall, s.rounds),
+          wage: r.wage,
           years: yearsFor(ageOf(p.born_season, s.number)),
           startsSeason: s.number,
           via: "renewal",
