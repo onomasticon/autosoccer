@@ -69,11 +69,7 @@ export default function LeaguePage({ loaderData }: Route.ComponentProps) {
       )}
       {cast && cast.officials.length > 0 && (
         <section aria-labelledby="officials">
-          <SectionHeader
-            id="officials"
-            title="Officials and agents"
-            meta="The rules decide"
-          />
+          <SectionHeader id="officials" title="Officials and agents" meta="The rules decide" />
           <LeagueOfficials data={cast} />
         </section>
       )}
