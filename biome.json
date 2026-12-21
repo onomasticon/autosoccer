@@ -15,6 +15,7 @@
       "!docs/**/*.json",
       "!**/*.css",
       "!packages/characters/assets",
+      "!assets/players/base",
       "!packages/characters/reference/*.mjs"
     ]
   },
