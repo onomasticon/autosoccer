@@ -3,6 +3,7 @@ import type { Db } from "@autosoccer/db";
 import type { ReplayStore } from "@autosoccer/sim-adapter";
 import { Hono } from "hono";
 import { type Logger, silentLogger } from "./log.ts";
+import { opportunityRoutes } from "./modules/agents/opportunity-routes.ts";
 import { agentRoutes } from "./modules/agents/routes.ts";
 import { castRoutes } from "./modules/cast/routes.ts";
 import { marketRoutes } from "./modules/contracts/routes.ts";
@@ -87,6 +88,7 @@ export function createApp({ db, store, log = silentLogger, opsToken }: AppDeps) 
   api.route("/", ledgerRoutes({ db }));
   api.route("/", editorialRoutes({ db }));
   api.route("/", dugoutRoutes({ db }));
+  api.route("/", opportunityRoutes({ db }));
   api.route("/", storyRoutes({ db }));
   api.route("/", spotlightRoutes({ db }));
   api.route("/", castRoutes({ db, store }));

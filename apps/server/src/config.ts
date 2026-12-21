@@ -41,6 +41,10 @@ const Env = z.object({
   STORY_WRITER: z.enum(["openai", "offline"]).optional(),
   /** Read podcast and watchalong posts aloud (speech/1, gpt-audio-1.5). Default: on if OPENAI_API_KEY is set. */
   STORY_SPEECH: z.enum(["on", "off"]).optional(),
+  /** Manager opportunities (#197): a season strategy per club in the preseason. */
+  MANAGER_SEASON_STRATEGY: z.enum(["on", "off"]).default("on"),
+  /** Daily club management (#197): one bounded call per club a day; never at the expense of match decisions. */
+  MANAGER_MANAGEMENT: z.enum(["on", "off"]).default("on"),
   /** Run the round scheduler inside the worker process (leader-elected across workers). */
   SCHEDULER_ENABLED: z.enum(["true", "false"]).default("true"),
   SCHEDULER_INTERVAL_MS: z.coerce.number().int().positive().default(5000),

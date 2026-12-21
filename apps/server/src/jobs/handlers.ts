@@ -1,8 +1,10 @@
 /** All background job handlers, wired together (used by the worker process and CLIs). */
+
 import type { Db } from "@autosoccer/db";
 import type { ReplayStore } from "@autosoccer/sim-adapter";
 import type { Logger } from "../log.ts";
 import type { LlmClient } from "../modules/agents/llm.ts";
+import { opportunityJobHandlers } from "../modules/agents/opportunities.ts";
 import { type ComputeGate, enqueueManagerJobs, managerJobHandlers } from "../modules/agents/service.ts";
 import { contractJobHandlers } from "../modules/contracts/scheduler.ts";
 import { offlineEditorialLlm } from "../modules/editorial/offline.ts";
@@ -72,6 +74,7 @@ export function buildHandlers(d: PlatformDeps): Record<string, JobHandler> {
     }),
     // Every manager call is metered against the team's season budget unless a gate is injected.
     ...managerJobHandlers({ db: d.db, llm: d.llm, llmFor: d.llmFor, gate: d.gate ?? ledgerGate(d.db), log: d.log }),
+    ...opportunityJobHandlers({ db: d.db, llm: d.llm, llmFor: d.llmFor, gate: d.gate ?? ledgerGate(d.db), log: d.log }),
     // Transfer-window decisions (listing, bidding, replying), metered the same way.
     ...transferJobHandlers({ db: d.db, llm: d.llm, llmFor: d.llmFor, gate: d.gate ?? ledgerGate(d.db), log: d.log }),
     // transfer/2 contract decisions (renewals, free-agent offers), metered the same way.

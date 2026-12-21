@@ -56,6 +56,8 @@ const scheduler =
         respectSchedule: config.SCHEDULE_RESPECT_KICKOFF === "true",
         // The worker always has the newsroom's job handlers (offline template writer without a key).
         previews: true,
+        managerOpportunities:
+          config.MANAGER_SEASON_STRATEGY === "on" ? { management: config.MANAGER_MANAGEMENT === "on" } : undefined,
         rollover:
           config.SEASON_ROLLOVER === "true"
             ? {
