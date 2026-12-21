@@ -115,6 +115,41 @@ describe("show/1 Rewind: produced on deployment, once, from the record", () => {
     expect(audio.headers.get("content-type")).toBe("audio/mpeg");
   });
 
+  it("retries a take that strays from the script, and stores the second take under a valid key", async () => {
+    let first = true;
+    const strays: SpeechClient = async (req) => {
+      const r = await voice()(req);
+      if (first) {
+        first = false;
+        return { ...r, transcript: "Of course. Please let me know what you'd like me to read." };
+      }
+      return r;
+    };
+    const { voiceLines } = await import("./voice.ts");
+    const out = await voiceLines(
+      { db: t.db, store, speak: strays, gate: showsGate(t.db) },
+      {
+        slug: "retry-check",
+        seasonId: r.seasonId,
+        agentId: (await t.db<{ id: string }[]>`select league_id as id from seasons where id = ${r.seasonId}`)[0]!.id,
+        lines: [
+          {
+            id: "l1",
+            speaker: "rewind-narrator",
+            text: "Let's see that again.",
+            label: "narration",
+            sources: [],
+            facts: [],
+            priority: 1,
+          },
+        ],
+        voiceOf: () => ({ voice: "cedar", instructions: "" }),
+        capMicroUsd: 1_000_000,
+      },
+    );
+    expect(out.voiced.get("l1")?.uri).toMatch(/^local:\/\/shows\/retry-check\/l1-[0-9a-f]{16}\.mp3$/);
+  });
+
   it("shows a missing-footage card when a replay is gone, and captions when the voice is down", async () => {
     const [m] = await t.db<{ id: string }[]>`
       select m.id from matches m join fixtures f on f.id = m.fixture_id where f.season_id = ${r.seasonId} and f.round = 1 order by f.scheduled_at limit 1`;

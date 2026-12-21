@@ -91,7 +91,9 @@ export async function voiceLines(
         await db`update agent_runs set status = 'failed', cost_micro_usd = ${cost}, error = ${`transcript matched ${match.toFixed(3)}`}, finished_at = now() where id = ${run!.id}`;
         return "mismatch";
       }
-      const uri = await store.put(`shows/${opts.slug}/${l.id}-${key.slice(-12)}.mp3`, reply.audio);
+      // A storage-safe name per take (keys carry colons, which object stores refuse).
+      const file = createHash("sha256").update(key).digest("hex").slice(0, 16);
+      const uri = await store.put(`shows/${opts.slug}/${l.id}-${file}.mp3`, reply.audio);
       const out: Voiced = { uri, durationSec: Math.max(0.6, reply.usage.audioOut / AUDIO_TOKENS_PER_SECOND) };
       await db`update agent_runs set status = 'succeeded', provider = 'openai', model = ${SPEECH_MODEL.apiModelId}, output = ${db.json(out as never)},
           cost_micro_usd = ${cost}, finished_at = now() where id = ${run!.id}`;

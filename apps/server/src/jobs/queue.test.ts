@@ -1,6 +1,6 @@
 import { createTestDatabase, type TestDatabase } from "@autosoccer/db/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { backoffMs, claim, complete, enqueue, fail, failExhausted } from "./queue.ts";
+import { backoffMs, claim, complete, enqueue, fail, failExhausted, renewLease } from "./queue.ts";
 import { createWorker, PermanentJobError } from "./worker.ts";
 
 let t: TestDatabase;
@@ -96,5 +96,21 @@ describe("worker", () => {
     expect(ok).toMatchObject({ status: "succeeded", result: { doubled: 4 }, artifacts: [{ kind: "thing", id: "1" }] });
     const [bad] = await t.db`select status, attempts from jobs where idempotency_key = 'b'`;
     expect(bad).toMatchObject({ status: "failed", attempts: 1 });
+  });
+  it("renews a running job's lease only for the worker holding it", async () => {
+    await enqueue(t.db, { kind: "lease-check", key: "lease-check:1" });
+    const job = (await claim(t.db, "w1", { kinds: ["lease-check"] }))!;
+    await t.db`update jobs set locked_at = now() - interval '10 minutes' where id = ${job.id}`;
+    await renewLease(t.db, job.id, "w2");
+    const [a] = await t.db<
+      { stale: boolean }[]
+    >`select locked_at < now() - interval '5 minutes' as stale from jobs where id = ${job.id}`;
+    expect(a!.stale).toBe(true);
+    await renewLease(t.db, job.id, "w1");
+    const [b] = await t.db<
+      { stale: boolean }[]
+    >`select locked_at < now() - interval '5 minutes' as stale from jobs where id = ${job.id}`;
+    expect(b!.stale).toBe(false);
+    expect(await claim(t.db, "w3", { kinds: ["lease-check"] })).toBeNull();
   });
 });

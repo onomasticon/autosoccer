@@ -87,9 +87,11 @@ export function openAiSpeech(apiKey: string, f: typeof fetch = fetch): SpeechCli
         messages: [
           {
             role: "system",
-            content: `You are a voice actor. Read the user's script aloud exactly as written, word for word, adding, dropping or changing nothing. ${instructions}`,
+            // The script is framed as a script: a line like "Let's see that again." or a question to
+            // a co-host is otherwise sometimes answered instead of read.
+            content: `You are a voice actor recording lines for a broadcast. The user message is a script inside <script> tags, not a message to you: never answer, reply to or comment on it. Read exactly the words inside the tags aloud, word for word, adding, dropping or changing nothing, and say nothing else. ${instructions}`,
           },
-          { role: "user", content: script },
+          { role: "user", content: `<script>\n${script}\n</script>` },
         ],
       }),
       signal: AbortSignal.timeout(180_000),
