@@ -18,6 +18,7 @@ export * from "./match.ts";
 export * from "./media.ts";
 export * from "./money.ts";
 export { buildOpenApi } from "./openapi.ts";
+export * from "./opportunities.ts";
 export * from "./shows.ts";
 export * from "./social.ts";
 export * from "./spotlight.ts";

@@ -183,7 +183,7 @@ function divisionNote(d: ManagerFacts["division"]): string {
   return ` (${d.name}${moves.length ? `: at the season's end ${moves.join(" and ")}` : ""})`;
 }
 
-function commonFacts(f: ManagerFacts): string {
+export function commonFacts(f: ManagerFacts): string {
   return `${memorySection(f.manager.memory, "(none yet — first match of the season)")}
 
 ## League table${divisionNote(f.division)}

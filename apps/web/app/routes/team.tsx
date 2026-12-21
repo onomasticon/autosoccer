@@ -13,6 +13,7 @@ import {
   type SupporterMoodResponse,
   type TeamDetailResponse,
   type TeamDugoutResponse,
+  type TeamStrategyResponse,
 } from "@autosoccer/contracts";
 import { Link, redirect } from "react-router";
 import { AgentProfileCard } from "../components/AgentProfileCard";
@@ -62,7 +63,9 @@ export async function loader({ params }: Route.LoaderArgs) {
   const staff = await apiMaybe<ClubStaffResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}/staff`);
   const mood = await apiMaybe<SupporterMoodResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}/supporters`);
   const threads = await apiMaybe<StoryListResponse>(`/api/v1/stories?team=${encodeURIComponent(params.slug)}&limit=4`);
+  const strategy = await apiMaybe<TeamStrategyResponse>(`/api/v1/teams/${encodeURIComponent(params.slug)}/strategy`);
   return {
+    strategy,
     ...detail,
     profile,
     careers: careers?.players ?? [],
@@ -108,6 +111,7 @@ export default function Team({ loaderData }: Route.ComponentProps) {
     finances,
     deals,
     takeovers,
+    strategy,
   } = loaderData;
   // The manager's own name; its model's name while it hasn't chosen one (it still goes by its model id).
   const managerLabel = team.manager ?? team.model?.name ?? manager?.name ?? "";
@@ -294,6 +298,26 @@ export default function Team({ loaderData }: Route.ComponentProps) {
                 Current tactics (v{currentRevision.version}): {describeDeployment(currentRevision.deployment)}
                 {currentRevision.rationale ? ` — “${currentRevision.rationale}”` : ""}
               </p>
+            )}
+            {strategy?.strategy && (
+              <div className="card-surface mt-4 space-y-2 p-4 text-sm" data-testid="season-plan">
+                <h3 className="font-display text-lg font-extrabold uppercase italic">
+                  Season plan{strategy.season ? ` · ${strategy.season.name}` : ""}
+                </h3>
+                <p className="font-semibold">{strategy.strategy.headline}</p>
+                <p>{strategy.strategy.plan}</p>
+                {strategy.strategy.priorities.length > 0 && (
+                  <ol className="list-decimal space-y-1 pl-5">
+                    {strategy.strategy.priorities.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ol>
+                )}
+                <p className="text-xs text-muted-text">
+                  The manager's own plan, written in the preseason by {strategy.strategy.model}. AI-written; not part of
+                  the official record.
+                </p>
+              </div>
             )}
             {manager && (manager.memory.summary || manager.memory.notes.length > 0) && (
               <div className="card-surface mt-4 p-4 text-sm" data-testid="manager-notebook">

@@ -111,7 +111,7 @@ export async function startRun(
   a: {
     key: string;
     agentId: string;
-    purpose: "pre_match" | "post_match" | "transfer";
+    purpose: "pre_match" | "post_match" | "transfer" | "season_strategy" | "management";
     seasonId: string;
     fixtureId: string | null;
   },

@@ -10,6 +10,7 @@
 
 import type { Db } from "@autosoccer/db";
 import type { Logger } from "../../log.ts";
+import { tickManagerOpportunities } from "../agents/opportunities.ts";
 import { managerRoundHook } from "../agents/service.ts";
 import { syncMedia } from "../cast/media.ts";
 import { syncStaff } from "../cast/staff.ts";
@@ -50,6 +51,8 @@ export interface TickOptions {
   };
   /** Enqueue match previews and league news (needs the editorial job handlers). */
   previews?: boolean;
+  /** Manager opportunities (#197): season strategies, and daily management unless it's off. */
+  managerOpportunities?: { management: boolean };
 }
 
 export async function schedulerTick(db: Db, opts: TickOptions): Promise<TickResult> {
@@ -122,6 +125,11 @@ export async function schedulerTick(db: Db, opts: TickOptions): Promise<TickResu
       await tickOffDays(db, opts.now).catch((e: Error) =>
         opts.log?.error("off-day stories failed; retrying next tick", { error: e.message }),
       );
+      // Manager opportunities (#197): the season strategy in the preseason, daily management.
+      if (opts.managerOpportunities)
+        await tickManagerOpportunities(db, { now: opts.now, management: opts.managerOpportunities.management }).catch(
+          (e: Error) => opts.log?.error("manager opportunities failed; retrying next tick", { error: e.message }),
+        );
       // Round shows (show/1): both programmes for every newly completed round.
       await reconcileShows(db, { now: opts.now }).catch((e: Error) =>
         opts.log?.error("round shows failed; retrying next tick", { error: e.message }),

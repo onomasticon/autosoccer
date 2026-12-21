@@ -24,6 +24,7 @@ import { ClubFinancesResponse } from "./finance.ts";
 import { CharterResponse, LeagueFounding } from "./founding.ts";
 import { Match, OfficialEvent, TeamMatchStats } from "./match.ts";
 import { OutletResponse, OutletSummary, SupporterMoodResponse, VoicesResponse } from "./media.ts";
+import { SeasonOpportunitiesResponse, TeamStrategyResponse } from "./opportunities.ts";
 import { ShowListResponse, ShowResponse } from "./shows.ts";
 import { PostListResponse, PostResponse, StoryListResponse, StoryResponse } from "./social.ts";
 import { PlayerListResponse, PlayerProfileResponse, SpotlightResponse } from "./spotlight.ts";
@@ -763,6 +764,26 @@ ROUTES.push(
     params: { team: Slug },
     response: TeamDugoutResponse,
     responseName: "TeamDugoutResponse",
+  },
+  {
+    method: "get",
+    path: "/teams/{team}/strategy",
+    operationId: "getTeamStrategy",
+    summary:
+      "A club manager's season plan (AI-written, not part of the record) and its opportunity record (opportunities/1)",
+    params: { team: Slug },
+    response: TeamStrategyResponse,
+    responseName: "TeamStrategyResponse",
+  },
+  {
+    method: "get",
+    path: "/seasons/{season}/opportunities",
+    operationId: "getSeasonOpportunities",
+    summary:
+      "Season strategies and daily management for every club: outcomes and costs per club and per model (opportunities/1)",
+    params: { season: Slug },
+    response: SeasonOpportunitiesResponse,
+    responseName: "SeasonOpportunitiesResponse",
   },
 );
 
