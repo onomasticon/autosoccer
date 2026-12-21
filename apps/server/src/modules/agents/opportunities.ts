@@ -37,8 +37,10 @@ import {
 
 export const STRATEGY_JOB = "manager.season_strategy";
 export const MANAGEMENT_JOB = "manager.management";
-export const STRATEGY_MAX_OUTPUT_TOKENS = 1500;
-export const MANAGEMENT_MAX_OUTPUT_TOKENS = 600;
+// Reasoning models count their thinking as output (match decisions get 12,000), so the caps leave
+// room for it; reservations are settled to the actual cost.
+export const STRATEGY_MAX_OUTPUT_TOKENS = 8000;
+export const MANAGEMENT_MAX_OUTPUT_TOKENS = 4000;
 
 export const SeasonStrategy = z
   .object({

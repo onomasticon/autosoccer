@@ -14,8 +14,8 @@ paid for, nothing changes: no memory, no tactics, no money.
   `manager.season_strategy:<season>:<team>`.
 - **What the manager sees:** its squad with ratings, its first opponent, the club's finances and
   supporters, its memory, and where it finished last season.
-- **What it writes:** a headline, a short plan and up to three priorities. Output is capped at
-  1,500 tokens.
+- **What it writes:** a headline, a short plan and up to three priorities. Output, thinking included, is capped at
+  8,000 tokens, as reasoning models count their thinking as output.
 - **Where it's kept:**
   - `manager_strategies`, one row per club and season;
   - the manager's memory notes, as `Season plan (<season>): <headline>`;
@@ -30,7 +30,7 @@ paid for, nothing changes: no memory, no tactics, no money.
   default), from the preseason to a day after the last fixture. The job is
   `manager.management:<season>:<team>:<date>`.
 - **What the manager decides:** do nothing (`none`), or keep one short note to self (`note`), which
-  goes to the top of its memory notes. Output is capped at 600 tokens.
+  goes to the top of its memory notes. Output, thinking included, is capped at 4,000 tokens.
 - **Match decisions come first:** the call only runs while the club's remaining budget still covers
   worst-case pre- and post-match decisions for every fixture it has left, plus this call. So
   management can never cost a club a match decision. When it stands aside, the run is recorded as
