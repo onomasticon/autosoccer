@@ -9,6 +9,7 @@ import { createWorker } from "./jobs/worker.ts";
 import { createLogger } from "./log.ts";
 import { editorialLlm, managerLlm, managerLlmFor } from "./modules/agents/index.ts";
 import { heartbeat, startScheduler } from "./modules/ops/scheduler.ts";
+import { reconcileShows, showsFor } from "./modules/shows/index.ts";
 import { storyWriterFor } from "./modules/social/model-writer.ts";
 import { speechFor } from "./modules/social/speech.ts";
 
@@ -36,6 +37,7 @@ const worker = createWorker({
     editorialLlm: editorialLlm(config),
     storyWriter: storyWriterFor(db, config),
     speech: speechFor(db, store, config),
+    shows: showsFor(db, store, config),
     log,
   }),
 });
@@ -74,6 +76,11 @@ for (const sig of ["SIGINT", "SIGTERM"] as const) {
     worker.stop();
   });
 }
+// Round shows (show/1): produce any missing editions for the latest completed round on startup,
+// without waiting for the next round to finish.
+await reconcileShows(db)
+  .then((q) => q.length && log.info("round shows queued on startup", { jobs: q }))
+  .catch((e: Error) => log.error("round show reconciliation failed", { error: e.message }));
 await worker.start();
 clearInterval(beat);
 await scheduler?.stop();

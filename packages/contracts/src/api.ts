@@ -24,6 +24,7 @@ import { ClubFinancesResponse } from "./finance.ts";
 import { CharterResponse, LeagueFounding } from "./founding.ts";
 import { Match, OfficialEvent, TeamMatchStats } from "./match.ts";
 import { OutletResponse, OutletSummary, SupporterMoodResponse, VoicesResponse } from "./media.ts";
+import { ShowListResponse, ShowResponse } from "./shows.ts";
 import { PostListResponse, PostResponse, StoryListResponse, StoryResponse } from "./social.ts";
 import { PlayerListResponse, PlayerProfileResponse, SpotlightResponse } from "./spotlight.ts";
 import { FixtureStory } from "./story.ts";
@@ -608,6 +609,24 @@ export const ROUTES: RouteDef[] = [
     params: { league: Slug },
     response: LeagueCastResponse,
     responseName: "LeagueCastResponse",
+  },
+  {
+    method: "get",
+    path: "/shows",
+    operationId: "listShows",
+    summary: "Round shows (show/1): the latest edition of each programme and the published archive",
+    query: { league: Slug.optional(), season: Slug.optional() },
+    response: ShowListResponse,
+    responseName: "ShowListResponse",
+  },
+  {
+    method: "get",
+    path: "/shows/{show}",
+    operationId: "getShow",
+    summary: "A round show edition (show/1): its chapters and timed cues (speech, replay clips, cards)",
+    params: { show: Slug },
+    response: ShowResponse,
+    responseName: "ShowResponse",
   },
   {
     method: "get",

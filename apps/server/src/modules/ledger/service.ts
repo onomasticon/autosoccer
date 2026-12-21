@@ -21,17 +21,17 @@ type Tx = postgres.TransactionSql;
  */
 type Account =
   | { seasonId: string; teamId: string }
-  | { seasonId: string; teamId: null; pool?: "editorial" | "stories" };
+  | { seasonId: string; teamId: null; pool?: "editorial" | "stories" | "shows" };
 const poolOf = (a: Account) => (a.teamId === null ? (a.pool ?? "editorial") : "team");
 
 const lockAccount = (tx: Tx, a: Account) =>
   tx`select pg_advisory_xact_lock(hashtext(${`ledger:${a.seasonId}:${a.teamId ?? poolOf(a)}`}))`;
 
 async function ensureGrant(tx: Tx, a: Account) {
-  if (poolOf(a) === "stories") {
+  if (poolOf(a) === "stories" || poolOf(a) === "shows") {
     await tx`
       insert into compute_transactions (season_id, team_id, pool, kind, amount_micro_usd)
-      select ${a.seasonId}, null, 'stories', 'grant', s.budget_per_team_micro_usd from seasons s
+      select ${a.seasonId}, null, ${poolOf(a)}, 'grant', s.budget_per_team_micro_usd from seasons s
       where s.id = ${a.seasonId} and s.budget_per_team_micro_usd > 0
       on conflict do nothing`;
     return;
@@ -156,9 +156,9 @@ export function editorialGate(db: Db): EditorialGate {
 }
 
 /** Meters the voices' model writer (story/1) against the season's stories account. */
-export function storiesGate(db: Db): EditorialGate {
+export function storiesGate(db: Db, pool: "stories" | "shows" = "stories"): EditorialGate {
   const l = accountLedger(db);
-  const acct = (seasonId: string) => ({ seasonId, teamId: null, pool: "stories" as const });
+  const acct = (seasonId: string) => ({ seasonId, teamId: null, pool });
   return {
     reserve: ({ seasonId, runId, estimateMicroUsd }) => l.reserve(acct(seasonId), runId, estimateMicroUsd),
     settle: ({ seasonId, ...usage }) => l.settle(acct(seasonId), usage),
@@ -166,15 +166,18 @@ export function storiesGate(db: Db): EditorialGate {
   };
 }
 
-/** The season's stories budget position: granted, spent, held, left. */
-export async function storiesBudgetSummary(db: Db, seasonId: string) {
+/** The round shows' account (show/1): the same budget as one club, kept apart from the voices'. */
+export const showsGate = (db: Db) => storiesGate(db, "shows");
+
+/** The season's stories (or shows) budget position: granted, spent, held, left. */
+export async function storiesBudgetSummary(db: Db, seasonId: string, pool: "stories" | "shows" = "stories") {
   const [r] = await db<{ granted: number; spent: number; held: number; balance: number; budget: number }[]>`
     select coalesce(sum(amount_micro_usd) filter (where kind = 'grant'), 0)::bigint as granted,
       coalesce(-sum(amount_micro_usd) filter (where kind = 'charge'), 0)::bigint as spent,
       coalesce(-sum(amount_micro_usd) filter (where kind in ('reserve', 'release')), 0)::bigint as held,
       coalesce(sum(amount_micro_usd), 0)::bigint as balance,
       (select budget_per_team_micro_usd from seasons where id = ${seasonId})::bigint as budget
-    from compute_transactions where season_id = ${seasonId} and pool = 'stories'`;
+    from compute_transactions where season_id = ${seasonId} and pool = ${pool}`;
   const granted = Number(r!.granted) || Number(r!.budget ?? 0);
   return {
     grantedMicroUsd: granted,

@@ -21,6 +21,7 @@ import { tickInaugural } from "../founding/inaugural.ts";
 import { rolloverPhase2 } from "../founding/rollover.ts";
 import { refreshUpcomingSeason, rolloverSeason } from "../league/rollover.ts";
 import { type AdvanceResult, advanceSeason } from "../league/service.ts";
+import { reconcileShows } from "../shows/reconcile.ts";
 import { applySentiment } from "../social/consequences.ts";
 import { tickStories } from "../social/engine.ts";
 import { tickOffDays } from "../social/offday.ts";
@@ -120,6 +121,10 @@ export async function schedulerTick(db: Db, opts: TickOptions): Promise<TickResu
       // Off-day creator stories: a prospect watch and a look back, on days without a round.
       await tickOffDays(db, opts.now).catch((e: Error) =>
         opts.log?.error("off-day stories failed; retrying next tick", { error: e.message }),
+      );
+      // Round shows (show/1): both programmes for every newly completed round.
+      await reconcileShows(db, { now: opts.now }).catch((e: Error) =>
+        opts.log?.error("round shows failed; retrying next tick", { error: e.message }),
       );
       // League news (champions, league changes, takeovers, bankruptcies, the window, club money).
       if (opts.previews) await enqueueNews(db);

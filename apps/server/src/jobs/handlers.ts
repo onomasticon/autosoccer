@@ -10,8 +10,10 @@ import { editorialJobHandlers, enqueueEditorial } from "../modules/editorial/ser
 import { settleFinances } from "../modules/finance/settle.ts";
 import { foundingJobHandlers } from "../modules/founding/inaugural.ts";
 import { settleInjuries } from "../modules/injuries/injuries.ts";
-import { type EditorialGate, editorialGate, ledgerGate } from "../modules/ledger/service.ts";
+import { type EditorialGate, editorialGate, ledgerGate, showsGate } from "../modules/ledger/service.ts";
 import { MATCH_JOB, matchJobHandler } from "../modules/matches/service.ts";
+import { SHOW_JOB, showJobHandler } from "../modules/shows/index.ts";
+import type { ProduceDeps } from "../modules/shows/produce.ts";
 import { storiesJobHandler } from "../modules/social/engine.ts";
 import { offlineWriter, STORIES_ROUND_JOB, type StoryWriter } from "../modules/social/model-writer.ts";
 import { OFFDAY_JOB, offDayJobHandler } from "../modules/social/offday.ts";
@@ -39,6 +41,8 @@ export interface PlatformDeps {
   storyWriter?: StoryWriter;
   /** Reads podcast and watchalong posts aloud (speech/1); off without it. */
   speech?: SpeechDeps | null;
+  /** Produces the round shows (show/1); templates and captions only without it. */
+  shows?: ProduceDeps;
 }
 
 export function buildHandlers(d: PlatformDeps): Record<string, JobHandler> {
@@ -47,6 +51,9 @@ export function buildHandlers(d: PlatformDeps): Record<string, JobHandler> {
     [STORIES_ROUND_JOB]: storiesJobHandler({ db: d.db, writer: d.storyWriter ?? offlineWriter }),
     [OFFDAY_JOB]: offDayJobHandler({ db: d.db, writer: d.storyWriter ?? offlineWriter }),
     [SPEECH_JOB]: speechJobHandler(d.speech ?? null),
+    [SHOW_JOB]: showJobHandler(
+      d.shows ?? { db: d.db, store: d.store ?? null, llm: null, speak: null, gate: showsGate(d.db) },
+    ),
     [MATCH_JOB]: matchJobHandler({
       db: d.db,
       store: d.store,
