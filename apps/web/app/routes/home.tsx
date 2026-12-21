@@ -10,10 +10,12 @@ import type {
   SeasonListResponse,
   SeasonResponse,
   SeasonSummary,
+  ShowListResponse,
   SpotlightResponse,
   StandingsResponse,
   StoryListResponse,
 } from "@autosoccer/contracts";
+import { PROGRAMME_NAMES } from "@autosoccer/contracts";
 import { Link } from "react-router";
 import { VoicesStrip } from "../components/AgentProfileCard";
 import { ArticleCard } from "../components/ArticleCard";
@@ -57,6 +59,7 @@ export async function loader() {
       spotlight: null,
       reasons: {},
       threads: [],
+      shows: [],
     };
   const slug = current.season.slug;
   const [standings, fixtures, articles, journalists, dugout, spotlight, seasons, allTime] = await Promise.all([
@@ -78,6 +81,8 @@ export async function loader() {
         Number(b.status === "resolved" || b.status === "fizzled"),
     )
     .slice(0, 2);
+  // The latest round shows (show/1), published or being prepared.
+  const shows = (await apiMaybe<ShowListResponse>("/api/v1/shows"))?.latest ?? [];
   const all: FixtureView[] = fixtures?.rounds.flatMap((r) => r.fixtures) ?? [];
   const completed = all.filter((f) => f.status === "completed" && f.matchId);
   // At least a full round (ten clubs: five fixtures), and never fewer than four.
@@ -126,6 +131,7 @@ export async function loader() {
     nextStories,
     spotlight,
     threads,
+    shows,
     reasons: clubReasons({
       teams: current.teams,
       seasons: seasons?.items ?? [],
@@ -232,6 +238,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     spotlight,
     reasons,
     threads,
+    shows,
   } = loaderData;
   if (!season)
     return (
@@ -323,6 +330,26 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </p>
         )}
       </section>
+      {shows.length > 0 && (
+        <section aria-labelledby="round-shows" data-testid="home-shows">
+          <SectionHeader id="round-shows" title="Round shows" action={{ to: "/shows", label: "All shows" }} />
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {shows.map((s) => (
+              <Link key={s.slug} to={`/shows/${s.slug}`} className="card-surface block p-4 hover:border-secondary">
+                <p className="text-xs font-bold uppercase tracking-widest text-secondary">
+                  {PROGRAMME_NAMES[s.programme]}
+                </p>
+                <p className="font-display text-xl font-bold">{s.title}</p>
+                <p className="text-sm text-muted-text">
+                  {s.status === "published"
+                    ? `Watch · ${Math.round((s.durationSec ?? 0) / 60)} min`
+                    : "Being prepared from the record"}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       {threads.length > 0 && (
         <section aria-labelledby="from-the-stands" data-testid="from-the-stands">
           <SectionHeader

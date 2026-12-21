@@ -5,7 +5,7 @@
  * Nothing in the engine knows about the scenario: it only reads the record.
  */
 import type { Db } from "@autosoccer/db";
-import { MemoryReplayStore } from "@autosoccer/sim-adapter";
+import { MemoryReplayStore, type ReplayStore } from "@autosoccer/sim-adapter";
 import { buildHandlers } from "../../jobs/handlers.ts";
 import { createWorker } from "../../jobs/worker.ts";
 import type { LlmClient, LlmRequest, LlmResponse } from "../agents/llm.ts";
@@ -102,6 +102,8 @@ export async function runScenario(
     writer?: StoryWriter;
     /** Runs before the story engine processes a round (e.g. to set up a former player). */
     beforeStories?: (round: number, seasonId: string) => Promise<void>;
+    /** Where match replays go (default: in memory). */
+    store?: ReplayStore;
   },
 ): Promise<ScenarioResult> {
   await seedTeams(db);
@@ -123,7 +125,7 @@ export async function runScenario(
     db,
     handlers: buildHandlers({
       db,
-      store: new MemoryReplayStore(),
+      store: opts.store ?? new MemoryReplayStore(),
       llm: benchingManager(opts.team, { bench: opts.bench, recall: opts.recall ?? [] }, (round) =>
         leaderShirt(db, seasonId, opts.team, round),
       ),

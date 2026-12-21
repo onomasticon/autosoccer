@@ -13,6 +13,7 @@ import { leagueRoutes } from "./modules/league/routes.ts";
 import { ledgerRoutes } from "./modules/ledger/routes.ts";
 import { matchRoutes } from "./modules/matches/routes.ts";
 import { opsRoutes } from "./modules/ops/routes.ts";
+import { showRoutes } from "./modules/shows/routes.ts";
 import { spotlightRoutes } from "./modules/spotlight/routes.ts";
 import { storyRoutes } from "./modules/story/routes.ts";
 import { tacticsRoutes } from "./modules/tactics/routes.ts";
@@ -89,6 +90,7 @@ export function createApp({ db, store, log = silentLogger, opsToken }: AppDeps) 
   api.route("/", storyRoutes({ db }));
   api.route("/", spotlightRoutes({ db }));
   api.route("/", castRoutes({ db, store }));
+  api.route("/", showRoutes({ db, store }));
   api.route("/", financeRoutes({ db }));
   api.route("/", marketRoutes({ db }));
   api.route("/", transferRoutes({ db }));

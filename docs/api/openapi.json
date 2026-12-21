@@ -959,6 +959,99 @@
         }
       }
     },
+    "/shows": {
+      "get": {
+        "operationId": "listShows",
+        "summary": "Round shows (show/1): the latest edition of each programme and the published archive",
+        "parameters": [
+          {
+            "name": "league",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "season",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShowListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shows/{show}": {
+      "get": {
+        "operationId": "getShow",
+        "summary": "A round show edition (show/1): its chapters and timed cues (speech, replay clips, cards)",
+        "parameters": [
+          {
+            "name": "show",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShowResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/teams/{team}/supporters": {
       "get": {
         "operationId": "getSupporterMood",
@@ -19867,6 +19960,2570 @@
           "contract",
           "league",
           "officials"
+        ],
+        "additionalProperties": false
+      },
+      "ShowListResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "const": "show/1"
+          },
+          "latest": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "programme": {
+                  "type": "string",
+                  "enum": [
+                    "rewind",
+                    "after-the-whistle"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "league": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                "season": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                "round": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "preparing",
+                    "published",
+                    "failed"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "durationSec": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "publishedAt": {
+                  "anyOf": [
+                    {
+                      "description": "ISO-8601 timestamp",
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "voiced": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "slug",
+                "programme",
+                "title",
+                "league",
+                "season",
+                "round",
+                "status",
+                "version",
+                "durationSec",
+                "publishedAt",
+                "voiced"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "archive": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "programme": {
+                  "type": "string",
+                  "enum": [
+                    "rewind",
+                    "after-the-whistle"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "league": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                "season": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                "round": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "preparing",
+                    "published",
+                    "failed"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "durationSec": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "publishedAt": {
+                  "anyOf": [
+                    {
+                      "description": "ISO-8601 timestamp",
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "voiced": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "slug",
+                "programme",
+                "title",
+                "league",
+                "season",
+                "round",
+                "status",
+                "version",
+                "durationSec",
+                "publishedAt",
+                "voiced"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "contract",
+          "latest",
+          "archive"
+        ],
+        "additionalProperties": false
+      },
+      "ShowResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "const": "show/1"
+          },
+          "edition": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string",
+                "maxLength": 80,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "programme": {
+                "type": "string",
+                "enum": [
+                  "rewind",
+                  "after-the-whistle"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "league": {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "slug",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "season": {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "slug",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "round": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "preparing",
+                  "published",
+                  "failed"
+                ]
+              },
+              "version": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "durationSec": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "publishedAt": {
+                "anyOf": [
+                  {
+                    "description": "ISO-8601 timestamp",
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "voiced": {
+                "type": "boolean"
+              },
+              "cutoff": {
+                "description": "ISO-8601 timestamp",
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "speakers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "narrator",
+                        "commentator",
+                        "anchor",
+                        "analyst",
+                        "guest",
+                        "interviewee"
+                      ]
+                    },
+                    "affiliation": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "personSlug": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "role",
+                    "affiliation",
+                    "personSlug"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "chapters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "dur": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "fixtureId": {
+                      "anyOf": [
+                        {
+                          "description": "UUID primary key",
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "teams": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "at",
+                    "dur",
+                    "kind",
+                    "fixtureId",
+                    "teams"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "cues": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "speech"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "dur": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "speaker": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string",
+                          "enum": [
+                            "narration",
+                            "commentary",
+                            "opinion",
+                            "analysis",
+                            "prediction",
+                            "interview",
+                            "statement",
+                            "satire"
+                          ]
+                        },
+                        "audioUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "table": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "table",
+                              "id"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "dur",
+                        "speaker",
+                        "text",
+                        "label",
+                        "audioUrl",
+                        "sources"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "clip"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "dur": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "matchId": {
+                          "description": "UUID primary key",
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "replayUrl": {
+                          "type": "string"
+                        },
+                        "fromTick": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "toTick": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "tickRate": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "rate": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "replay": {
+                          "type": "boolean"
+                        },
+                        "home": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "UUID primary key",
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "slug": {
+                              "type": "string",
+                              "maxLength": 80,
+                              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "shortName": {
+                              "type": "string"
+                            },
+                            "colors": {
+                              "type": "object",
+                              "properties": {
+                                "primary": {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                "secondary": {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                }
+                              },
+                              "required": [
+                                "primary",
+                                "secondary"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "crest": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "shape": {
+                                      "type": "string",
+                                      "enum": [
+                                        "shield",
+                                        "circle",
+                                        "hexagon",
+                                        "diamond"
+                                      ]
+                                    },
+                                    "glyph": {
+                                      "description": "short monogram rendered on the badge",
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 3
+                                    },
+                                    "pattern": {
+                                      "type": "string",
+                                      "enum": [
+                                        "plain",
+                                        "stripe",
+                                        "chevron",
+                                        "quartered",
+                                        "star",
+                                        "wave"
+                                      ]
+                                    },
+                                    "motif": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "composition": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "shape",
+                                    "glyph"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "slug",
+                            "name",
+                            "shortName",
+                            "colors"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "away": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "UUID primary key",
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "slug": {
+                              "type": "string",
+                              "maxLength": 80,
+                              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "shortName": {
+                              "type": "string"
+                            },
+                            "colors": {
+                              "type": "object",
+                              "properties": {
+                                "primary": {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                "secondary": {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                }
+                              },
+                              "required": [
+                                "primary",
+                                "secondary"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "crest": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "shape": {
+                                      "type": "string",
+                                      "enum": [
+                                        "shield",
+                                        "circle",
+                                        "hexagon",
+                                        "diamond"
+                                      ]
+                                    },
+                                    "glyph": {
+                                      "description": "short monogram rendered on the badge",
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 3
+                                    },
+                                    "pattern": {
+                                      "type": "string",
+                                      "enum": [
+                                        "plain",
+                                        "stripe",
+                                        "chevron",
+                                        "quartered",
+                                        "star",
+                                        "wave"
+                                      ]
+                                    },
+                                    "motif": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "composition": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "shape",
+                                    "glyph"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "slug",
+                            "name",
+                            "shortName",
+                            "colors"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "goals": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "tick": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "side": {
+                                "type": "string",
+                                "enum": [
+                                  "home",
+                                  "away"
+                                ]
+                              },
+                              "scorer": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "tick",
+                              "side",
+                              "scorer"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "dur",
+                        "matchId",
+                        "replayUrl",
+                        "fromTick",
+                        "toTick",
+                        "tickRate",
+                        "rate",
+                        "replay",
+                        "home",
+                        "away",
+                        "goals",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "card"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "dur": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "card": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "title"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "subtitle": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "title",
+                                "subtitle"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "fixture"
+                                },
+                                "home": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "description": "UUID primary key",
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "slug": {
+                                      "type": "string",
+                                      "maxLength": 80,
+                                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "shortName": {
+                                      "type": "string"
+                                    },
+                                    "colors": {
+                                      "type": "object",
+                                      "properties": {
+                                        "primary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        },
+                                        "secondary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        }
+                                      },
+                                      "required": [
+                                        "primary",
+                                        "secondary"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "crest": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "shape": {
+                                              "type": "string",
+                                              "enum": [
+                                                "shield",
+                                                "circle",
+                                                "hexagon",
+                                                "diamond"
+                                              ]
+                                            },
+                                            "glyph": {
+                                              "description": "short monogram rendered on the badge",
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 3
+                                            },
+                                            "pattern": {
+                                              "type": "string",
+                                              "enum": [
+                                                "plain",
+                                                "stripe",
+                                                "chevron",
+                                                "quartered",
+                                                "star",
+                                                "wave"
+                                              ]
+                                            },
+                                            "motif": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "composition": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "shape",
+                                            "glyph"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "slug",
+                                    "name",
+                                    "shortName",
+                                    "colors"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "away": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "description": "UUID primary key",
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "slug": {
+                                      "type": "string",
+                                      "maxLength": 80,
+                                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "shortName": {
+                                      "type": "string"
+                                    },
+                                    "colors": {
+                                      "type": "object",
+                                      "properties": {
+                                        "primary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        },
+                                        "secondary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        }
+                                      },
+                                      "required": [
+                                        "primary",
+                                        "secondary"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "crest": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "shape": {
+                                              "type": "string",
+                                              "enum": [
+                                                "shield",
+                                                "circle",
+                                                "hexagon",
+                                                "diamond"
+                                              ]
+                                            },
+                                            "glyph": {
+                                              "description": "short monogram rendered on the badge",
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 3
+                                            },
+                                            "pattern": {
+                                              "type": "string",
+                                              "enum": [
+                                                "plain",
+                                                "stripe",
+                                                "chevron",
+                                                "quartered",
+                                                "star",
+                                                "wave"
+                                              ]
+                                            },
+                                            "motif": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "composition": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "shape",
+                                            "glyph"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "slug",
+                                    "name",
+                                    "shortName",
+                                    "colors"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "lines": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "home",
+                                "away",
+                                "lines"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "result"
+                                },
+                                "home": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "description": "UUID primary key",
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "slug": {
+                                      "type": "string",
+                                      "maxLength": 80,
+                                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "shortName": {
+                                      "type": "string"
+                                    },
+                                    "colors": {
+                                      "type": "object",
+                                      "properties": {
+                                        "primary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        },
+                                        "secondary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        }
+                                      },
+                                      "required": [
+                                        "primary",
+                                        "secondary"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "crest": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "shape": {
+                                              "type": "string",
+                                              "enum": [
+                                                "shield",
+                                                "circle",
+                                                "hexagon",
+                                                "diamond"
+                                              ]
+                                            },
+                                            "glyph": {
+                                              "description": "short monogram rendered on the badge",
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 3
+                                            },
+                                            "pattern": {
+                                              "type": "string",
+                                              "enum": [
+                                                "plain",
+                                                "stripe",
+                                                "chevron",
+                                                "quartered",
+                                                "star",
+                                                "wave"
+                                              ]
+                                            },
+                                            "motif": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "composition": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "shape",
+                                            "glyph"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "slug",
+                                    "name",
+                                    "shortName",
+                                    "colors"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "away": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "description": "UUID primary key",
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "slug": {
+                                      "type": "string",
+                                      "maxLength": 80,
+                                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "shortName": {
+                                      "type": "string"
+                                    },
+                                    "colors": {
+                                      "type": "object",
+                                      "properties": {
+                                        "primary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        },
+                                        "secondary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        }
+                                      },
+                                      "required": [
+                                        "primary",
+                                        "secondary"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "crest": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "shape": {
+                                              "type": "string",
+                                              "enum": [
+                                                "shield",
+                                                "circle",
+                                                "hexagon",
+                                                "diamond"
+                                              ]
+                                            },
+                                            "glyph": {
+                                              "description": "short monogram rendered on the badge",
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 3
+                                            },
+                                            "pattern": {
+                                              "type": "string",
+                                              "enum": [
+                                                "plain",
+                                                "stripe",
+                                                "chevron",
+                                                "quartered",
+                                                "star",
+                                                "wave"
+                                              ]
+                                            },
+                                            "motif": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "composition": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "shape",
+                                            "glyph"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "slug",
+                                    "name",
+                                    "shortName",
+                                    "colors"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "score": {
+                                  "type": "object",
+                                  "properties": {
+                                    "home": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "away": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "home",
+                                    "away"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "scorers": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "side": {
+                                        "type": "string",
+                                        "enum": [
+                                          "home",
+                                          "away"
+                                        ]
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "ownGoal": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "side",
+                                      "name",
+                                      "ownGoal"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "matchId": {
+                                  "description": "UUID primary key",
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "home",
+                                "away",
+                                "score",
+                                "scorers",
+                                "matchId"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "results"
+                                },
+                                "rows": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "home": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "description": "UUID primary key",
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "slug": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "shortName": {
+                                            "type": "string"
+                                          },
+                                          "colors": {
+                                            "type": "object",
+                                            "properties": {
+                                              "primary": {
+                                                "type": "string",
+                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                              },
+                                              "secondary": {
+                                                "type": "string",
+                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                              }
+                                            },
+                                            "required": [
+                                              "primary",
+                                              "secondary"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "crest": {
+                                            "anyOf": [
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "shape": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "shield",
+                                                      "circle",
+                                                      "hexagon",
+                                                      "diamond"
+                                                    ]
+                                                  },
+                                                  "glyph": {
+                                                    "description": "short monogram rendered on the badge",
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 3
+                                                  },
+                                                  "pattern": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "plain",
+                                                      "stripe",
+                                                      "chevron",
+                                                      "quartered",
+                                                      "star",
+                                                      "wave"
+                                                    ]
+                                                  },
+                                                  "motif": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "composition": {
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "shape",
+                                                  "glyph"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "slug",
+                                          "name",
+                                          "shortName",
+                                          "colors"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "away": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "description": "UUID primary key",
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "slug": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "shortName": {
+                                            "type": "string"
+                                          },
+                                          "colors": {
+                                            "type": "object",
+                                            "properties": {
+                                              "primary": {
+                                                "type": "string",
+                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                              },
+                                              "secondary": {
+                                                "type": "string",
+                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                              }
+                                            },
+                                            "required": [
+                                              "primary",
+                                              "secondary"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "crest": {
+                                            "anyOf": [
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "shape": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "shield",
+                                                      "circle",
+                                                      "hexagon",
+                                                      "diamond"
+                                                    ]
+                                                  },
+                                                  "glyph": {
+                                                    "description": "short monogram rendered on the badge",
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 3
+                                                  },
+                                                  "pattern": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "plain",
+                                                      "stripe",
+                                                      "chevron",
+                                                      "quartered",
+                                                      "star",
+                                                      "wave"
+                                                    ]
+                                                  },
+                                                  "motif": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "composition": {
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "shape",
+                                                  "glyph"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "slug",
+                                          "name",
+                                          "shortName",
+                                          "colors"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "score": {
+                                        "type": "object",
+                                        "properties": {
+                                          "home": {
+                                            "type": "number"
+                                          },
+                                          "away": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "home",
+                                          "away"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "home",
+                                      "away",
+                                      "score"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "rows"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "table"
+                                },
+                                "rows": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "position": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "team": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "description": "UUID primary key",
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "slug": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "shortName": {
+                                            "type": "string"
+                                          },
+                                          "colors": {
+                                            "type": "object",
+                                            "properties": {
+                                              "primary": {
+                                                "type": "string",
+                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                              },
+                                              "secondary": {
+                                                "type": "string",
+                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                              }
+                                            },
+                                            "required": [
+                                              "primary",
+                                              "secondary"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "crest": {
+                                            "anyOf": [
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "shape": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "shield",
+                                                      "circle",
+                                                      "hexagon",
+                                                      "diamond"
+                                                    ]
+                                                  },
+                                                  "glyph": {
+                                                    "description": "short monogram rendered on the badge",
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 3
+                                                  },
+                                                  "pattern": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "plain",
+                                                      "stripe",
+                                                      "chevron",
+                                                      "quartered",
+                                                      "star",
+                                                      "wave"
+                                                    ]
+                                                  },
+                                                  "motif": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "composition": {
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "shape",
+                                                  "glyph"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "slug",
+                                          "name",
+                                          "shortName",
+                                          "colors"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "played": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "goalDifference": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "points": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "move": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "position",
+                                      "team",
+                                      "played",
+                                      "goalDifference",
+                                      "points",
+                                      "move"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "rows"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "fixtures"
+                                },
+                                "round": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "rows": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "home": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "description": "UUID primary key",
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "slug": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "shortName": {
+                                            "type": "string"
+                                          },
+                                          "colors": {
+                                            "type": "object",
+                                            "properties": {
+                                              "primary": {
+                                                "type": "string",
+                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                              },
+                                              "secondary": {
+                                                "type": "string",
+                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                              }
+                                            },
+                                            "required": [
+                                              "primary",
+                                              "secondary"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "crest": {
+                                            "anyOf": [
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "shape": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "shield",
+                                                      "circle",
+                                                      "hexagon",
+                                                      "diamond"
+                                                    ]
+                                                  },
+                                                  "glyph": {
+                                                    "description": "short monogram rendered on the badge",
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 3
+                                                  },
+                                                  "pattern": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "plain",
+                                                      "stripe",
+                                                      "chevron",
+                                                      "quartered",
+                                                      "star",
+                                                      "wave"
+                                                    ]
+                                                  },
+                                                  "motif": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "composition": {
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "shape",
+                                                  "glyph"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "slug",
+                                          "name",
+                                          "shortName",
+                                          "colors"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "away": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "description": "UUID primary key",
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "slug": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "shortName": {
+                                            "type": "string"
+                                          },
+                                          "colors": {
+                                            "type": "object",
+                                            "properties": {
+                                              "primary": {
+                                                "type": "string",
+                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                              },
+                                              "secondary": {
+                                                "type": "string",
+                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                              }
+                                            },
+                                            "required": [
+                                              "primary",
+                                              "secondary"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "crest": {
+                                            "anyOf": [
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "shape": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "shield",
+                                                      "circle",
+                                                      "hexagon",
+                                                      "diamond"
+                                                    ]
+                                                  },
+                                                  "glyph": {
+                                                    "description": "short monogram rendered on the badge",
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 3
+                                                  },
+                                                  "pattern": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "plain",
+                                                      "stripe",
+                                                      "chevron",
+                                                      "quartered",
+                                                      "star",
+                                                      "wave"
+                                                    ]
+                                                  },
+                                                  "motif": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "composition": {
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "shape",
+                                                  "glyph"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "slug",
+                                          "name",
+                                          "shortName",
+                                          "colors"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "scheduledAt": {
+                                        "description": "ISO-8601 timestamp",
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                      }
+                                    },
+                                    "required": [
+                                      "home",
+                                      "away",
+                                      "scheduledAt"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "note": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "round",
+                                "rows",
+                                "note"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "missing"
+                                },
+                                "message": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "message"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "prediction"
+                                },
+                                "speaker": {
+                                  "type": "string"
+                                },
+                                "claim": {
+                                  "type": "string"
+                                },
+                                "home": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "description": "UUID primary key",
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "slug": {
+                                      "type": "string",
+                                      "maxLength": 80,
+                                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "shortName": {
+                                      "type": "string"
+                                    },
+                                    "colors": {
+                                      "type": "object",
+                                      "properties": {
+                                        "primary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        },
+                                        "secondary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        }
+                                      },
+                                      "required": [
+                                        "primary",
+                                        "secondary"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "crest": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "shape": {
+                                              "type": "string",
+                                              "enum": [
+                                                "shield",
+                                                "circle",
+                                                "hexagon",
+                                                "diamond"
+                                              ]
+                                            },
+                                            "glyph": {
+                                              "description": "short monogram rendered on the badge",
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 3
+                                            },
+                                            "pattern": {
+                                              "type": "string",
+                                              "enum": [
+                                                "plain",
+                                                "stripe",
+                                                "chevron",
+                                                "quartered",
+                                                "star",
+                                                "wave"
+                                              ]
+                                            },
+                                            "motif": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "composition": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "shape",
+                                            "glyph"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "slug",
+                                    "name",
+                                    "shortName",
+                                    "colors"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "away": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "description": "UUID primary key",
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "slug": {
+                                      "type": "string",
+                                      "maxLength": 80,
+                                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "shortName": {
+                                      "type": "string"
+                                    },
+                                    "colors": {
+                                      "type": "object",
+                                      "properties": {
+                                        "primary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        },
+                                        "secondary": {
+                                          "type": "string",
+                                          "pattern": "^#[0-9a-fA-F]{6}$"
+                                        }
+                                      },
+                                      "required": [
+                                        "primary",
+                                        "secondary"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "crest": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "shape": {
+                                              "type": "string",
+                                              "enum": [
+                                                "shield",
+                                                "circle",
+                                                "hexagon",
+                                                "diamond"
+                                              ]
+                                            },
+                                            "glyph": {
+                                              "description": "short monogram rendered on the badge",
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 3
+                                            },
+                                            "pattern": {
+                                              "type": "string",
+                                              "enum": [
+                                                "plain",
+                                                "stripe",
+                                                "chevron",
+                                                "quartered",
+                                                "star",
+                                                "wave"
+                                              ]
+                                            },
+                                            "motif": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "composition": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "shape",
+                                            "glyph"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "slug",
+                                    "name",
+                                    "shortName",
+                                    "colors"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "postSlug": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "speaker",
+                                "claim",
+                                "home",
+                                "away",
+                                "postSlug"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "receipt"
+                                },
+                                "speaker": {
+                                  "type": "string"
+                                },
+                                "claim": {
+                                  "type": "string"
+                                },
+                                "outcome": {
+                                  "type": "string",
+                                  "enum": [
+                                    "right",
+                                    "wrong"
+                                  ]
+                                },
+                                "result": {
+                                  "type": "string"
+                                },
+                                "postSlug": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "speaker",
+                                "claim",
+                                "outcome",
+                                "result",
+                                "postSlug"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "quote"
+                                },
+                                "speaker": {
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "enum": [
+                                    "narration",
+                                    "commentary",
+                                    "opinion",
+                                    "analysis",
+                                    "prediction",
+                                    "interview",
+                                    "statement",
+                                    "satire"
+                                  ]
+                                },
+                                "postSlug": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "speaker",
+                                "text",
+                                "label",
+                                "postSlug"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "credits"
+                                },
+                                "lines": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "lines"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "sources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "table": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "table",
+                              "id"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "dur",
+                        "card",
+                        "sources"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "writer": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "offline",
+                      "model"
+                    ]
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "model"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "slug",
+              "programme",
+              "title",
+              "league",
+              "season",
+              "round",
+              "status",
+              "version",
+              "durationSec",
+              "publishedAt",
+              "voiced",
+              "cutoff",
+              "speakers",
+              "chapters",
+              "cues",
+              "notes",
+              "writer"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "contract",
+          "edition"
         ],
         "additionalProperties": false
       },
