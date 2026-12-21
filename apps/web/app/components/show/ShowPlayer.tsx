@@ -185,6 +185,8 @@ export function ShowPlayer({ edition, followed }: { edition: ShowEdition; follow
   };
 
   const who = line ? speakers.get(line.speaker) : null;
+  // A quote card already shows the words being read: no second copy in the caption.
+  const onCard = !!line && card?.card.type === "quote" && card.card.text === line.text;
   return (
     <section aria-label={edition.title} className="space-y-3" data-testid="show-player">
       <div
@@ -227,7 +229,7 @@ export function ShowPlayer({ edition, followed }: { edition: ShowEdition; follow
             </div>
           )}
         </div>
-        {captions && line && (
+        {captions && line && !onCard && (
           <div
             className="min-h-20 border-t border-base-100/20 bg-ink p-3 text-sm sm:absolute sm:inset-x-3 sm:bottom-3 sm:min-h-0 sm:rounded-2xl sm:border-0 sm:bg-ink/85 sm:text-base"
             aria-live="polite"
@@ -387,7 +389,9 @@ const Crest = ({ team, size = 48 }: { team: ShowTeam; size?: number }) =>
   team.crest ? <TeamBadge team={team as never} size={size} theme="dark" /> : null;
 
 function CardView({ card }: { card: ShowCard }) {
-  const box = "absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto p-6 text-center";
+  // Centred with auto margins, so content taller than the stage scrolls instead of being clipped.
+  const box =
+    "absolute inset-0 flex flex-col items-center gap-2 overflow-y-auto p-4 text-center sm:gap-3 sm:p-6 [&>:first-child]:mt-auto [&>:last-child]:mb-auto";
   switch (card.type) {
     case "title":
       return (
@@ -449,7 +453,7 @@ function CardView({ card }: { card: ShowCard }) {
       );
     case "table":
       return (
-        <div className={`${box} justify-start`}>
+        <div className={box}>
           <p className="font-display text-2xl font-bold uppercase italic">The table</p>
           <table className="w-full max-w-md text-left text-xs sm:text-sm">
             <tbody>
@@ -523,7 +527,7 @@ function CardView({ card }: { card: ShowCard }) {
       return (
         <div className={box}>
           <p className="text-xs font-bold uppercase tracking-widest text-accent">{LABELS[card.label] ?? card.label}</p>
-          <p className="max-w-xl text-lg">{card.text}</p>
+          <p className="max-w-xl text-sm sm:text-lg">{card.text}</p>
           <p className="text-sm">— {card.speaker}</p>
           {card.postSlug && (
             <Link to={`/posts/${card.postSlug}`} className="text-sm underline underline-offset-4">

@@ -42,11 +42,11 @@ export const REWIND_VOICES: Record<string, string> = {
 /** Seconds of a slow-motion look before the decisive goal, and its rate. */
 export const SLOWMO = { before: 3, after: 0.5, rate: 0.5 } as const;
 
-const ordinal = (n: number) =>
+export const ordinal = (n: number) =>
   `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : /(ch|sh|s|x)$/.test(w) ? "es" : "s"}`;
+export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : /(ch|sh|s|x)$/.test(w) ? "es" : "s"}`;
 /** "the Founders League", not "the The Original League". */
-const theLeague = (name: string) => (/^the /i.test(name) ? name : `the ${name}`);
+export const theLeague = (name: string) => (/^the /i.test(name) ? name : `the ${name}`);
 
 function formWords(f: string): string | null {
   if (!f) return null;
@@ -310,15 +310,17 @@ function context(x: FixtureFacts, f: RoundFacts) {
   return { lines, facts, say };
 }
 
-function matchBlocks(
+/** A fixture's highlights: clips with commentary (by `c`), a slow-motion replay, or an honest card. */
+export function matchBlocks(
   x: FixtureFacts,
   i: number,
   c: string,
   line: (speaker: string, text: string, o?: Partial<Line>) => Line,
   v: <T>(xs: readonly T[]) => T,
   notes: string[],
+  narrator = "rewind-narrator",
 ): Block[] {
-  const N = "rewind-narrator";
+  const N = narrator;
   const src: Source[] = x.matchId ? [{ table: "matches", id: x.matchId }] : [];
   if (x.outcome) {
     const text =

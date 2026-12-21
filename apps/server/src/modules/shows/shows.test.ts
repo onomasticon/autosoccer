@@ -48,11 +48,11 @@ describe("show/1 Rewind: produced on deployment, once, from the record", () => {
   });
 
   it("queues the latest completed round on startup, ahead of other work, and only once", async () => {
-    const q = await reconcileShows(t.db);
+    const q = await reconcileShows(t.db, { programmes: ["rewind"] });
     expect(q).toEqual([`${SHOW_JOB}:rewind:${r.seasonId}:2:0`]);
     const [job] = await t.db<{ run_at: Date }[]>`select run_at from jobs where kind = ${SHOW_JOB}`;
     expect(job!.run_at.getTime()).toBe(0);
-    expect(await reconcileShows(t.db)).toEqual([]); // a restart queues nothing new
+    expect(await reconcileShows(t.db, { programmes: ["rewind"] })).toEqual([]); // a restart queues nothing new
     const [e] = await t.db<{ status: string }[]>`select status from show_editions`;
     expect(e!.status).toBe("preparing");
   });
@@ -159,7 +159,7 @@ describe("show/1 Rewind: produced on deployment, once, from the record", () => {
 
   it("keeps going: a newer completed round is queued, earlier editions stay published", async () => {
     await t.db`delete from show_editions where round = 2`;
-    await reconcileShows(t.db);
+    await reconcileShows(t.db, { programmes: ["rewind"] });
     const [job] = await t.db<{ n: number }[]>`
       select count(*)::int as n from jobs where idempotency_key = ${`${SHOW_JOB}:rewind:${r.seasonId}:2:0`}`;
     expect(job!.n).toBe(1);
@@ -175,7 +175,7 @@ describe("show/1 Rewind: produced on deployment, once, from the record", () => {
   it("does nothing for a competition with no completed round", async () => {
     await t.db`insert into leagues (slug, name, status, activated_at) values ('empty-league', 'Empty League', 'active', now())`;
     const before = await t.db<{ n: number }[]>`select count(*)::int as n from show_editions`;
-    await reconcileShows(t.db);
+    await reconcileShows(t.db, { programmes: ["rewind"] });
     const after = await t.db<{ n: number }[]>`select count(*)::int as n from show_editions`;
     expect(after[0]!.n).toBe(before[0]!.n);
     const app = createApp({ db: t.db, store });

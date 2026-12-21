@@ -178,8 +178,18 @@ export async function roundFacts(
     throw new Error(`round ${round} isn't complete`);
   const finishedAt = new Date(Math.max(...ofRound.map((f) => (f.completed_at ?? f.scheduled_at).getTime())));
   const later = fixtures.filter((f) => f.round > round);
-  const nextKick = later.length ? new Date(Math.min(...later.map((f) => f.scheduled_at.getTime()))) : null;
-  const cutoff = nextKick && nextKick < now ? new Date(nextKick.getTime() - 1000) : now;
+  // The next round began at its kickoff, or earlier if any of it was played ahead of schedule (a
+  // catch-up): nothing from it is known at the cutoff.
+  const nextKick = later.length
+    ? new Date(
+        Math.min(
+          ...later.map((f) =>
+            Math.min(f.scheduled_at.getTime(), f.completed_at?.getTime() ?? Number.POSITIVE_INFINITY),
+          ),
+        ),
+      )
+    : null;
+  const cutoff = nextKick && nextKick < now ? new Date(Math.max(finishedAt.getTime(), nextKick.getTime() - 1000)) : now;
   const nextStarted = !!nextKick && nextKick <= now;
 
   const players = new Map(
