@@ -1,5 +1,6 @@
 /** The league's voices (outlets) as the story engine and club news see them. */
 import type { Db } from "@autosoccer/db";
+import { loreLines } from "./lore.ts";
 import type { WriteContext } from "./model-writer.ts";
 
 export interface Outlet {
@@ -20,8 +21,8 @@ export async function outletsFor(db: Db, seasonId: string): Promise<Outlet[]> {
     order by o.kind, o.name`;
 }
 
-/** An outlet's brief, its host's voice and its latest posts, for the model writer. */
-export async function voiceOf(db: Db, o: Outlet) {
+/** An outlet's brief, its host's voice, its latest posts and the clubs' fan lore, for the model writer. */
+export async function voiceOf(db: Db, o: Outlet, teamIds: string[] = []) {
   const [p] = await db<{ profile: WriteContext["profile"] }[]>`select profile from outlets where id = ${o.id}`;
   const [h] = o.host
     ? await db<
@@ -45,6 +46,7 @@ export async function voiceOf(db: Db, o: Outlet) {
         }
       : null,
     recent: [...recent],
+    lore: await loreLines(db, [...new Set(teamIds)]),
   };
 }
 

@@ -13,6 +13,7 @@ import {
 } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { supporterMood } from "../social/consequences.ts";
+import { teamLore } from "../social/lore.ts";
 
 interface OutletRow {
   id: string;
@@ -129,6 +130,7 @@ export async function supporterMoodOf(db: Db, teamSlug: string) {
     value: m?.value ?? null,
     basis: m?.basis ?? null,
     history: [...history],
+    lore: await teamLore(db, t.id),
   } as SupporterMoodResponse;
 }
 

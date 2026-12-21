@@ -194,7 +194,7 @@ export async function processClubNews(
     const written = await opts.writer.write(spec, {
       seasonId: opts.seasonId,
       outlet: { id: a.outlet.id, name: a.outlet.name, kind: a.outlet.kind },
-      ...(await voiceOf(db, a.outlet)),
+      ...(await voiceOf(db, a.outlet, [a.e.teamId])),
       format,
       label,
       knowledge,

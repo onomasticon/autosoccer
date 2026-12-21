@@ -10,6 +10,9 @@ import { offlineDraft } from "./writer.ts";
 // Seed 20270101: Red Rock Rovers' clear leading scorer (Max Ruiz) after three rounds, and a round-4
 // draw without him. The scenario only changes that club's starters; the engine just reads the record.
 const SEED = 20270101;
+/** The selection story's posts: fan lore (lore.test.ts) may join a round too. */
+const LORE = new Set(["cult-hero", "running-joke", "running-joke-ends"]);
+const storyRoles = (s: { posts: Array<{ role: string }> }) => s.posts.map((p) => p.role).filter((r) => !LORE.has(r));
 const TEAM = "Red Rock Rovers";
 
 async function postsOf(t: TestDatabase) {
@@ -44,7 +47,7 @@ describe("story/1: the leading scorer comes back", () => {
   it("finds nothing to write about in routine rounds: just the round thread", async () => {
     for (const s of r.rounds.slice(0, 3)) {
       expect(s.events).toEqual([]);
-      expect(s.posts.map((p) => p.role)).toEqual(["round-thread"]);
+      expect(storyRoles(s)).toEqual(["round-thread"]);
     }
     // The thread lists that round's results, not earlier meetings between the clubs.
     for (const p of (await postsOf(t)).filter((x) => x.format === "watchalong")) {
@@ -57,7 +60,7 @@ describe("story/1: the leading scorer comes back", () => {
     const r4 = r.rounds[3]!;
     expect(r4.events).toEqual([{ kind: "left-out", player: "Max Ruiz", team: TEAM }]);
     expect(r4.stories).toEqual([expect.objectContaining({ status: "open" })]);
-    expect(r4.posts.map((p) => p.role)).toEqual(["critic", "defender", "analyst", "round-thread"]);
+    expect(storyRoles(r4)).toEqual(["critic", "defender", "analyst", "round-thread"]);
   });
 
   it("never gives a reason for the selection that isn't on record", async () => {
@@ -72,7 +75,7 @@ describe("story/1: the leading scorer comes back", () => {
     const r5 = r.rounds[4]!;
     expect(r5.events).toEqual([{ kind: "returned", player: "Max Ruiz", team: TEAM }]);
     expect(r5.stories).toEqual([expect.objectContaining({ status: "resolved" })]);
-    expect(r5.posts.map((p) => p.role)).toEqual(["revisit-right", "round-thread"]);
+    expect(storyRoles(r5)).toEqual(["revisit-right", "round-thread"]);
     const all = await postsOf(t);
     const critic = all.find((p) => p.format === "reaction")!;
     const revisit = all.find((p) => p.format === "revisit")!;
@@ -134,7 +137,7 @@ describe("story/1: the leading scorer stays out", () => {
     const r5 = r.rounds[4]!;
     expect(r5.events).toEqual([{ kind: "stayed-out", player: "Max Ruiz", team: TEAM }]);
     expect(r5.stories).toEqual([expect.objectContaining({ status: "developing" })]);
-    expect(r5.posts.map((p) => p.role)).toEqual(["revisit-wrong", "round-thread"]);
+    expect(storyRoles(r5)).toEqual(["revisit-wrong", "round-thread"]);
     const all = await postsOf(t);
     expect(all.find((p) => p.format === "reaction")!.prediction?.outcome).toBe("wrong");
     expect(all.find((p) => p.format === "revisit")!.body).toMatch(/marked wrong/);

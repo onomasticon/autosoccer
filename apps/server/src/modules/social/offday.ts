@@ -12,10 +12,12 @@
  * draw on the latest season with results. A retried job publishes nothing twice (dedupe keys carry
  * the date).
  */
+
 import type { EditorialFacts, Fact } from "@autosoccer/contracts";
 import type { Db } from "@autosoccer/db";
 import { enqueue } from "../../jobs/queue.ts";
 import { seasonNumber } from "../league/rollover.ts";
+import { possessive } from "./lore.ts";
 import type { StoryWriter } from "./model-writer.ts";
 import { type Outlet, outletsFor, voiceOf } from "./outlets.ts";
 import { publishPost } from "./publish.ts";
@@ -120,7 +122,7 @@ export async function processOffDay(
   const jobs: Array<{
     role: Role;
     outlet: Outlet | undefined;
-    fact: () => Promise<{ fact: Fact; player: string; team: string } | null>;
+    fact: () => Promise<{ fact: Fact; player: string; team: string; teamIds: string[] } | null>;
   }> = [
     {
       role: "prospect",
@@ -131,10 +133,11 @@ export async function processOffDay(
         return {
           player: p.name,
           team: p.team,
+          teamIds: [p.team_id],
           fact: {
             id: `prospect:${opts.seasonId}:${p.id}`,
             kind: "stat",
-            statement: `${p.name}, aged ${p.age}, started ${p.starts} of ${p.team}'s ${p.played} league matches in ${p.season}, with ${p.goals} league goal${p.goals === 1 ? "" : "s"}`,
+            statement: `${p.name}, aged ${p.age}, started ${p.starts} of ${possessive(p.team)} ${p.played} league matches in ${p.season}, with ${p.goals} league goal${p.goals === 1 ? "" : "s"}`,
             value: { age: p.age, starts: p.starts, played: p.played, goals: p.goals },
             source: { table: "players", id: p.id },
           },
@@ -151,6 +154,7 @@ export async function processOffDay(
         return {
           player: "",
           team: "",
+          teamIds: [],
           fact: {
             id: `retro:${w.id}`,
             kind: "news",
@@ -196,7 +200,7 @@ export async function processOffDay(
     const written = await opts.writer.write(spec, {
       seasonId: opts.seasonId,
       outlet: { id: j.outlet.id, name: j.outlet.name, kind: j.outlet.kind },
-      ...(await voiceOf(db, j.outlet)),
+      ...(await voiceOf(db, j.outlet, found.teamIds)),
       format,
       label,
       knowledge,

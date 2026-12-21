@@ -23,6 +23,10 @@ export type Role =
   | "finance-watch" // the finance creator on a loan or an administration
   | "worry" // the club's patient supporter group on its finances
   // Off-day creator stories (story/1 offday.ts), on days without a round.
+  // Fan lore (story/1 lore.ts).
+  | "cult-hero" // the club's fan channel adopts a cult hero, with a nickname
+  | "running-joke" // the satire voice names (or returns to) a club's recorded run
+  | "running-joke-ends" // the satire voice marks the end of the run
   | "prospect" // the tactics creator profiles a young player
   | "retrospective"; // the podcast looks back at a call the record proved wrong
 
@@ -55,10 +59,13 @@ export interface WriteSpec {
     event?: Fact;
     extra?: Fact[];
   };
+  /** Fan lore: a nickname, or a running joke's name and the run's length. */
+  lore?: { title: string; run?: number };
 }
 
 const cite = (f: Fact | undefined, text: string) => (f ? [{ factId: f.id, text }] : []);
 const surname = (n: string) => n.split(" ").at(-1) ?? n;
+const possessive = (n: string) => (n.endsWith("s") ? `${n}'` : `${n}'s`);
 
 function resultPhrase(s: WriteSpec): string {
   const sc = `${s.goalsFor}–${s.goalsAgainst}`;
@@ -218,7 +225,7 @@ export function offlineDraft(s: WriteSpec): PostDraft {
     case "finance-watch": {
       const ev = s.facts.event!;
       return {
-        title: v([`Follow the money: ${s.team}`, `${s.team}'s books just changed`]),
+        title: v([`Follow the money: ${s.team}`, `${possessive(s.team)} books just changed`]),
         body: [
           `${ev.statement}.`,
           v([
@@ -238,6 +245,49 @@ export function offlineDraft(s: WriteSpec): PostDraft {
           `${s.outletName} won't add to the noise. We'll be there next match, as we always are, and we ask everyone who cares about this club to do the same.`,
         ].join("\n\n"),
         citations: cite(ev, "On record"),
+      };
+    }
+    case "cult-hero": {
+      const ev = s.facts.event!;
+      const nick = s.lore!.title;
+      return {
+        title: v([`All hail ${nick}`, `${nick}: a cult hero is born`, `We've got a new hero, and a name for them`]),
+        body: [
+          `${ev.statement}.`,
+          v([
+            `Not the top scorer, but the one who turns up when it counts. From now on, ${s.player} is ${nick} round here.`,
+            `Some players score goals. ${surname(s.player)} scores the ones that matter. ${nick}, and that's settled.`,
+          ]),
+        ].join("\n\n"),
+        citations: cite(ev, "The winning goals"),
+      };
+    }
+    case "running-joke": {
+      const ev = s.facts.event!;
+      const joke = s.lore!.title;
+      return {
+        title: v([`${s.team}: ${joke}, again`, `Breaking: ${joke} strike once more`, `A word from ${joke}`]),
+        body: [
+          `${ev.statement}.`,
+          v([
+            `Satire desk sources (us) confirm ${s.team} have applied to trademark ${joke}. Officials say nothing on the record rules it out.`,
+            `At this point ${joke} isn't a run, it's a lifestyle. We look forward to next week's instalment.`,
+            `${joke} would like to thank everyone who believed in them. Which was nobody, and yet here we are.`,
+          ]),
+        ].join("\n\n"),
+        citations: cite(ev, "The run, on record"),
+      };
+    }
+    case "running-joke-ends": {
+      const ev = s.facts.event!;
+      const joke = s.lore!.title;
+      return {
+        title: v([`Farewell, ${joke}`, `The end of ${joke}`]),
+        body: [
+          `${ev.statement}.`,
+          `${joke} is survived by a grateful satire desk and a league table that finally makes sense. We'll miss it more than ${s.team} will.`,
+        ].join("\n\n"),
+        citations: cite(ev, "How it ended"),
       };
     }
     case "prospect": {

@@ -441,6 +441,43 @@ export default function Team({ loaderData }: Route.ComponentProps) {
                   )}
                 </div>
               )}
+              {(loaderData.mood?.lore.length ?? 0) > 0 && (
+                <div className="card-surface mb-3 p-4 text-sm" data-testid="club-lore">
+                  <h3 className="font-display text-base font-bold">Fan lore</h3>
+                  <ul className="mt-2 space-y-2">
+                    {loaderData.mood!.lore.map((l) => (
+                      <li key={`${l.kind}:${l.title}`} className={l.status === "ended" ? "text-muted-text" : undefined}>
+                        <span className="font-semibold">
+                          {l.kind === "cult-hero"
+                            ? `${l.subject}, “${l.title}”`
+                            : l.title.charAt(0).toUpperCase() + l.title.slice(1)}
+                        </span>{" "}
+                        <span className="rounded-full bg-accent/50 px-2 py-0.5 text-xs font-semibold text-ink">
+                          {l.kind === "cult-hero"
+                            ? "Cult hero"
+                            : l.status === "ended"
+                              ? "Running joke, ended"
+                              : "Running joke"}
+                        </span>
+                        <p className="mt-0.5 text-xs text-muted-text">
+                          {l.basis}.{" "}
+                          {l.outlet && (
+                            <>
+                              Started by{" "}
+                              <Link to={`/voices/${l.outlet.slug}`} className="underline underline-offset-4">
+                                {l.outlet.name}
+                              </Link>
+                              ,{" "}
+                            </>
+                          )}
+                          {l.since.season} round {l.since.round}
+                          {l.endedRound ? `, ended round ${l.endedRound}` : ""}. Fan lore is opinion, not record.
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <ul className="space-y-3" data-testid="club-voices">
                 {loaderData.voices!.map((o) => (
                   <OutletCard key={o.slug} o={o} />
