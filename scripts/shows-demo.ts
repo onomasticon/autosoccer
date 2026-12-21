@@ -1,8 +1,9 @@
 /**
  * A round show (show/1, #205) from a clean offline seed: plays a short four-club season with its
- * replays on disk, then produces the Rewind edition for the last completed round.
+ * replays on disk, then produces an edition (Rewind, or --programme after-the-whistle) for the last
+ * completed round.
  *
- *   DATABASE_URL=postgres://…/autosoccer_shows_demo bun scripts/shows-demo.ts [--rounds 3] [--replays data/shows-demo]
+ *   DATABASE_URL=postgres://…/autosoccer_shows_demo bun scripts/shows-demo.ts [--rounds 3] [--replays data/shows-demo] [--programme rewind|after-the-whistle]
  *
  * The writer and voice follow STORY_WRITER / STORY_SPEECH (GPT-6.3 and gpt-audio-1.5 with
  * OPENAI_API_KEY; templates and captions without), metered against the season's shows account.
@@ -35,17 +36,26 @@ try {
     STORY_SPEECH: process.env.STORY_SPEECH as "on" | "off" | undefined,
   });
   console.log(`writer: ${deps.llm ? "model" : "templates"} · voice: ${deps.speak ? "on" : "captions only"}`);
-  const res = await produceEdition(deps, { seasonId: r.seasonId, round: rounds, programme: "rewind" });
+  const res = await produceEdition(deps, {
+    seasonId: r.seasonId,
+    round: rounds,
+    programme: opt("programme", "rewind") as "rewind" | "after-the-whistle",
+  });
   console.log(res);
   const [e] = await db<
     {
       duration_sec: number;
       voiced: boolean;
       cost_micro_usd: number;
-      rundown: { cues: Array<{ kind: string; speaker?: string; text?: string; at: number }>; notes: string[] };
+      rundown: {
+        cues: Array<{ kind: string; speaker?: string; text?: string; at: number }>;
+        notes: string[];
+        writer: { kind: string; model: string | null };
+      };
     }[]
   >`select duration_sec, voiced, cost_micro_usd, rundown from show_editions where slug = ${res.slug}`;
   console.log(`duration ${e!.duration_sec}s · voiced ${e!.voiced} · cost $${(e!.cost_micro_usd / 1e6).toFixed(3)}`);
+  console.log(`writer: ${e!.rundown.writer.kind} ${e!.rundown.writer.model ?? ""}`);
   for (const n of e!.rundown.notes) console.log(`note: ${n}`);
   for (const c of e!.rundown.cues.filter((x) => x.kind === "speech"))
     console.log(`${c.at.toFixed(1).padStart(6)}  ${c.speaker}: ${c.text}`);

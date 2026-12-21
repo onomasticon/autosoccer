@@ -12,8 +12,8 @@ Two programmes per completed round, produced by the worker, played in the browse
 
 The written round coverage stays as it is.
 
-**Status:** Rewind ships first, with the shared playback (this PR). After the Whistle follows on
-the same rundown, player and reconciliation. Until then the archive lists Rewind only.
+**Status:** both programmes are live. Rewind shipped first with the shared playback (#221); After
+the Whistle uses the same rundown, player, budget and reconciliation.
 
 ![Rewind playing a goal clip](../media/shows/show-desktop-clip.jpg)
 
@@ -24,6 +24,7 @@ the same rundown, player and reconciliation. Until then the archive lists Rewind
 | Round facts frozen at the cutoff | `apps/server/src/modules/shows/facts.ts` |
 | Rundown blocks and the one-clock layout | `shows/rundown.ts` |
 | Rewind's plan (cards, clips, lines) | `shows/rewind.ts` |
+| After the Whistle's plan (cast, segments, the call) | `shows/after-the-whistle.ts` |
 | Model rewrite of presenter lines, with checks | `shows/script.ts` |
 | Voicing lines, by priority, within the budget | `shows/voice.ts` |
 | Producing and publishing an edition | `shows/produce.ts` |
@@ -101,3 +102,23 @@ The named prediction in **Next up** is published as a post with a recorded predi
 it settles from the official result and feeds the speaker's credibility. **Keep the Receipts**
 opens the next episode with predictions settled since the last one: the original call, the
 result, and the speaker's response.
+
+How it's built:
+
+- **Match of the round:** the most decisive fixture, weighted by goals, a decided result, a
+  top-two side and replay moments. Its clips use Rewind's highlight rules.
+- **Guest rotation:** fan channels and supporter groups of a side in the match of the round come
+  first, then whoever has guested least on the programme.
+- **Off the pitch:** up to two posts the league's voices published since the last episode, story
+  posts first, one per outlet. Watchalong and podcast round threads are left out, and so is the
+  segment when there's nothing to show.
+- **The interview:** the recorded review of the manager whose side did better, read word for word
+  and never rewritten. The model writer only rewrites the anchor's, analyst's and guest's lines.
+- **The call:** published from the analyst's outlet as an `analysis` post labelled `prediction`
+  (`team-wins` for the higher-placed side in the next round's top fixture). It goes out once per
+  round, and the receipt card links to it. With the next round already under way, or the season
+  over, there's no call.
+- **Cutoff:** the next round "began" at its kickoff, or earlier if any of it was played ahead of
+  schedule, so nothing from it leaks in.
+
+![After the Whistle: the interview](../media/shows/atw-desktop-interview.jpg)

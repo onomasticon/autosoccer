@@ -14,7 +14,7 @@ import { ensureEdition, type ProduceDeps, produceEdition, STALL_MINUTES } from "
 export const SHOW_JOB = "shows.edition";
 export const MAX_ATTEMPTS = 3;
 /** Programmes produced for every round. */
-export const ACTIVE_PROGRAMMES: Programme[] = ["rewind"];
+export const ACTIVE_PROGRAMMES: Programme[] = ["rewind", "after-the-whistle"];
 
 export async function reconcileShows(db: Db, opts: { now?: Date; programmes?: Programme[] } = {}): Promise<string[]> {
   const now = opts.now ?? new Date();

@@ -11,6 +11,7 @@ import type { ReplayStore } from "@autosoccer/sim-adapter";
 import type { LlmClient } from "../agents/llm.ts";
 import { type EditorialGate, storiesBudgetSummary } from "../ledger/service.ts";
 import type { SpeechClient } from "../social/speech.ts";
+import { afterTheWhistle } from "./after-the-whistle.ts";
 import { type RoundFacts, roundFacts } from "./facts.ts";
 import { buildRewind, REWIND_VOICES, rewindTitle } from "./rewind.ts";
 import { type Block, estimateSec, type Line, layout, lines } from "./rundown.ts";
@@ -60,7 +61,7 @@ const rewindPlanner: Planner = async (_db, facts) => {
   };
 };
 
-const planners: Partial<Record<Programme, Planner>> = { rewind: rewindPlanner };
+const planners: Partial<Record<Programme, Planner>> = { rewind: rewindPlanner, "after-the-whistle": afterTheWhistle };
 export function registerPlanner(p: Programme, planner: Planner) {
   planners[p] = planner;
 }
