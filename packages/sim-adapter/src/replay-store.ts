@@ -41,6 +41,8 @@ export class FileReplayStore implements ReplayStore {
 export class MemoryReplayStore implements ReplayStore {
   readonly files = new Map<string, Uint8Array>();
   async put(key: string, bytes: Uint8Array) {
+    // The same key rules as the real stores, so tests catch a key production would refuse.
+    checkKey(key);
     this.files.set(key, bytes);
     return `local://${key}`;
   }

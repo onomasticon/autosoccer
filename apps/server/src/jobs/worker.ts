@@ -1,7 +1,7 @@
 import { hostname } from "node:os";
 import type { Db } from "@autosoccer/db";
 import { type Logger, silentLogger } from "../log.ts";
-import { claim, complete, fail, failExhausted, type JobRow } from "./queue.ts";
+import { claim, complete, fail, failExhausted, type JobRow, renewLease } from "./queue.ts";
 
 /** Throw from a handler to fail a job without retrying (bad input, not a transient fault). */
 export class PermanentJobError extends Error {}
@@ -37,6 +37,13 @@ export function createWorker(o: WorkerOptions) {
     const jlog = log.child({ job: job.id, kind: job.kind, key: job.idempotency_key, attempt: job.attempts });
     const t0 = performance.now();
     jlog.info("job started");
+    // Keep the lease while the handler works (a long job, like a round show, outlives one lease); a
+    // crashed worker stops renewing, so its job is still picked up again once the lease expires.
+    const leaseMs = o.leaseMs ?? 5 * 60_000;
+    const renew = setInterval(
+      () => void renewLease(o.db, job.id, workerId).catch(() => {}),
+      Math.max(1000, Math.floor(leaseMs / 3)),
+    );
     try {
       const out = await handler(job, { log: jlog, workerId });
       await complete(o.db, job, out.result, out.artifacts ?? []);
@@ -54,6 +61,8 @@ export function createWorker(o: WorkerOptions) {
       stats.failed++;
       stats.lastKind = job.kind;
       return { job, status };
+    } finally {
+      clearInterval(renew);
     }
   }
 

@@ -113,6 +113,13 @@ export async function produceEdition(
     returning id`;
   if (!claimed) return { status: "skipped", slug: e.slug };
   const planner = planners[input.programme];
+  // A long edition (a ten-fixture round, voiced line by line) keeps its claim fresh while it works,
+  // so it's never mistaken for a stalled one and taken over.
+  const touch = setInterval(
+    () =>
+      void db`update show_editions set updated_at = now() where id = ${e.id} and status = 'preparing'`.catch(() => {}),
+    60_000,
+  );
   try {
     if (!planner) throw new Error(`no planner for ${input.programme}`);
     const facts = await roundFacts(db, deps.store, input.seasonId, input.round, now);
@@ -194,5 +201,7 @@ export async function produceEdition(
     const msg = (err as Error).message.slice(0, 500);
     await db`update show_editions set status = 'failed', error = ${msg}, updated_at = now() where id = ${e.id}`;
     return { status: "failed", slug: e.slug, error: msg };
+  } finally {
+    clearInterval(touch);
   }
 }

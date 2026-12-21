@@ -120,6 +120,11 @@ export async function fail(
   return status;
 }
 
+/** Renews a running job's lease (its worker is alive and still working on it). */
+export async function renewLease(db: Db, jobId: string, workerId: string): Promise<void> {
+  await db`update jobs set locked_at = now() where id = ${jobId} and status = 'running' and locked_by = ${workerId}`;
+}
+
 /** Marks running jobs whose lease expired and that have no attempts left as failed. */
 export async function failExhausted(db: Db, leaseMs = 5 * 60_000): Promise<number> {
   const rows = await db`
