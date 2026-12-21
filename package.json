@@ -41,7 +41,8 @@
     "characters:cli": "bun scripts/characters.ts",
     "cast": "bun scripts/cast.ts",
     "story:demo": "bun scripts/story-demo.ts",
-    "stories": "bun scripts/stories.ts"
+    "stories": "bun scripts/stories.ts",
+    "players": "bun scripts/players.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.5",

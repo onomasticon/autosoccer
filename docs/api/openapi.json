@@ -1055,7 +1055,7 @@
     "/teams/{team}/supporters": {
       "get": {
         "operationId": "getSupporterMood",
-        "summary": "How a club's supporters feel this season, from its results, and what each result did (consequences/1)",
+        "summary": "How a club's supporters feel this season, from its results, and what each result did (consequences/1), with its fan lore (lore/1)",
         "parameters": [
           {
             "name": "team",
@@ -22612,6 +22612,109 @@
               ],
               "additionalProperties": false
             }
+          },
+          "lore": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "cult-hero",
+                    "running-joke"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "ended"
+                  ]
+                },
+                "subject": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "outlet": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "slug"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "since": {
+                  "type": "object",
+                  "properties": {
+                    "season": {
+                      "type": "string"
+                    },
+                    "round": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "season",
+                    "round"
+                  ],
+                  "additionalProperties": false
+                },
+                "endedRound": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "title",
+                "basis",
+                "status",
+                "subject",
+                "outlet",
+                "since",
+                "endedRound"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -22619,7 +22722,8 @@
           "mood",
           "value",
           "basis",
-          "history"
+          "history",
+          "lore"
         ],
         "additionalProperties": false
       },

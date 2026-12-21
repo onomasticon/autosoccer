@@ -88,6 +88,27 @@ Each post cites the event's own record (`player_contracts`, `club_loans`, `admin
 says nothing about why a club did it. Administrations come first, then loans, then fee transfers,
 then free agents by rating.
 
+## Fan lore (lore/1)
+
+What the voices remember and keep coming back to (`social/lore.ts`, table `lore`). Each piece of lore
+rests on a statement from the record (its basis), names the voice that started it, and is opinion,
+never stated as fact. It's read after club news in each round, within the same budget (at most 2
+lore posts a round). It's saved even when no post fits that round.
+
+- **Cult heroes:** a player who isn't their club's leading scorer but has scored the winning goal in
+  2 one-goal wins this season. The winning goal comes from the score recorded after each goal; an
+  own goal doesn't count. The club's fan channel adopts them and gives them a nickname (for example
+  "Nair the Decider"), which lasts beyond the season.
+- **Running jokes:** a club on a run of 4 or more league matches without scoring, or 4 or more
+  draws. The league's satire voice names the run and returns to it as it grows, and posts once more
+  when it ends. A club has one running joke at a time; a run of goalless draws counts as the
+  goalless joke. No two clubs in a league share a joke's name. In Season 2, a threshold of 3 would
+  have started 23 jokes; at 4 it would have started 5.
+- **Later posts:** the clubs' active lore is passed to the writer as shared nicknames and jokes it
+  may use, without numbers (a writer may only state numbers from its facts).
+- **Club page:** "Fan lore" lists each club's lore, its basis, the voice that started it and when,
+  and is marked as opinion. It comes from `GET /api/v1/teams/{team}/supporters`, in `lore`.
+
 ## Off-day creator stories
 
 On a day with no league fixture, after 12:00 UTC, the scheduler queues one `stories.offday` job per

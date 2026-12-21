@@ -107,8 +107,27 @@ export const SupporterMoodResponse = z.object({
       unresolvedStories: z.number().int(),
     }),
   ),
+  /** The club's fan lore (lore/1), active first. */
+  lore: z.array(z.lazy(() => LoreItem)).default([]),
 });
 export type SupporterMoodResponse = z.infer<typeof SupporterMoodResponse>;
+
+/** lore/1: a cult hero (with their nickname) or a running joke, and the record it rests on. */
+export const LoreItem = z.object({
+  kind: z.enum(["cult-hero", "running-joke"]),
+  /** The nickname, or the running joke's name. */
+  title: z.string(),
+  /** The recorded statement it rests on. */
+  basis: z.string(),
+  status: z.enum(["active", "ended"]),
+  /** The player, for a cult hero. */
+  subject: z.string().nullable(),
+  /** The voice that started it. */
+  outlet: z.object({ name: z.string(), slug: z.string() }).nullable(),
+  since: z.object({ season: z.string(), round: z.number().int() }),
+  endedRound: z.number().int().nullable(),
+});
+export type LoreItem = z.infer<typeof LoreItem>;
 
 export const VoicesResponse = z.object({
   contract: z.literal(MEDIA_CONTRACT),

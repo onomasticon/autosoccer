@@ -24,9 +24,9 @@ type Entry<Id extends string> = {
 
 /** Curated skin tones, light to deep. The order is meaningful: neighbours are similar. */
 export const SKIN_TONES = [
-  { id: "skin-1", hex: "#F6D7C3" },
-  { id: "skin-2", hex: "#EEC1A2" },
-  { id: "skin-3", hex: "#E0A97F" },
+  { id: "skin-1", hex: "#F0C8AC" },
+  { id: "skin-2", hex: "#E3B08D" },
+  { id: "skin-3", hex: "#D49A6E" },
   { id: "skin-4", hex: "#C98E63" },
   { id: "skin-5", hex: "#A8714A" },
   { id: "skin-6", hex: "#8A5636" },

@@ -632,7 +632,8 @@ export const ROUTES: RouteDef[] = [
     method: "get",
     path: "/teams/{team}/supporters",
     operationId: "getSupporterMood",
-    summary: "How a club's supporters feel this season, from its results, and what each result did (consequences/1)",
+    summary:
+      "How a club's supporters feel this season, from its results, and what each result did (consequences/1), with its fan lore (lore/1)",
     params: { team: Slug },
     response: SupporterMoodResponse,
     responseName: "SupporterMoodResponse",
